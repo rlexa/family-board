@@ -1,0 +1,15 @@
+[Unit]
+Description=Family Board wall kiosk (Chromium)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+Environment=DISPLAY=:0
+WorkingDirectory=/home/pi/family-board-kiosk
+ExecStart=/home/pi/family-board-kiosk/kiosk.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

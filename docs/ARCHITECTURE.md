@@ -1,0 +1,55 @@
+# Architecture
+
+## Overview
+
+```
+Synology (Docker container)                Wall: Raspberry Pi + 10" screen
+┌──────────────────────────────┐          ┌───────────────────────────────┐
+│ Fastify + SQLite             │  LAN     │ Chromium --kiosk              │
+│  ├ GET  /api/state (ETag)    │◄────────►│   └ Angular PWA (offline-first)│
+│  ├ POST /api/sync (op batch) │  SSE     │       idle → photo slideshow   │
+│  ├ GET  /api/events (SSE)    │          │       night → dimmed clock     │
+│  ├ CRUD /api/{items,members, │          └───────────────────────────────┘
+│  │         tags,substeps}    │                 ▲
+│  ├ GET  /api/photos[/:file]  │                 │
+│  └ static Angular build      │      phones (same PWA, add-to-home-screen)
+└──────────────────────────────┘
+```
+
+One container serves both the API and the built PWA on a single port
+(`8080`). No reverse proxy is required — the port is exposed directly, which
+also keeps SSE streaming unbuffered.
+
+## Backend (`backend/`)
+
+- **Fastify 5 + better-sqlite3** (WAL mode). ESM, NodeNext.
+- All mutations funnel through `src/db.ts` helpers; each mutation runs inside
+  `transaction()`, which bumps `meta.state_version` once. Routes then broadcast
+  `changed` on the in-process SSE hub (`src/sse.ts`).
+- Tables: `meta`, `members`, `tags`, `items` (with tombstones via `deleted`),
+  `substeps`, `item_tags`, `applied_ops`.
+- Photo scanning: `PHOTO_DIR` is re-scanned on startup and every
+  `PHOTO_SCAN_INTERVAL_MS` (default 5 min) — a slow interval, not a filesystem
+  watch. Filenames are sanitized against path traversal.
+
+## Frontend (`frontend/`)
+
+- **Angular** (standalone components, signals). Built PWA served by the backend
+  in production; `ng serve` with a proxy in development.
+- State lives in a signals-based store (`core/store.ts`) hydrated from
+  `/api/state`. **All writes go through the IndexedDB change queue**
+  (`core/sync.service.ts`) — components never mutate via REST directly.
+- Refresh triggers only: SSE `changed` event, app focus/visibility, and user
+  interaction (wake/touch). No timers polling `/api/state`.
+
+## Wall display (`kiosk/`)
+
+Raspberry Pi (4/5) + 10"+ 1080p HDMI touchscreen. Chromium `--kiosk --app=`
+pointing at the NAS, autostarted by a systemd unit with a restart watchdog.
+Idle/night behavior is implemented in the PWA itself (no motion sensor).
+
+## Deployment
+
+`docker compose up -d --build` on the Synology (Container Manager can use the
+same compose file). Volumes: `./data` for SQLite, a NAS photo folder mounted
+read-only at `/photos`.

@@ -1,0 +1,46 @@
+# AGENTS.md — guidance for coding agents
+
+## Project shape
+
+- `backend/` — TypeScript + Fastify + better-sqlite3. ESM (`"type": "module"`),
+  NodeNext module resolution. Entry: `backend/src/index.ts`.
+- `frontend/` — Angular (standalone components, signals). Entry: `frontend/src/main.ts`.
+- `kiosk/` — Raspberry Pi wall-display setup (shell + systemd unit). No build step.
+- `docs/` — architecture and sync protocol docs. Keep them updated when the
+  API or sync semantics change.
+
+## Conventions
+
+- **ESM everywhere.** Backend imports use `.js` extensions in source
+  (`import { x } from "./db.js"`).
+- **SQLite via better-sqlite3**, synchronous API, WAL mode. All writes go
+  through `backend/src/db.ts` helpers so the `state_version` bump + SSE
+  broadcast stay consistent. Never write to SQLite outside those helpers.
+- **State versioning**: every mutation increments `meta.state_version` and
+  broadcasts `changed` on SSE. Clients refetch `/api/state` conditionally.
+  Keep this invariant intact — the whole sync model depends on it.
+- **Sync ops are idempotent**: each op has a UUID `opId`; the `applied_ops`
+  table dedupes. Never apply an op twice.
+- **Frontend state**: signals-based store (`frontend/src/app/core/store.ts`)
+  hydrated from `/api/state`; all writes go through the IndexedDB change queue
+  (`sync.service.ts`) — components must not call mutating REST endpoints
+  directly except for initial seeding/testing helpers.
+- **No aggressive polling**: the client refreshes on SSE ping, on wake/touch,
+  and on app focus only. Do not add `setInterval` polling of `/api/state`.
+
+## Testing
+
+- Backend: `npm test` in `backend/` (node:test + supertest-style fetch against
+  an ephemeral app). Keep tests hermetic: set `DB_PATH` to a temp file.
+- Frontend: no E2E yet; `npm run lint` / `ng build` must pass.
+
+## Things to be careful about
+
+- Recurrence: occurrences are expanded client-side (see
+  `frontend/src/app/core/recurrence.ts`). Series edits are single-occurrence
+  only for now — do not implement series-wide edits without updating
+  `docs/SYNC.md`.
+- Photos: filenames from `PHOTO_DIR` must be sanitized (no path traversal) in
+  `backend/src/routes/photos.ts`.
+- LAN-only, no auth: profiles are picked by name. Do not add internet-facing
+  assumptions; if remote access is ever needed, auth must come first.

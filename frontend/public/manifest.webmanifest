@@ -1,0 +1,10 @@
+{
+  "name": "Family Board",
+  "short_name": "FamilyBoard",
+  "description": "Family todos, calendar and dashboard on a wall screen",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "icons": []
+}
