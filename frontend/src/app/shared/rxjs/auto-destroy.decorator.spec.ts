@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Subject, Subscription } from 'rxjs';
-import { AutoDestroy } from './auto-destroy.decorator';
+import { AutoDestroy } from './auto-destroy.decorator.js';
 
 @Injectable()
 class TestContext {
