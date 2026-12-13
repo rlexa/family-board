@@ -1,6 +1,8 @@
+import { Injectable } from '@angular/core';
 import { Subject, Subscription } from 'rxjs';
 import { AutoDestroy } from './auto-destroy.decorator';
 
+@Injectable()
 class TestContext {
   public cleanedUp = 0;
 
@@ -9,6 +11,7 @@ class TestContext {
   }
 }
 
+@Injectable()
 class TestContext1 extends TestContext {
   public readonly subject$ = new Subject();
   public sub: Subscription | null = null;
@@ -17,6 +20,7 @@ class TestContext1 extends TestContext {
   }
 }
 
+@Injectable()
 class TestContext2 extends TestContext {
   public readonly otherSubject$ = new Subject();
   public override ngOnDestroy(): void {
