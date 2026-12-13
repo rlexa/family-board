@@ -1,15 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import {
-  BehaviorSubject,
-  distinctUntilChanged,
-  fromEvent,
-  map,
-  merge,
-  Observable,
-  shareReplay,
-  skip,
-  startWith,
-} from 'rxjs';
+import { BehaviorSubject, distinctUntilChanged, fromEvent, map, merge, shareReplay, skip, startWith } from 'rxjs';
 import { translations } from '../../loca/index.js';
 import { AutoDestroy } from '../shared/rxjs/auto-destroy.decorator.js';
 import { allOps, deleteOps, enqueueOp, queueSize } from './idb.js';
@@ -19,7 +9,7 @@ import { Store } from './store.js';
 const etagKey = 'fb.etag';
 const deviceKey = 'fb.device';
 
-function deviceId(): string {
+function deviceId() {
   let id = localStorage.getItem(deviceKey);
   if (!id) {
     id = crypto.randomUUID();
@@ -37,7 +27,7 @@ function deviceId(): string {
 export class SyncService implements OnDestroy {
   @AutoDestroy() readonly pending$ = new BehaviorSubject<number>(0);
 
-  readonly online$: Observable<boolean> = merge(
+  readonly online$ = merge(
     fromEvent(window, 'online').pipe(map(() => true)),
     fromEvent(window, 'offline').pipe(map(() => false)),
   ).pipe(startWith(navigator.onLine), distinctUntilChanged(), shareReplay({ refCount: true, bufferSize: 1 }));
@@ -52,7 +42,7 @@ export class SyncService implements OnDestroy {
     this.es?.close();
   }
 
-  start(): void {
+  start() {
     // Drain whenever connectivity returns (skip the startWith value).
     this.online$.pipe(skip(1)).subscribe(() => void this.drain());
     window.addEventListener('focus', () => {
@@ -71,7 +61,7 @@ export class SyncService implements OnDestroy {
   }
 
   /** Append an op to the queue, update the badge, and try to drain. */
-  async enqueue(kind: SyncOpKind, payload: Record<string, unknown>): Promise<void> {
+  async enqueue(kind: SyncOpKind, payload: Record<string, unknown>) {
     const op: SyncOp = {
       clientTs: new Date().toISOString(),
       kind,
@@ -83,7 +73,7 @@ export class SyncService implements OnDestroy {
     void this.drain();
   }
 
-  private async drain(): Promise<void> {
+  private async drain() {
     if (this.draining || !navigator.onLine) return;
     this.draining = true;
     try {
@@ -112,7 +102,7 @@ export class SyncService implements OnDestroy {
     }
   }
 
-  private connectSse(): void {
+  private connectSse() {
     this.es = new EventSource('/api/events');
     this.es.addEventListener('changed', () => {
       this.esBackoff = 2000;
@@ -128,7 +118,7 @@ export class SyncService implements OnDestroy {
   }
 
   /** Conditional fetch of the full snapshot; 304s are cheap. */
-  async refreshState(): Promise<void> {
+  async refreshState() {
     try {
       const etag = localStorage.getItem(etagKey);
       const headers: Record<string, string> = etag ? { 'If-None-Match': etag } : {};

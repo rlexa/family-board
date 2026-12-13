@@ -23,7 +23,7 @@ export class Store {
 
   readonly toasts = signal<string[]>([]);
 
-  hydrate(snapshot: Snapshot): void {
+  hydrate(snapshot: Snapshot) {
     this.members.set(snapshot.members);
     this.tags.set(snapshot.tags);
     this.items.set(snapshot.items);
@@ -33,7 +33,7 @@ export class Store {
     this.hydrated.set(true);
   }
 
-  setCurrentMember(id: string | null): void {
+  setCurrentMember(id: string | null) {
     this.currentMember.set(id);
     if (id) localStorage.setItem(memberKey, id);
     else localStorage.removeItem(memberKey);
@@ -42,7 +42,7 @@ export class Store {
   /** Toast messages (id -> text), trimmed as they expire. */
   private readonly toastMessages = new Map<string, string>();
 
-  toast(message: string): void {
+  toast(message: string) {
     const id = crypto.randomUUID();
     this.toastMessages.set(id, message);
     this.toasts.update((list) => [...list, id]);
@@ -52,7 +52,7 @@ export class Store {
     }, 5000);
   }
 
-  toastText(id: string): string {
+  toastText(id: string) {
     return this.toastMessages.get(id) ?? '';
   }
 
@@ -80,15 +80,15 @@ export class Store {
     return map;
   });
 
-  memberById(id: string | null): Member | undefined {
+  memberById(id: string | null) {
     return id ? this.members().find((member) => member.id === id) : undefined;
   }
 
-  tagById(id: string): Tag | undefined {
+  tagById(id: string) {
     return this.tags().find((tag) => tag.id === id);
   }
 
-  passesFilters(item: Item): boolean {
+  passesFilters(item: Item) {
     if (this.filterMember() && item.person_id !== this.filterMember()) return false;
     const tag = this.filterTag();
     if (tag) {
@@ -100,7 +100,7 @@ export class Store {
 
   // ---- local optimistic mutations (paired with sync queue enqueues) ----
 
-  upsertItemLocal(item: Item): void {
+  upsertItemLocal(item: Item) {
     this.items.update((list) => {
       const idx = list.findIndex((candidate) => candidate.id === item.id);
       if (idx === -1) return [...list, item];
@@ -110,13 +110,13 @@ export class Store {
     });
   }
 
-  markDeletedLocal(id: string): void {
+  markDeletedLocal(id: string) {
     this.items.update((list) =>
       list.map((item) => (item.id === id ? { ...item, deleted: 1, updated_at: new Date().toISOString() } : item)),
     );
   }
 
-  setCompletedLocal(id: string, completedAt: string | null): void {
+  setCompletedLocal(id: string, completedAt: string | null) {
     this.items.update((list) =>
       list.map((item) =>
         item.id === id ? { ...item, completed_at: completedAt, updated_at: new Date().toISOString() } : item,
@@ -124,7 +124,7 @@ export class Store {
     );
   }
 
-  upsertSubstepLocal(substep: Substep): void {
+  upsertSubstepLocal(substep: Substep) {
     this.substeps.update((list) => {
       const idx = list.findIndex((candidate) => candidate.id === substep.id);
       if (idx === -1) return [...list, substep];
@@ -134,18 +134,18 @@ export class Store {
     });
   }
 
-  removeSubstepLocal(id: string): void {
+  removeSubstepLocal(id: string) {
     this.substeps.update((list) => list.filter((substep) => substep.id !== id));
   }
 
-  setItemTagsLocal(itemId: string, tagIds: string[]): void {
+  setItemTagsLocal(itemId: string, tagIds: string[]) {
     this.itemTags.update((list) => [
       ...list.filter((link) => link.item_id !== itemId),
       ...tagIds.map((tag_id) => ({ item_id: itemId, tag_id })),
     ]);
   }
 
-  upsertMemberLocal(member: Member): void {
+  upsertMemberLocal(member: Member) {
     this.members.update((list) => {
       const idx = list.findIndex((candidate) => candidate.id === member.id);
       if (idx === -1) return [...list, member];
@@ -155,7 +155,7 @@ export class Store {
     });
   }
 
-  upsertTagLocal(tag: Tag): void {
+  upsertTagLocal(tag: Tag) {
     this.tags.update((list) => {
       const idx = list.findIndex((candidate) => candidate.id === tag.id);
       if (idx === -1) return [...list, tag];

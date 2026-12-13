@@ -1,6 +1,6 @@
 import type { Item, Occurrence, Recurrence } from './models.js';
 
-export function parseRecurrence(json: string | null): Recurrence | null {
+export function parseRecurrence(json: string | null) {
   if (!json) return null;
   try {
     const rec = JSON.parse(json) as Recurrence;
@@ -11,30 +11,30 @@ export function parseRecurrence(json: string | null): Recurrence | null {
   }
 }
 
-export function serializeRecurrence(freq: Recurrence['freq'] | null, interval = 1): string | null {
+export function serializeRecurrence(freq: Recurrence['freq'] | null, interval = 1) {
   if (!freq) return null;
   return JSON.stringify({ freq, interval });
 }
 
-function addDays(date: Date, days: number): Date {
+function addDays(date: Date, days: number) {
   const next = new Date(date);
   next.setDate(next.getDate() + days);
   return next;
 }
 
-function addMonths(date: Date, months: number): Date {
+function addMonths(date: Date, months: number) {
   const next = new Date(date);
   next.setMonth(next.getMonth() + months);
   return next;
 }
 
-function matches(date: Date, rec: Recurrence): boolean {
+function matches(date: Date, rec: Recurrence) {
   if (rec.freq === 'weekly' && rec.byDow !== undefined) return date.getDay() === rec.byDow;
   if (rec.freq === 'monthly' && rec.byDom !== undefined) return date.getDate() === rec.byDom;
   return true;
 }
 
-function advance(date: Date, rec: Recurrence): Date {
+function advance(date: Date, rec: Recurrence) {
   switch (rec.freq) {
     case 'daily':
       return addDays(date, rec.interval);
@@ -52,7 +52,7 @@ function advance(date: Date, rec: Recurrence): Date {
  * recurrence contribute their due date when it falls in range. Bounded to
  * avoid runaway loops.
  */
-export function occurrencesInRange(item: Item, start: Date, end: Date): Occurrence[] {
+export function occurrencesInRange(item: Item, start: Date, end: Date) {
   if (!item.due_at) return [];
   const base = new Date(item.due_at);
   const rec = parseRecurrence(item.recurrence);
@@ -73,13 +73,13 @@ export function occurrencesInRange(item: Item, start: Date, end: Date): Occurren
   return out;
 }
 
-export function startOfDay(date: Date): Date {
+export function startOfDay(date: Date) {
   const day = new Date(date);
   day.setHours(0, 0, 0, 0);
   return day;
 }
 
-export function endOfDay(date: Date): Date {
+export function endOfDay(date: Date) {
   const day = new Date(date);
   day.setHours(23, 59, 59, 999);
   return day;

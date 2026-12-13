@@ -80,24 +80,30 @@ export class ExampleComponent {
 }
 ```
 
-## 6. Return types: let TypeScript infer
+## 6. Type annotations: let TypeScript infer
 
 Omit return-type annotations on methods and functions; let TS infer them.
-Annotate only where it genuinely adds value (ambiguous inference, or an
-annotation that documents the contract). Parameter types stay — they carry
-real information. Signal generics (`signal<PhotoMeta[]>([])`) are type
-arguments, not return types — keep those.
+Also omit explicit type annotations on fields when the initializer already
+determines the type (e.g. `current$ = combineLatestInObject({ ... })` —
+not `current$: Observable<PhotoMeta | null> = ...`). Annotate only where it
+genuinely adds value (ambiguous inference, or an annotation that documents
+the contract). Parameter types stay — they carry real information. Generics
+on constructors/factories (`signal<PhotoMeta[]>([])`,
+`new BehaviorSubject<PhotoMeta[]>([])`) are type arguments, not annotations —
+keep those.
 
 ```ts
 // before
 private occurrences(start: Date, end: Date): Occurrence[] { ... }
 private tick(): void { ... }
 function toLocalInput(iso: string): string { ... }
+protected readonly current$: Observable<PhotoMeta | null> = combineLatestInObject({ ... });
 
 // after
 private occurrences(start: Date, end: Date) { ... }
 private tick() { ... }
 function toLocalInput(iso: string) { ... }
+protected readonly current$ = combineLatestInObject({ ... });
 ```
 
 ## 7. Class member order
@@ -272,7 +278,7 @@ Angular 22 default.
 - [ ] Decorator order: selector → templateUrl → styleUrl → imports → providers → host-level.
 - [ ] `imports` sorted: framework first, then local.
 - [ ] Template-used members `protected`, class-only members `private`; no `public` except bound inputs/outputs.
-- [ ] No explicit return types (except where the annotation genuinely helps).
+- [ ] No explicit return types or field type annotations when the initializer determines the type (section 6, except where the annotation genuinely helps).
 - [ ] Class members in bucket order (section 7); inject group sorted as whole lines (private before protected).
 - [ ] At least one blank line between adjacent member buckets.
 - [ ] Interface members and object-literal keys sorted alphabetically (section 8); spreads stay first; decorator metadata keeps section-3 order.

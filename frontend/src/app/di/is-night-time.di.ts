@@ -5,7 +5,7 @@ import { DiTime } from './time.di.js';
 const nightStart = 22; // 22:00
 const nightEnd = 7; // 07:00
 
-function isNightWindow(ms: number): boolean {
+function isNightWindow(ms: number) {
   const hour = new Date(ms).getHours();
   return nightStart > nightEnd ? hour >= nightStart || hour < nightEnd : hour >= nightStart && hour < nightEnd;
 }

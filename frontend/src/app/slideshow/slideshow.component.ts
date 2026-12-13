@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { BehaviorSubject, interval, map, Observable } from 'rxjs';
+import { BehaviorSubject, interval, map } from 'rxjs';
 import { translations } from '../../loca/index.js';
 import { AutoDestroy } from '../shared/rxjs/auto-destroy.decorator.js';
 import { combineLatestInObject } from '../shared/rxjs/combine-latest-in-object.js';
@@ -28,7 +28,7 @@ export class SlideshowComponent {
   @AutoDestroy() private readonly photos$ = new BehaviorSubject<PhotoMeta[]>([]);
   private readonly index$ = interval(rotateMs);
 
-  protected readonly current$: Observable<PhotoMeta | null> = combineLatestInObject({
+  protected readonly current$ = combineLatestInObject({
     photos: this.photos$,
     index: this.index$.pipe(map((next) => next + 1)),
   }).pipe(map(({ photos, index }) => (photos.length ? photos[index % photos.length] : null)));

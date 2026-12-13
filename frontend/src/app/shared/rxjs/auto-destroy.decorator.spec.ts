@@ -6,7 +6,7 @@ import { AutoDestroy } from './auto-destroy.decorator.js';
 class TestContext {
   public cleanedUp = 0;
 
-  public ngOnDestroy(): void {
+  public ngOnDestroy() {
     ++this.cleanedUp;
   }
 }
@@ -15,7 +15,7 @@ class TestContext {
 class TestContext1 extends TestContext {
   public readonly subject$ = new Subject();
   public sub: Subscription | null = null;
-  public override ngOnDestroy(): void {
+  public override ngOnDestroy() {
     super.ngOnDestroy();
   }
 }
@@ -23,7 +23,7 @@ class TestContext1 extends TestContext {
 @Injectable()
 class TestContext2 extends TestContext {
   public readonly otherSubject$ = new Subject();
-  public override ngOnDestroy(): void {
+  public override ngOnDestroy() {
     super.ngOnDestroy();
   }
 }

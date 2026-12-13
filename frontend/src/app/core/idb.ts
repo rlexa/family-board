@@ -14,7 +14,7 @@ function open(): Promise<IDBDatabase> {
   });
 }
 
-export async function enqueueOp(op: SyncOp): Promise<void> {
+export async function enqueueOp(op: SyncOp) {
   const db = await open();
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction(storeName, 'readwrite');
@@ -25,7 +25,7 @@ export async function enqueueOp(op: SyncOp): Promise<void> {
   db.close();
 }
 
-export async function allOps(): Promise<SyncOp[]> {
+export async function allOps() {
   const db = await open();
   const rows = await new Promise<SyncOp[]>((resolve, reject) => {
     const req = db.transaction(storeName, 'readonly').objectStore(storeName).getAll();
@@ -36,7 +36,7 @@ export async function allOps(): Promise<SyncOp[]> {
   return rows;
 }
 
-export async function deleteOps(opIds: string[]): Promise<void> {
+export async function deleteOps(opIds: string[]) {
   if (!opIds.length) return;
   const db = await open();
   await new Promise<void>((resolve, reject) => {
@@ -49,7 +49,7 @@ export async function deleteOps(opIds: string[]): Promise<void> {
   db.close();
 }
 
-export async function queueSize(): Promise<number> {
+export async function queueSize() {
   const db = await open();
   const count = await new Promise<number>((resolve, reject) => {
     const req = db.transaction(storeName, 'readonly').objectStore(storeName).count();

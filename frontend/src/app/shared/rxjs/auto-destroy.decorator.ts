@@ -11,7 +11,7 @@ export const AutoDestroyGlobal = {
   logWarningOnInvalidTarget: true,
 };
 
-function logOnDestroy(message?: any, ...optionalParams: any[]): void {
+function logOnDestroy(message?: any, ...optionalParams: any[]) {
   if (AutoDestroyGlobal.logEveryDestroy) {
     console.log(message, ...optionalParams);
   }
@@ -19,7 +19,7 @@ function logOnDestroy(message?: any, ...optionalParams: any[]): void {
 
 const logKeyType = (key: string) => (typ: string) => logOnDestroy(`AutoDestroy: ... ${key}: ${typ}`);
 
-function cleanUp(instance: any, prototype: any): void {
+function cleanUp(instance: any, prototype: any) {
   if (!prototype || prototype === Object.prototype) {
     return;
   }
@@ -60,12 +60,12 @@ function cleanUp(instance: any, prototype: any): void {
  *  Target prototype will monkey-patch or create `ngOnDestroy() { }` function.
  */
 export function AutoDestroy() {
-  return (prototype: any, field: string): void => {
+  return (prototype: any, field: string) => {
     if (!prototype[usedKeyInPrototype]) {
       prototype[usedKeyInPrototype] = [];
 
       const destroyOld = prototype[AutoDestroyFunction];
-      prototype[AutoDestroyFunction] = function (): void {
+      prototype[AutoDestroyFunction] = function () {
         logOnDestroy(`AutoDestroy: cleaning...`, this);
 
         if (destroyOld) {
