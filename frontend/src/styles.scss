@@ -1,7 +1,7 @@
 // Global styles entry. Partials live in src/styles/.
-@use "styles/tokens";
-@use "styles/base";
-@use "styles/layout";
+@use 'styles/tokens';
+@use 'styles/base';
+@use 'styles/layout';
 
 // ---- Global component-ish styles (fb- prefix) ----
 

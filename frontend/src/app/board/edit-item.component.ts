@@ -1,14 +1,14 @@
-import { Component, computed, EventEmitter, inject, input, Output, signal } from "@angular/core";
-import { FormsModule } from "@angular/forms";
-import type { Item } from "../core/models.js";
-import { parseRecurrence } from "../core/recurrence.js";
-import { Store } from "../core/store.js";
-import { SyncService } from "../core/sync.service.js";
+import { Component, computed, EventEmitter, inject, input, Output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import type { Item } from '../core/models.js';
+import { parseRecurrence } from '../core/recurrence.js';
+import { Store } from '../core/store.js';
+import { SyncService } from '../core/sync.service.js';
 
 @Component({
-  selector: "fb-edit-item",
-  templateUrl: "./edit-item.component.html",
-  styleUrl: "./edit-item.component.scss",
+  selector: 'fb-edit-item',
+  templateUrl: './edit-item.component.html',
+  styleUrl: './edit-item.component.scss',
   imports: [FormsModule],
 })
 export class EditItemComponent {
@@ -20,14 +20,14 @@ export class EditItemComponent {
   @Output() saved = new EventEmitter<void>();
   @Output() cancelled = new EventEmitter<void>();
 
-  protected readonly title = signal("");
-  protected readonly type = signal<"todo" | "event">("todo");
+  protected readonly title = signal('');
+  protected readonly type = signal<'todo' | 'event'>('todo');
   protected readonly personId = signal<string | null>(null);
-  protected readonly dueLocal = signal("");
-  protected readonly notes = signal("");
-  protected readonly freq = signal<string>("");
+  protected readonly dueLocal = signal('');
+  protected readonly notes = signal('');
+  protected readonly freq = signal<string>('');
   protected readonly tagIds = signal<string[]>([]);
-  protected readonly newSubstep = signal("");
+  protected readonly newSubstep = signal('');
 
   protected readonly substeps = computed(() => {
     const id = this.item()?.id;
@@ -41,9 +41,9 @@ export class EditItemComponent {
       this.type.set(it.type);
       this.personId.set(it.person_id);
       this.notes.set(it.notes);
-      this.dueLocal.set(it.due_at ? toLocalInput(it.due_at) : "");
+      this.dueLocal.set(it.due_at ? toLocalInput(it.due_at) : '');
       const r = parseRecurrence(it.recurrence);
-      this.freq.set(r?.freq ?? "");
+      this.freq.set(r?.freq ?? '');
       this.tagIds.set(this.store.tagsForItem().get(it.id) ?? []);
     }
   }
@@ -58,16 +58,16 @@ export class EditItemComponent {
   }
 
   protected addTag() {
-    const name = window.prompt("Tag name?");
+    const name = window.prompt('Tag name?');
     if (!name || !name.trim()) return;
     const tag = {
+      color: '#2f855a',
+      created_at: new Date().toISOString(),
       id: crypto.randomUUID(),
       name: name.trim(),
-      color: "#2f855a",
-      created_at: new Date().toISOString(),
     };
     this.store.upsertTagLocal(tag);
-    void this.sync.enqueue("tag.upsert", { id: tag.id, name: tag.name, color: tag.color });
+    void this.sync.enqueue('tag.upsert', { color: tag.color, id: tag.id, name: tag.name });
     this.tagIds.update((ids) => [...ids, tag.id]);
   }
 
@@ -78,46 +78,46 @@ export class EditItemComponent {
     if (!id) return;
     const existing = this.store.substepsForItem().get(id) ?? [];
     const substep = {
+      done: 0 as const,
       id: crypto.randomUUID(),
       item_id: id,
-      title,
-      done: 0 as const,
       position: existing.length,
+      title,
       updated_at: new Date().toISOString(),
     };
     this.store.upsertSubstepLocal(substep);
-    void this.sync.enqueue("substep.upsert", {
+    void this.sync.enqueue('substep.upsert', {
+      done: 0,
       id: substep.id,
       itemId: id,
-      title,
-      done: 0,
       position: substep.position,
+      title,
     });
-    this.newSubstep.set("");
+    this.newSubstep.set('');
   }
 
-  protected toggleSubstep(substep: { id: string; item_id: string; title: string; done: 0 | 1; position: number }) {
+  protected toggleSubstep(substep: { done: 0 | 1; id: string; item_id: string; position: number; title: string }) {
     const done = substep.done ? 0 : 1;
     this.store.upsertSubstepLocal({ ...substep, done, updated_at: new Date().toISOString() });
-    void this.sync.enqueue("substep.upsert", {
+    void this.sync.enqueue('substep.upsert', {
+      done,
       id: substep.id,
       itemId: substep.item_id,
-      title: substep.title,
-      done,
       position: substep.position,
+      title: substep.title,
     });
   }
 
   protected deleteSubstep(substep: { id: string }) {
     this.store.removeSubstepLocal(substep.id);
-    void this.sync.enqueue("substep.delete", { id: substep.id });
+    void this.sync.enqueue('substep.delete', { id: substep.id });
   }
 
   protected delete() {
     const it = this.item();
     if (!it) return;
     this.store.markDeletedLocal(it.id);
-    void this.sync.enqueue("item.delete", { id: it.id });
+    void this.sync.enqueue('item.delete', { id: it.id });
     this.saved.emit();
   }
 
@@ -130,29 +130,29 @@ export class EditItemComponent {
     const now = new Date().toISOString();
 
     const item: Item = {
+      completed_at: this.item()?.completed_at ?? null,
+      created_at: this.item()?.created_at ?? now,
+      deleted: 0,
+      due_at: dueAt,
       id,
-      type: this.type(),
-      title,
       notes: this.notes(),
       person_id: this.personId(),
-      due_at: dueAt,
       recurrence,
-      completed_at: this.item()?.completed_at ?? null,
-      deleted: 0,
+      title,
+      type: this.type(),
       updated_at: now,
-      created_at: this.item()?.created_at ?? now,
     };
     this.store.upsertItemLocal(item);
     this.store.setItemTagsLocal(id, this.tagIds());
-    void this.sync.enqueue("item.upsert", {
+    void this.sync.enqueue('item.upsert', {
+      due_at: item.due_at,
       id,
-      type: item.type,
-      title,
       notes: item.notes,
       person_id: item.person_id,
-      due_at: item.due_at,
       recurrence: item.recurrence,
       tags: this.tagIds(),
+      title,
+      type: item.type,
     });
     this.saved.emit();
   }
@@ -161,6 +161,6 @@ export class EditItemComponent {
 /** Convert an ISO timestamp to the value format datetime-local expects. */
 function toLocalInput(iso: string) {
   const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, "0");
+  const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }

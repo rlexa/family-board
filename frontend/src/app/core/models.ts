@@ -1,47 +1,47 @@
-export type ItemType = "todo" | "event";
+export type ItemType = 'todo' | 'event';
 
 export interface Member {
+  avatar: string | null;
+  color: string;
+  created_at: string;
   id: string;
   name: string;
-  color: string;
-  avatar: string | null;
-  created_at: string;
 }
 
 export interface Tag {
-  id: string;
-  name: string;
   color: string;
   created_at: string;
+  id: string;
+  name: string;
 }
 
 export interface Recurrence {
-  freq: "daily" | "weekly" | "monthly" | "yearly";
-  interval: number;
-  byDow?: number;
   byDom?: number;
+  byDow?: number;
+  freq: 'daily' | 'weekly' | 'monthly' | 'yearly';
+  interval: number;
 }
 
 export interface Item {
+  completed_at: string | null;
+  created_at: string;
+  deleted: 0 | 1;
+  due_at: string | null;
   id: string;
-  type: ItemType;
-  title: string;
   notes: string;
   person_id: string | null;
-  due_at: string | null;
   recurrence: string | null;
-  completed_at: string | null;
-  deleted: 0 | 1;
+  title: string;
+  type: ItemType;
   updated_at: string;
-  created_at: string;
 }
 
 export interface Substep {
+  done: 0 | 1;
   id: string;
   item_id: string;
-  title: string;
-  done: 0 | 1;
   position: number;
+  title: string;
   updated_at: string;
 }
 
@@ -51,34 +51,34 @@ export interface ItemTag {
 }
 
 export interface Snapshot {
+  items: Item[];
+  itemTags: ItemTag[];
+  members: Member[];
   serverTime: string;
   stateVersion: number;
-  members: Member[];
-  tags: Tag[];
-  items: Item[];
   substeps: Substep[];
-  itemTags: ItemTag[];
+  tags: Tag[];
 }
 
 export type SyncOpKind =
-  | "member.upsert"
-  | "tag.upsert"
-  | "item.upsert"
-  | "item.patch"
-  | "item.delete"
-  | "item.complete"
-  | "item.tags"
-  | "substep.upsert"
-  | "substep.delete";
+  | 'member.upsert'
+  | 'tag.upsert'
+  | 'item.upsert'
+  | 'item.patch'
+  | 'item.delete'
+  | 'item.complete'
+  | 'item.tags'
+  | 'substep.upsert'
+  | 'substep.delete';
 
 export interface SyncOp {
-  opId: string;
-  kind: SyncOpKind;
-  payload: Record<string, unknown>;
   clientTs?: string;
+  kind: SyncOpKind;
+  opId: string;
+  payload: Record<string, unknown>;
 }
 
 export interface Occurrence {
-  item: Item;
   at: Date;
+  item: Item;
 }

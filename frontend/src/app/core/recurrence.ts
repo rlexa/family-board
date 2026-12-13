@@ -1,17 +1,17 @@
-import type { Item, Occurrence, Recurrence } from "./models.js";
+import type { Item, Occurrence, Recurrence } from './models.js';
 
 export function parseRecurrence(json: string | null): Recurrence | null {
   if (!json) return null;
   try {
     const r = JSON.parse(json) as Recurrence;
-    if (!r || typeof r.freq !== "string") return null;
+    if (!r || typeof r.freq !== 'string') return null;
     return r;
   } catch {
     return null;
   }
 }
 
-export function serializeRecurrence(freq: Recurrence["freq"] | null, interval = 1): string | null {
+export function serializeRecurrence(freq: Recurrence['freq'] | null, interval = 1): string | null {
   if (!freq) return null;
   return JSON.stringify({ freq, interval });
 }
@@ -29,20 +29,20 @@ function addMonths(date: Date, months: number): Date {
 }
 
 function matches(date: Date, r: Recurrence): boolean {
-  if (r.freq === "weekly" && r.byDow !== undefined) return date.getDay() === r.byDow;
-  if (r.freq === "monthly" && r.byDom !== undefined) return date.getDate() === r.byDom;
+  if (r.freq === 'weekly' && r.byDow !== undefined) return date.getDay() === r.byDow;
+  if (r.freq === 'monthly' && r.byDom !== undefined) return date.getDate() === r.byDom;
   return true;
 }
 
 function advance(date: Date, r: Recurrence): Date {
   switch (r.freq) {
-    case "daily":
+    case 'daily':
       return addDays(date, r.interval);
-    case "weekly":
+    case 'weekly':
       return addDays(date, 7 * r.interval);
-    case "monthly":
+    case 'monthly':
       return addMonths(date, r.interval);
-    case "yearly":
+    case 'yearly':
       return addMonths(date, 12 * r.interval);
   }
 }
@@ -59,7 +59,7 @@ export function occurrencesInRange(item: Item, start: Date, end: Date): Occurren
   const out: Occurrence[] = [];
 
   if (!r) {
-    if (base >= start && base <= end) out.push({ item, at: base });
+    if (base >= start && base <= end) out.push({ at: base, item });
     return out;
   }
 
@@ -67,7 +67,7 @@ export function occurrencesInRange(item: Item, start: Date, end: Date): Occurren
   let guard = 0;
   while (cur < start && guard++ < 400) cur = advance(cur, r);
   while (cur <= end && guard++ < 800) {
-    if (matches(cur, r)) out.push({ item, at: new Date(cur) });
+    if (matches(cur, r)) out.push({ at: new Date(cur), item });
     cur = advance(cur, r);
   }
   return out;

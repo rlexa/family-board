@@ -1,6 +1,6 @@
 <div class="backdrop" (click)="cancelled.emit()">
   <form class="dialog" (ngSubmit)="save()" (click)="$event.stopPropagation()">
-    <h2>{{ item() ? "Edit item" : "New item" }}</h2>
+    <h2>{{ item() ? 'Edit item' : 'New item' }}</h2>
 
     <label>
       Title

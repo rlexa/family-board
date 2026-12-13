@@ -36,9 +36,9 @@ Properties inside `@Component({...})` are ordered by level:
 
 ```ts
 @Component({
-  selector: "fb-example",
-  templateUrl: "./example.component.html",
-  styleUrl: "./example.component.scss",
+  selector: 'fb-example',
+  templateUrl: './example.component.html',
+  styleUrl: './example.component.scss',
   imports: [FormsModule, ExampleChildComponent],
   providers: [SomeService],
 })
@@ -162,6 +162,36 @@ export class ExampleComponent {
 }
 ```
 
+## 8. Sorted type members and object-literal keys
+
+Members of `interface` / object-type declarations are sorted alphabetically
+(case-insensitive). Object-literal keys are sorted the same way — shorthand
+properties sort under their implicit key name. Spread elements (`...x`) stay at
+the front of the literal: a spread placed later overrides earlier keys, so
+moving one would change semantics.
+
+Unions keep their semantic order (e.g. the frequency ladder of
+`Recurrence['freq']`) — only _members_ of object types and literals are sorted.
+
+Exception: decorator metadata objects (`@Component({...})`,
+`@Injectable({...})`) keep the section-3 order, not alphabetical.
+
+```ts
+export interface Tag {
+  color: string;
+  created_at: string;
+  id: string;
+  name: string;
+}
+
+const tag = {
+  color: '#2f855a',
+  created_at: new Date().toISOString(),
+  id: crypto.randomUUID(),
+  name: name.trim(),
+};
+```
+
 ## Checklist for new components
 
 - [ ] Template in `.component.html` via `templateUrl`, not inline.
@@ -172,4 +202,5 @@ export class ExampleComponent {
 - [ ] No explicit return types (except where the annotation genuinely helps).
 - [ ] Class members in bucket order (section 7); inject group sorted as whole lines (private before protected).
 - [ ] At least one blank line between adjacent member buckets.
+- [ ] Interface members and object-literal keys sorted alphabetically (section 8); spreads stay first; decorator metadata keeps section-3 order.
 - [ ] Styles in `.component.scss` via `styleUrl` (see `STYLING.md`).

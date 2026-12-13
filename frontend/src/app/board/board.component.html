@@ -21,7 +21,7 @@
       <h2>Today</h2>
       @for (o of today(); track o.item.id + o.at.toISOString()) {
         <div class="occ" [class.done]="!!o.item.completed_at">
-          @if (o.item.type === "todo") {
+          @if (o.item.type === 'todo') {
             <input type="checkbox" [checked]="!!o.item.completed_at" (click)="toggleComplete(o.item)" />
           }
           <span class="time">{{ fmt(o) }}</span>
@@ -29,7 +29,7 @@
           <span class="title">{{ o.item.title }}</span>
           @for (tid of store.tagsForItem().get(o.item.id) ?? []; track tid) {
             <span class="tag" [style.background]="store.tagById(tid)?.color ?? '#374151'">
-              {{ store.tagById(tid)?.name ?? "?" }}
+              {{ store.tagById(tid)?.name ?? '?' }}
             </span>
           }
         </div>
@@ -47,7 +47,7 @@
           <span class="title">{{ o.item.title }}</span>
           @for (tid of store.tagsForItem().get(o.item.id) ?? []; track tid) {
             <span class="tag" [style.background]="store.tagById(tid)?.color ?? '#374151'">
-              {{ store.tagById(tid)?.name ?? "?" }}
+              {{ store.tagById(tid)?.name ?? '?' }}
             </span>
           }
         </div>

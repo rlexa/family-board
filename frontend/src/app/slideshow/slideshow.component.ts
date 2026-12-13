@@ -1,4 +1,4 @@
-import { Component, computed, signal } from "@angular/core";
+import { Component, computed, signal } from '@angular/core';
 
 interface PhotoMeta {
   name: string;
@@ -14,9 +14,9 @@ const ROTATE_MS = 15_000;
  * occasional list refresh when the board is touched again.
  */
 @Component({
-  selector: "fb-slideshow",
-  templateUrl: "./slideshow.component.html",
-  styleUrl: "./slideshow.component.scss",
+  selector: 'fb-slideshow',
+  templateUrl: './slideshow.component.html',
+  styleUrl: './slideshow.component.scss',
 })
 export class SlideshowComponent {
   private readonly photos = signal<PhotoMeta[]>([]);
@@ -34,7 +34,7 @@ export class SlideshowComponent {
 
   private async load() {
     try {
-      const res = await fetch("/api/photos");
+      const res = await fetch('/api/photos');
       if (!res.ok) return;
       const body = (await res.json()) as { photos: PhotoMeta[] };
       this.photos.set(body.photos);

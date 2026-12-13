@@ -36,7 +36,8 @@
   template-used members `protected`, class-only members `private` (no `public`
   except bound inputs/outputs); return types inferred; class members bucketed:
   injects (sorted) → inputs → outputs → host queries → readonly → non-readonly
-  → computed → constructor → lifecycle → methods.
+  → computed → constructor → lifecycle → methods; interface members and
+  object-literal keys sorted alphabetically.
 
 ## Testing
 

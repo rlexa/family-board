@@ -1,9 +1,9 @@
-import { computed, Injectable, signal } from "@angular/core";
-import type { Item, ItemTag, Member, Snapshot, Substep, Tag } from "./models.js";
+import { computed, Injectable, signal } from '@angular/core';
+import type { Item, ItemTag, Member, Snapshot, Substep, Tag } from './models.js';
 
-const MEMBER_KEY = "fb.member";
+const MEMBER_KEY = 'fb.member';
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class Store {
   readonly members = signal<Member[]>([]);
   readonly tags = signal<Tag[]>([]);
@@ -53,7 +53,7 @@ export class Store {
   }
 
   toastText(id: string): string {
-    return this.toastMessages.get(id) ?? "";
+    return this.toastMessages.get(id) ?? '';
   }
 
   // ---- selectors ----
