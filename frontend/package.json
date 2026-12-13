@@ -6,7 +6,9 @@
     "ng": "ng",
     "start": "ng serve --proxy-config proxy.conf.json",
     "build": "ng build",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@angular/common": "20.3.36",
@@ -22,6 +24,8 @@
   "devDependencies": {
     "@angular-devkit/build-angular": "20.3.43",
     "@angular/cli": "20.3.43",
+    "prettier": "^3.10.2",
+    "prettier-plugin-organize-imports": "^4.3.0",
     "typescript": "~5.8.0"
   }
 }

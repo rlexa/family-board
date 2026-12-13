@@ -1,0 +1,75 @@
+// Design tokens. All colors live here as semantic CSS custom properties;
+// nothing else in the app should hardcode a hex value.
+//
+// Dark is the default theme (:root). Light is available by setting
+// data-theme="light" on <html> — no UI for it yet, but the styling supports it.
+
+:root {
+  color-scheme: dark;
+
+  // Surfaces
+  --fb-clr-bg: #111827;
+  --fb-clr-surface: #0f172a;
+  --fb-clr-surface-2: #1f2937;
+  --fb-clr-surface-hover: #273449;
+
+  // Borders
+  --fb-clr-border: #1f2937;
+  --fb-clr-border-strong: #374151;
+
+  // Text
+  --fb-clr-text: #e5e7eb;
+  --fb-clr-text-muted: #9ca3af;
+  --fb-clr-text-dim: #6b7280;
+
+  // Accent / semantic
+  --fb-clr-accent: #2563eb;
+  --fb-clr-accent-border: #3b82f6;
+  --fb-clr-success: #16a34a;
+  --fb-clr-success-bg: #14532d;
+  --fb-clr-alert-bg: #7c2d12;
+  --fb-clr-alert-text: #fed7aa;
+  --fb-clr-on-accent: #ffffff;
+
+  // Overlays
+  --fb-clr-backdrop: rgba(0, 0, 0, 0.6);
+
+  // Spacing scale (theme-independent)
+  --fb-gap-s: 0.4rem;
+  --fb-gap-m: 0.75rem;
+  --fb-gap-l: 1rem;
+  --fb-pad-s: 0.4rem;
+  --fb-pad-m: 0.75rem;
+  --fb-pad-l: 1rem;
+
+  // Radii (theme-independent)
+  --fb-radius-s: 8px;
+  --fb-radius-m: 12px;
+  --fb-radius-pill: 999px;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --fb-clr-bg: #f8fafc;
+  --fb-clr-surface: #ffffff;
+  --fb-clr-surface-2: #f1f5f9;
+  --fb-clr-surface-hover: #e2e8f0;
+
+  --fb-clr-border: #e2e8f0;
+  --fb-clr-border-strong: #cbd5e1;
+
+  --fb-clr-text: #0f172a;
+  --fb-clr-text-muted: #475569;
+  --fb-clr-text-dim: #94a3b8;
+
+  --fb-clr-accent: #2563eb;
+  --fb-clr-accent-border: #3b82f6;
+  --fb-clr-success: #16a34a;
+  --fb-clr-success-bg: #dcfce7;
+  --fb-clr-alert-bg: #fee2e2;
+  --fb-clr-alert-text: #991b1b;
+  --fb-clr-on-accent: #ffffff;
+
+  --fb-clr-backdrop: rgba(15, 23, 42, 0.5);
+}

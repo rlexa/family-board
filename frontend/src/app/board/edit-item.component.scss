@@ -1,0 +1,78 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--fb-clr-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.dialog {
+  background: var(--fb-clr-surface-2);
+  border: 1px solid var(--fb-clr-border-strong);
+  border-radius: var(--fb-radius-m);
+  padding: 1.2rem;
+  width: min(480px, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--fb-clr-text-muted);
+}
+
+input,
+select,
+textarea {
+  background: var(--fb-clr-bg);
+  color: var(--fb-clr-text);
+  border: 1px solid var(--fb-clr-border-strong);
+  border-radius: 6px;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--fb-clr-text-muted);
+}
+
+.substeps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--fb-clr-text-muted);
+}
+
+.substep {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.substep .done.done {
+  text-decoration: line-through;
+  color: var(--fb-clr-text-dim);
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}

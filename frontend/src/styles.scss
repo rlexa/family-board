@@ -1,78 +1,66 @@
-* { box-sizing: border-box; }
+// Global styles entry. Partials live in src/styles/.
+@use "styles/tokens";
+@use "styles/base";
+@use "styles/layout";
 
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: #111827;
-  color: #e5e7eb;
-  min-height: 100vh;
-}
+// ---- Global component-ish styles (fb- prefix) ----
 
-button {
-  font: inherit;
-  cursor: pointer;
-}
-
-.topbar {
+.fb-topbar {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  background: #0f172a;
-  border-bottom: 1px solid #1f2937;
+  gap: var(--fb-gap-l);
+  padding: var(--fb-pad-m) var(--fb-pad-l);
+  background: var(--fb-clr-surface);
+  border-bottom: 1px solid var(--fb-clr-border);
   flex-wrap: wrap;
 }
 
-.clock {
+.fb-clock {
   font-size: 1.3rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.brand {
-  color: #9ca3af;
+.fb-brand {
+  color: var(--fb-clr-text-muted);
   font-size: 0.9rem;
   letter-spacing: 0.04em;
 }
 
-.members {
+.fb-members {
   margin-left: auto;
   display: flex;
-  gap: 0.4rem;
+  gap: var(--fb-gap-s);
   flex-wrap: wrap;
 }
 
-.member-chip,
-.chip {
+.fb-member-chip,
+.fb-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  background: #1f2937;
-  border: 1px solid #374151;
-  color: #e5e7eb;
-  border-radius: 999px;
+  gap: var(--fb-gap-s);
+  background: var(--fb-clr-surface-2);
+  border: 1px solid var(--fb-clr-border-strong);
+  color: var(--fb-clr-text);
+  border-radius: var(--fb-radius-pill);
   padding: 0.35rem 0.8rem;
   font-size: 0.9rem;
 }
 
-.member-chip.active,
-.chip.active {
-  background: #2563eb;
-  border-color: #3b82f6;
+.fb-member-chip.active,
+.fb-chip.active {
+  background: var(--fb-clr-accent);
+  border-color: var(--fb-clr-accent-border);
 }
 
-.chip.add {
-  background: #14532d;
-  border-color: #16a34a;
+.fb-chip.add {
+  background: var(--fb-clr-success-bg);
+  border-color: var(--fb-clr-success);
 }
 
-.dot {
+.fb-dot {
   display: inline-block;
   width: 10px;
   height: 10px;
   border-radius: 50%;
-}
-
-main {
-  padding: 1rem;
 }

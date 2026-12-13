@@ -27,6 +27,9 @@
   directly except for initial seeding/testing helpers.
 - **No aggressive polling**: the client refreshes on SSE ping, on wake/touch,
   and on app focus only. Do not add `setInterval` polling of `/api/state`.
+- **Frontend styling**: follow `frontend/STYLING.md` — SCSS everywhere, `fb-`
+  prefix on global styles, semantic color tokens (no hardcoded hex), and
+  declarative `fb-*` layout utility classes.
 
 ## Testing
 

@@ -1,0 +1,52 @@
+// Declarative layout utilities. Use these in templates instead of writing
+// flex/gap/pad rules inside components. All global layout classes are fb-*.
+
+// Flex direction & alignment
+.fb-bar-h {
+  display: flex;
+  align-items: center;
+}
+
+.fb-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.fb-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fb-grow {
+  flex: 1;
+}
+
+.fb-wrap {
+  flex-wrap: wrap;
+}
+
+// Spacing (values come from tokens)
+.fb-gap-s {
+  gap: var(--fb-gap-s);
+}
+
+.fb-gap-m {
+  gap: var(--fb-gap-m);
+}
+
+.fb-gap-l {
+  gap: var(--fb-gap-l);
+}
+
+.fb-pad-s {
+  padding: var(--fb-pad-s);
+}
+
+.fb-pad-m {
+  padding: var(--fb-pad-m);
+}
+
+.fb-pad-l {
+  padding: var(--fb-pad-l);
+}

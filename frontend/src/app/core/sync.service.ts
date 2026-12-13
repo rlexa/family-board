@@ -1,7 +1,7 @@
 import { Injectable, signal } from "@angular/core";
-import { Store } from "./store.js";
-import type { Snapshot, SyncOp, SyncOpKind } from "./models.js";
 import { allOps, deleteOps, enqueueOp, queueSize } from "./idb.js";
+import type { Snapshot, SyncOp, SyncOpKind } from "./models.js";
+import { Store } from "./store.js";
 
 const ETAG_KEY = "fb.etag";
 const DEVICE_KEY = "fb.device";

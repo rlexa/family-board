@@ -1,4 +1,4 @@
-import { Injectable, signal, computed } from "@angular/core";
+import { computed, Injectable, signal } from "@angular/core";
 import type { Item, ItemTag, Member, Snapshot, Substep, Tag } from "./models.js";
 
 const MEMBER_KEY = "fb.member";
@@ -118,9 +118,7 @@ export class Store {
 
   setCompletedLocal(id: string, completedAt: string | null): void {
     this.items.update((list) =>
-      list.map((x) =>
-        x.id === id ? { ...x, completed_at: completedAt, updated_at: new Date().toISOString() } : x,
-      ),
+      list.map((x) => (x.id === id ? { ...x, completed_at: completedAt, updated_at: new Date().toISOString() } : x)),
     );
   }
 

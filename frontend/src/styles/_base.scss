@@ -1,0 +1,26 @@
+// Element-level defaults. Consumes tokens; no literal colors here.
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  background: var(--fb-clr-bg);
+  color: var(--fb-clr-text);
+  min-height: 100vh;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+main {
+  padding: var(--fb-pad-l);
+}

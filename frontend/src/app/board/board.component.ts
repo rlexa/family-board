@@ -1,8 +1,8 @@
 import { Component, computed, inject, signal } from "@angular/core";
+import type { Item, Occurrence } from "../core/models.js";
+import { endOfDay, occurrencesInRange, startOfDay } from "../core/recurrence.js";
 import { Store } from "../core/store.js";
 import { SyncService } from "../core/sync.service.js";
-import { endOfDay, occurrencesInRange, startOfDay } from "../core/recurrence.js";
-import type { Item, Occurrence } from "../core/models.js";
 import { EditItemComponent } from "./edit-item.component.js";
 
 @Component({
@@ -12,28 +12,20 @@ import { EditItemComponent } from "./edit-item.component.js";
   template: `
     <section class="board">
       <div class="board-controls">
-        <button class="chip" [class.active]="!store.filterMember()" (click)="store.filterMember.set(null)">
+        <button class="fb-chip" [class.active]="!store.filterMember()" (click)="store.filterMember.set(null)">
           Everyone
         </button>
         @for (m of store.members(); track m.id) {
-          <button
-            class="chip"
-            [class.active]="store.filterMember() === m.id"
-            (click)="store.filterMember.set(m.id)"
-          >
-            <span class="dot" [style.background]="m.color"></span>{{ m.name }}
+          <button class="fb-chip" [class.active]="store.filterMember() === m.id" (click)="store.filterMember.set(m.id)">
+            <span class="fb-dot" [style.background]="m.color"></span>{{ m.name }}
           </button>
         }
         @for (t of store.tags(); track t.id) {
-          <button
-            class="chip"
-            [class.active]="store.filterTag() === t.id"
-            (click)="toggleTag(t.id)"
-          >
-            <span class="dot" [style.background]="t.color"></span>{{ t.name }}
+          <button class="fb-chip" [class.active]="store.filterTag() === t.id" (click)="toggleTag(t.id)">
+            <span class="fb-dot" [style.background]="t.color"></span>{{ t.name }}
           </button>
         }
-        <button class="chip add" (click)="openEdit(null)">+ Add</button>
+        <button class="fb-chip add" (click)="openEdit(null)">+ Add</button>
       </div>
 
       <div class="columns">
@@ -42,14 +34,10 @@ import { EditItemComponent } from "./edit-item.component.js";
           @for (o of today(); track o.item.id + o.at.toISOString()) {
             <div class="occ" [class.done]="!!o.item.completed_at">
               @if (o.item.type === "todo") {
-                <input
-                  type="checkbox"
-                  [checked]="!!o.item.completed_at"
-                  (click)="toggleComplete(o.item)"
-                />
+                <input type="checkbox" [checked]="!!o.item.completed_at" (click)="toggleComplete(o.item)" />
               }
               <span class="time">{{ fmt(o) }}</span>
-              <span class="dot" [style.background]="store.memberById(o.item.person_id)?.color ?? '#4b5563'"></span>
+              <span class="fb-dot" [style.background]="store.memberById(o.item.person_id)?.color ?? '#4b5563'"></span>
               <span class="title">{{ o.item.title }}</span>
               @for (tid of store.tagsForItem().get(o.item.id) ?? []; track tid) {
                 <span class="tag" [style.background]="store.tagById(tid)?.color ?? '#374151'">
@@ -67,7 +55,7 @@ import { EditItemComponent } from "./edit-item.component.js";
           @for (o of upcoming(); track o.item.id + o.at.toISOString()) {
             <div class="occ" [class.done]="!!o.item.completed_at">
               <span class="time">{{ fmt(o) }}</span>
-              <span class="dot" [style.background]="store.memberById(o.item.person_id)?.color ?? '#4b5563'"></span>
+              <span class="fb-dot" [style.background]="store.memberById(o.item.person_id)?.color ?? '#4b5563'"></span>
               <span class="title">{{ o.item.title }}</span>
               @for (tid of store.tagsForItem().get(o.item.id) ?? []; track tid) {
                 <span class="tag" [style.background]="store.tagById(tid)?.color ?? '#374151'">
@@ -83,28 +71,10 @@ import { EditItemComponent } from "./edit-item.component.js";
     </section>
 
     @if (editOpen()) {
-      <fb-edit-item
-        [item]="editing()"
-        (saved)="closeEdit()"
-        (cancelled)="closeEdit()"
-      />
+      <fb-edit-item [item]="editing()" (saved)="closeEdit()" (cancelled)="closeEdit()" />
     }
   `,
-  styles: [`
-    .board-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
-    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-    .occ {
-      display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.6rem;
-      border-radius: 8px; background: #1f2937; margin-bottom: 0.4rem; cursor: pointer;
-    }
-    .occ:hover { background: #273449; }
-    .occ.done .title { text-decoration: line-through; color: #6b7280; }
-    .time { color: #9ca3af; font-size: 0.85rem; min-width: 5.5rem; }
-    .title { flex: 1; }
-    .tag { font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 999px; color: #fff; }
-    .empty { color: #6b7280; }
-    @media (max-width: 700px) { .columns { grid-template-columns: 1fr; } }
-  `],
+  styleUrl: "./board.component.scss",
 })
 export class BoardComponent {
   readonly store = inject(Store);
@@ -113,9 +83,7 @@ export class BoardComponent {
   readonly editing = signal<Item | null>(null);
   readonly editOpen = signal(false);
 
-  readonly today = computed(() =>
-    this.occurrences(startOfDay(new Date()), endOfDay(new Date())),
-  );
+  readonly today = computed(() => this.occurrences(startOfDay(new Date()), endOfDay(new Date())));
   readonly upcoming = computed(() =>
     this.occurrences(
       new Date(startOfDay(new Date()).getTime() + 86_400_000),

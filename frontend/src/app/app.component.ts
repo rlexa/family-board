@@ -1,8 +1,8 @@
 import { Component, inject, signal } from "@angular/core";
+import { BoardComponent } from "./board/board.component.js";
+import { IdleService } from "./core/idle.service.js";
 import { Store } from "./core/store.js";
 import { SyncService } from "./core/sync.service.js";
-import { IdleService } from "./core/idle.service.js";
-import { BoardComponent } from "./board/board.component.js";
 import { SlideshowComponent } from "./slideshow/slideshow.component.js";
 
 @Component({
@@ -10,26 +10,28 @@ import { SlideshowComponent } from "./slideshow/slideshow.component.js";
   standalone: true,
   imports: [BoardComponent, SlideshowComponent],
   template: `
-    <header class="topbar">
-      <span class="clock">{{ clock() }}</span>
-      <span class="brand">Family Board</span>
-      <div class="members">
+    <header class="fb-topbar">
+      <span class="fb-clock">{{ clock() }}</span>
+      <span class="fb-brand">Family Board</span>
+      <div class="fb-members">
         @for (m of store.members(); track m.id) {
           <button
-            class="member-chip"
+            class="fb-member-chip"
             [class.active]="store.currentMember() === m.id"
             (click)="store.setCurrentMember(m.id)"
           >
-            <span class="dot" [style.background]="m.color"></span>{{ m.name }}
+            <span class="fb-dot" [style.background]="m.color"></span>{{ m.name }}
           </button>
         }
-        <button class="member-chip add" (click)="addMember()">+</button>
+        <button class="fb-member-chip add" (click)="addMember()">+</button>
       </div>
     </header>
 
     <main>
       @if (idle.night() && idle.idle()) {
-        <div class="night-clock"><span>{{ clock() }}</span></div>
+        <div class="night-clock">
+          <span>{{ clock() }}</span>
+        </div>
       } @else if (idle.idle()) {
         <fb-slideshow />
       } @else {
@@ -43,20 +45,7 @@ import { SlideshowComponent } from "./slideshow/slideshow.component.js";
       }
     </div>
   `,
-  styles: [`
-    .night-clock {
-      display: flex; align-items: center; justify-content: center;
-      height: 80vh; font-size: 4rem; color: #374151;
-    }
-    .toasts {
-      position: fixed; bottom: 1rem; right: 1rem; display: flex;
-      flex-direction: column; gap: 0.5rem;
-    }
-    .toast {
-      background: #7c2d12; color: #fed7aa; padding: 0.6rem 1rem;
-      border-radius: 8px; font-size: 0.9rem;
-    }
-  `],
+  styleUrl: "./app.component.scss",
 })
 export class AppComponent {
   readonly store = inject(Store);
@@ -72,9 +61,7 @@ export class AppComponent {
   }
 
   private tick(): void {
-    this.clock.set(
-      new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    );
+    this.clock.set(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
   }
 
   addMember(): void {

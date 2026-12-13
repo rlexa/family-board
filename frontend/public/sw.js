@@ -4,9 +4,7 @@ const SHELL_CACHE = "fb-shell-v1";
 const API_CACHE = "fb-api-v1";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(["/", "/manifest.webmanifest"])),
-  );
+  event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(["/", "/manifest.webmanifest"])));
   self.skipWaiting();
 });
 

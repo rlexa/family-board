@@ -25,17 +25,7 @@ const ROTATE_MS = 15_000;
       }
     </div>
   `,
-  styles: [`
-    .slideshow {
-      display: flex; align-items: center; justify-content: center;
-      height: 78vh;
-    }
-    img {
-      max-width: 100%; max-height: 78vh; border-radius: 8px;
-      object-fit: contain;
-    }
-    .hint { color: #6b7280; }
-  `],
+  styleUrl: "./slideshow.component.scss",
 })
 export class SlideshowComponent {
   private readonly photos = signal<PhotoMeta[]>([]);

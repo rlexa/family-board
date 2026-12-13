@@ -1,8 +1,8 @@
 import { Component, computed, EventEmitter, inject, input, Output, signal } from "@angular/core";
+import type { Item } from "../core/models.js";
+import { parseRecurrence } from "../core/recurrence.js";
 import { Store } from "../core/store.js";
 import { SyncService } from "../core/sync.service.js";
-import { parseRecurrence } from "../core/recurrence.js";
-import type { Item } from "../core/models.js";
 
 @Component({
   selector: "fb-edit-item",
@@ -14,11 +14,7 @@ import type { Item } from "../core/models.js";
 
         <label>
           Title
-          <input
-            required
-            [value]="title()"
-            (input)="title.set($any($event.target).value)"
-          />
+          <input required [value]="title()" (input)="title.set($any($event.target).value)" />
         </label>
 
         <label>
@@ -41,11 +37,7 @@ import type { Item } from "../core/models.js";
 
         <label>
           Due date/time
-          <input
-            type="datetime-local"
-            [value]="dueLocal()"
-            (input)="dueLocal.set($any($event.target).value)"
-          />
+          <input type="datetime-local" [value]="dueLocal()" (input)="dueLocal.set($any($event.target).value)" />
         </label>
 
         <label>
@@ -67,17 +59,12 @@ import type { Item } from "../core/models.js";
         <div class="tags">
           <span>Tags:</span>
           @for (t of store.tags(); track t.id) {
-            <button
-              type="button"
-              class="chip"
-              [class.active]="tagIds().includes(t.id)"
-              (click)="toggleTag(t.id)"
-            >
-              <span class="dot" [style.background]="t.color"></span>{{ t.name }}
+            <button type="button" class="fb-chip" [class.active]="tagIds().includes(t.id)" (click)="toggleTag(t.id)">
+              <span class="fb-dot" [style.background]="t.color"></span>{{ t.name }}
             </button>
           }
           @if (store.tags().length === 0) {
-            <button type="button" class="chip" (click)="addTag()">+ New tag</button>
+            <button type="button" class="fb-chip" (click)="addTag()">+ New tag</button>
           }
         </div>
 
@@ -86,13 +73,9 @@ import type { Item } from "../core/models.js";
             <span>Sub-steps:</span>
             @for (s of substeps(); track s.id) {
               <div class="substep">
-                <input
-                  type="checkbox"
-                  [checked]="!!s.done"
-                  (change)="toggleSubstep(s)"
-                />
+                <input type="checkbox" [checked]="!!s.done" (change)="toggleSubstep(s)" />
                 <span class="done" [class.done]="!!s.done">{{ s.title }}</span>
-                <button type="button" class="chip" (click)="deleteSubstep(s)">×</button>
+                <button type="button" class="fb-chip" (click)="deleteSubstep(s)">×</button>
               </div>
             }
             <input
@@ -105,37 +88,16 @@ import type { Item } from "../core/models.js";
         }
 
         <div class="actions">
-          <button type="submit" class="chip active">Save</button>
+          <button type="submit" class="fb-chip active">Save</button>
           @if (item()) {
-            <button type="button" class="chip" (click)="delete()">Delete</button>
+            <button type="button" class="fb-chip" (click)="delete()">Delete</button>
           }
-          <button type="button" class="chip" (click)="cancelled.emit()">Cancel</button>
+          <button type="button" class="fb-chip" (click)="cancelled.emit()">Cancel</button>
         </div>
       </form>
     </div>
   `,
-  styles: [`
-    .backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6);
-      display: flex; align-items: center; justify-content: center; z-index: 10;
-    }
-    .dialog {
-      background: #1f2937; border: 1px solid #374151; border-radius: 12px;
-      padding: 1.2rem; width: min(480px, 92vw); display: flex;
-      flex-direction: column; gap: 0.7rem;
-    }
-    .dialog h2 { margin: 0; font-size: 1.1rem; }
-    label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; color: #9ca3af; }
-    input, select, textarea {
-      background: #111827; color: #e5e7eb; border: 1px solid #374151;
-      border-radius: 6px; padding: 0.45rem 0.6rem; font: inherit;
-    }
-    .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; font-size: 0.85rem; color: #9ca3af; }
-    .substeps { display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.85rem; color: #9ca3af; }
-    .substep { display: flex; align-items: center; gap: 0.5rem; }
-    .substep .done.done { text-decoration: line-through; color: #6b7280; }
-    .actions { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
-  `],
+  styleUrl: "./edit-item.component.scss",
 })
 export class EditItemComponent {
   readonly store = inject(Store);
