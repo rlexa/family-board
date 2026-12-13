@@ -99,6 +99,39 @@ Use these instead of duplicating `display: flex; align-items: center; gap: …`
 in component SCSS. Component SCSS should then only carry visual styling
 (colors, borders, radii, typography) that utilities can't express.
 
+## 6. Nesting mirrors the template
+
+A selector that only ever matches elements inside another element styled by
+the **same stylesheet** is written **nested under that ancestor**, so the
+stylesheet mirrors the DOM. `.toast` only exists inside `.toasts`, so it lives
+inside the `.toasts` rule — not as a sibling top-level rule. The same applies
+to subtree element selectors (`label`, `input`, … inside `.dialog`) and deeper
+descendants (`.substep` inside `.substeps`).
+
+State modifiers on the rule's own element use `&`:
+
+```scss
+.occ {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--fb-clr-surface-hover);
+  }
+
+  &.done .title {
+    text-decoration: line-through;
+  }
+}
+```
+
+Two things stay flat:
+
+- Component root/container selectors (`.backdrop`, `.dialog`, `.occ`,
+  `.columns`) — the outermost styled element of the component.
+- Modifier classes used across more than one context (`.fb-chip.add`,
+  `.fb-chip.active`) — they decorate several different elements, so no single
+  ancestor exists to nest them under.
+
 ## Checklist for new code
 
 - [ ] Styles in a `.component.scss` via `styleUrl`, not inline.
@@ -106,3 +139,4 @@ in component SCSS. Component SCSS should then only carry visual styling
 - [ ] Colors via `var(--fb-clr-…)`; no hex literals outside `_tokens.scss`.
 - [ ] Layout via `fb-*` utility classes in the template.
 - [ ] Theme handled only by tokens + `data-theme`; no per-component theme logic.
+- [ ] Component SCSS nested under the ancestor its selector is scoped to (section 6).

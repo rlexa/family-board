@@ -3,15 +3,15 @@
   align-items: center;
   justify-content: center;
   height: 78vh;
-}
 
-img {
-  max-width: 100%;
-  max-height: 78vh;
-  border-radius: var(--fb-radius-s);
-  object-fit: contain;
-}
+  img {
+    max-width: 100%;
+    max-height: 78vh;
+    border-radius: var(--fb-radius-s);
+    object-fit: contain;
+  }
 
-.hint {
-  color: var(--fb-clr-text-dim);
+  .hint {
+    color: var(--fb-clr-text-dim);
+  }
 }

@@ -14,12 +14,12 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-}
 
-.toast {
-  background: var(--fb-clr-alert-bg);
-  color: var(--fb-clr-alert-text);
-  padding: 0.6rem 1rem;
-  border-radius: var(--fb-radius-s);
-  font-size: 0.9rem;
+  .toast {
+    background: var(--fb-clr-alert-bg);
+    color: var(--fb-clr-alert-text);
+    padding: 0.6rem 1rem;
+    border-radius: var(--fb-radius-s);
+    font-size: 0.9rem;
+  }
 }

@@ -28,8 +28,9 @@
 - **No aggressive polling**: the client refreshes on SSE ping, on wake/touch,
   and on app focus only. Do not add `setInterval` polling of `/api/state`.
 - **Frontend styling**: follow `frontend/STYLING.md` — SCSS everywhere, `fb-`
-  prefix on global styles, semantic color tokens (no hardcoded hex), and
-  declarative `fb-*` layout utility classes.
+  prefix on global styles, semantic color tokens (no hardcoded hex),
+  declarative `fb-*` layout utility classes, and SCSS nesting that mirrors
+  the template.
 - **Angular components**: follow `frontend/ANGULAR.md` — templates in
   `.component.html` via `templateUrl`, no `standalone: true` (default),
   decorator order selector/template/style → imports → providers → host;

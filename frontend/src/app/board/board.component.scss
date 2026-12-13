@@ -20,32 +20,32 @@
   background: var(--fb-clr-surface-2);
   margin-bottom: 0.4rem;
   cursor: pointer;
-}
 
-.occ:hover {
-  background: var(--fb-clr-surface-hover);
-}
+  &:hover {
+    background: var(--fb-clr-surface-hover);
+  }
 
-.occ.done .title {
-  text-decoration: line-through;
-  color: var(--fb-clr-text-dim);
-}
+  .time {
+    color: var(--fb-clr-text-muted);
+    font-size: 0.85rem;
+    min-width: 5.5rem;
+  }
 
-.time {
-  color: var(--fb-clr-text-muted);
-  font-size: 0.85rem;
-  min-width: 5.5rem;
-}
+  .title {
+    flex: 1;
+  }
 
-.title {
-  flex: 1;
-}
+  .tag {
+    font-size: 0.75rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--fb-radius-pill);
+    color: var(--fb-clr-on-accent);
+  }
 
-.tag {
-  font-size: 0.75rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: var(--fb-radius-pill);
-  color: var(--fb-clr-on-accent);
+  &.done .title {
+    text-decoration: line-through;
+    color: var(--fb-clr-text-dim);
+  }
 }
 
 .empty {
