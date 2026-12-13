@@ -1,7 +1,7 @@
 import { registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
 import localeDeExtra from '@angular/common/locales/extra/de';
-import { LOCALE_ID, provideZoneChangeDetection } from '@angular/core';
+import { LOCALE_ID } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { AppComponent } from './app/app.component';
 
@@ -9,7 +9,7 @@ import { AppComponent } from './app/app.component';
 registerLocaleData(localeDe, 'de-DE', localeDeExtra);
 
 bootstrapApplication(AppComponent, {
-  providers: [provideZoneChangeDetection(), { provide: LOCALE_ID, useValue: 'de-DE' }],
+  providers: [{ provide: LOCALE_ID, useValue: 'de-DE' }],
 }).catch((err) => console.error(err));
 
 // Register the service worker outside localhost dev (avoid caching during dev).

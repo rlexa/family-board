@@ -39,12 +39,16 @@
   injects (sorted) → inputs → outputs → host queries → readonly → non-readonly
   → computed → constructor → lifecycle → methods; interface members and
   object-literal keys sorted alphabetically.
+- **Zoneless + OnPush**: the app runs zoneless (no zone.js, no zone provider);
+  components use the v22 default `OnPush` — never annotate `changeDetection`
+  (never `Eager`). See `frontend/ANGULAR.md` section 11.
 
 ## Testing
 
 - Backend: `npm test` in `backend/` (node:test + supertest-style fetch against
   an ephemeral app). Keep tests hermetic: set `DB_PATH` to a temp file.
-- Frontend: no E2E yet; `npm run lint` / `ng build` must pass.
+- Frontend: `npm test` (vitest via `@angular/build:unit-test`) and
+  `npm run build` must pass; `npm run format:check` for formatting. No E2E yet.
 
 ## Things to be careful about
 

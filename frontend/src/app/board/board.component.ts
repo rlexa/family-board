@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject, signal } from '@angular/core';
+import { Component, LOCALE_ID, computed, inject, signal } from '@angular/core';
 import { translations } from '../../loca/index.js';
 import type { Item, Occurrence } from '../core/models.js';
 import { endOfDay, occurrencesInRange, startOfDay } from '../core/recurrence.js';
@@ -10,7 +10,6 @@ import { EditItemComponent } from './edit-item.component.js';
   selector: 'fb-board',
   templateUrl: './board.component.html',
   styleUrl: './board.component.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [EditItemComponent],
 })
 export class BoardComponent {

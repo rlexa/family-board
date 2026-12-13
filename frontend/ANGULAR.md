@@ -1,7 +1,7 @@
 # Angular component rules
 
 These rules apply to everything under `frontend/src/app`. Styling rules live in
-`STYLING.md`; component structure rules live here.
+`STYLING.md`; component structure and change-detection rules live here.
 
 ## 1. Templates in HTML files
 
@@ -20,19 +20,19 @@ includes an `[html]` formatter override).
 
 ## 2. Omit `standalone`
 
-Standalone components are the default (Angular 19+; this app is on Angular 20).
+Standalone components are the default (Angular 19+; this app is on Angular 22).
 Do **not** write `standalone: true` — it is redundant noise.
 
 ## 3. Decorator property order
 
 Properties inside `@Component({...})` are ordered by level:
 
-| Level          | Properties                                                   |
-| -------------- | ------------------------------------------------------------ |
-| selector level | `selector`, `templateUrl`, `styleUrl`                        |
-| import level   | `imports`                                                    |
-| provider level | `providers`                                                  |
-| host level     | `host`, `hostDirectives`, `changeDetection`, `encapsulation` |
+| Level          | Properties                                |
+| -------------- | ----------------------------------------- |
+| selector level | `selector`, `templateUrl`, `styleUrl`     |
+| import level   | `imports`                                 |
+| provider level | `providers`                               |
+| host level     | `host`, `hostDirectives`, `encapsulation` |
 
 ```ts
 @Component({
@@ -56,9 +56,9 @@ at the top of the file. Top-level import statements are sorted automatically by
 
 Component members get the narrowest modifier that works:
 
-- Members referenced in the component's own template → `protected`
-  (templates can access protected members since Angular 14; private members
-  are template-visible only from Angular 22.2+ — this app is on Angular 20).
+- Members referenced in the component's own template → `protected` (uniform
+  convention; templates can access protected members since Angular 14, private
+  members only from Angular 22.2+).
 - Members used only inside the class → `private`.
 - No `public` members. The sole exception is the component's public API:
   inputs and outputs bound from _another_ component's template (e.g.
@@ -244,10 +244,30 @@ selectors like `Store.activeItems`).
 - `Store` remains signal-based for now (its derived selectors are computed
   signals); do not convert it piecemeal.
 
+## 11. Change detection: OnPush by default, zoneless
+
+The app is **zoneless**: there is no `zone.js` polyfill and no zone provider in
+`bootstrapApplication`, so Angular runs its zoneless scheduler and `NgZone` is a
+no-op. Every component therefore uses `ChangeDetectionStrategy.OnPush` — the
+Angular 22 default.
+
+- Never write `changeDetection: ChangeDetectionStrategy.Eager` — it opts out of
+  the default and defeats zoneless change detection.
+- Never write `changeDetection: ChangeDetectionStrategy.OnPush` either — it is
+  the default, so it is redundant noise (same rule as `standalone`).
+- A view updates only through supported notification channels: signal writes
+  (`signal()`, `computed()`, store mutations), template event handlers,
+  `@Input()`/signal-input changes, or an observable consumed with the `async`
+  pipe (it calls `markForCheck` on each emission). Mutating plain fields or
+  calling plain methods outside these channels will not trigger change
+  detection.
+- Do not inject `NgZone` or schedule work through zones; there is no zone.
+
 ## Checklist for new components
 
 - [ ] Template in `.component.html` via `templateUrl`, not inline.
 - [ ] No `standalone: true`.
+- [ ] No `changeDetection` annotation — OnPush is the v22 default; never `Eager` (section 11).
 - [ ] Decorator order: selector → templateUrl → styleUrl → imports → providers → host-level.
 - [ ] `imports` sorted: framework first, then local.
 - [ ] Template-used members `protected`, class-only members `private`; no `public` except bound inputs/outputs.

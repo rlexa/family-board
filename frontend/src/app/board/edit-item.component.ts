@@ -1,13 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  EventEmitter,
-  inject,
-  input,
-  Output,
-  signal,
-} from '@angular/core';
+import { Component, computed, EventEmitter, inject, input, Output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { translations } from '../../loca/index.js';
 import type { Item } from '../core/models.js';
@@ -19,7 +10,6 @@ import { SyncService } from '../core/sync.service.js';
   selector: 'fb-edit-item',
   templateUrl: './edit-item.component.html',
   styleUrl: './edit-item.component.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [FormsModule],
 })
 export class EditItemComponent {
