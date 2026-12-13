@@ -13,25 +13,25 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@angular/common": "20.3.36",
-    "@angular/compiler": "20.3.36",
-    "@angular/core": "20.3.36",
-    "@angular/forms": "^20.3.36",
-    "@angular/platform-browser": "20.3.36",
-    "@angular/platform-browser-dynamic": "20.3.36",
-    "@angular/router": "20.3.36",
+    "@angular/common": "21.2.27",
+    "@angular/compiler": "21.2.27",
+    "@angular/core": "21.2.27",
+    "@angular/forms": "^21.2.27",
+    "@angular/platform-browser": "21.2.27",
+    "@angular/platform-browser-dynamic": "21.2.27",
+    "@angular/router": "21.2.27",
     "rxjs": "~7.8.0",
     "tslib": "^2.6.0",
     "zone.js": "~0.15.0"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "20.3.43",
-    "@angular/cli": "20.3.43",
+    "@angular-devkit/build-angular": "21.2.33",
+    "@angular/cli": "21.2.33",
     "dotenv-cli": "^11.1.0",
     "jsdom": "^31.3.0",
     "prettier": "^3.10.2",
     "prettier-plugin-organize-imports": "^4.3.0",
-    "typescript": "~5.8.0",
+    "typescript": "~5.9.3",
     "vitest": "^5.1.2"
   }
 }
