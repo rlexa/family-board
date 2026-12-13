@@ -19,7 +19,7 @@ export class BoardComponent {
 
   protected readonly labels = translations.board;
   protected readonly editing = signal<Item | null>(null);
-  protected readonly editOpen = signal(false);
+  protected readonly isEditOpen = signal(false);
 
   protected readonly today = computed(() => this.occurrences(startOfDay(new Date()), endOfDay(new Date())));
   protected readonly upcoming = computed(() =>
@@ -58,11 +58,11 @@ export class BoardComponent {
 
   protected openEdit(item: Item | null) {
     this.editing.set(item);
-    this.editOpen.set(true);
+    this.isEditOpen.set(true);
   }
 
   protected closeEdit() {
-    this.editOpen.set(false);
+    this.isEditOpen.set(false);
     this.editing.set(null);
   }
 

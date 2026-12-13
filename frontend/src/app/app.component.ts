@@ -1,35 +1,33 @@
-import { Component, LOCALE_ID, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { translations } from '../loca/index.js';
 import { BoardComponent } from './board/board.component.js';
-import { IdleService } from './core/idle.service.js';
 import { Store } from './core/store.js';
 import { SyncService } from './core/sync.service.js';
+import { DiIsIdle } from './di/is-idle.di.js';
+import { DiIsNightTime } from './di/is-night-time.di.js';
+import { DiTime } from './di/time.di.js';
+import { FbAppWatchDirective } from './fb-app-watch.directive.js';
 import { SlideshowComponent } from './slideshow/slideshow.component.js';
 
 @Component({
   selector: 'fb-app',
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
-  imports: [BoardComponent, SlideshowComponent],
+  imports: [BoardComponent, CommonModule, SlideshowComponent],
+  hostDirectives: [FbAppWatchDirective],
 })
 export class AppComponent {
-  private readonly locale = inject(LOCALE_ID);
   private readonly sync = inject(SyncService);
-  protected readonly idle = inject(IdleService);
+  protected readonly isIdle$ = inject(DiIsIdle);
+  protected readonly isNightTime$ = inject(DiIsNightTime);
   protected readonly store = inject(Store);
+  protected readonly time$ = inject(DiTime);
 
   protected readonly labels = translations.app;
-  protected readonly clock = signal('');
 
   constructor() {
     this.sync.start();
-    this.idle.start();
-    this.tick();
-    setInterval(() => this.tick(), 1000);
-  }
-
-  private tick() {
-    this.clock.set(new Date().toLocaleTimeString(this.locale, { hour: '2-digit', minute: '2-digit' }));
   }
 
   protected addMember() {

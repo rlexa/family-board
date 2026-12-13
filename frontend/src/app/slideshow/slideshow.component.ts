@@ -1,4 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, OnDestroy } from '@angular/core';
+import { BehaviorSubject, combineLatest, interval, map, Observable } from 'rxjs';
 import { translations } from '../../loca/index.js';
 
 interface PhotoMeta {
@@ -7,7 +9,7 @@ interface PhotoMeta {
   size: number;
 }
 
-const ROTATE_MS = 15_000;
+const rotateMs = 15_000;
 
 /**
  * Idle photo slideshow: pulls the NAS photo list once, then rotates
@@ -18,20 +20,25 @@ const ROTATE_MS = 15_000;
   selector: 'fb-slideshow',
   templateUrl: './slideshow.component.html',
   styleUrl: './slideshow.component.scss',
+  imports: [CommonModule],
 })
-export class SlideshowComponent {
-  private readonly photos = signal<PhotoMeta[]>([]);
-  private readonly index = signal(0);
-  protected readonly labels = translations.slideshow;
+export class SlideshowComponent implements OnDestroy {
+  private readonly photos$ = new BehaviorSubject<PhotoMeta[]>([]);
+  private readonly index$ = interval(rotateMs);
 
-  protected readonly current = computed(() => {
-    const list = this.photos();
-    return list.length ? list[this.index() % list.length] : null;
-  });
+  protected readonly current$: Observable<PhotoMeta | null> = combineLatest([
+    this.photos$,
+    this.index$.pipe(map((next) => next + 1)),
+  ]).pipe(map(([list, index]) => (list.length ? list[index % list.length] : null)));
+
+  protected readonly labels = translations.slideshow;
 
   constructor() {
     void this.load();
-    setInterval(() => this.index.update((next) => next + 1), ROTATE_MS);
+  }
+
+  ngOnDestroy() {
+    this.photos$.complete();
   }
 
   private async load() {
@@ -39,7 +46,7 @@ export class SlideshowComponent {
       const res = await fetch('/api/photos');
       if (!res.ok) return;
       const body = (await res.json()) as { photos: PhotoMeta[] };
-      this.photos.set(body.photos);
+      this.photos$.next(body.photos);
     } catch {
       // offline — keep whatever we have
     }

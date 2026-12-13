@@ -27,12 +27,12 @@ Do **not** write `standalone: true` — it is redundant noise.
 
 Properties inside `@Component({...})` are ordered by level:
 
-| Level          | Properties                                 |
-| -------------- | ------------------------------------------ |
-| selector level | `selector`, `templateUrl`, `styleUrl`      |
-| import level   | `imports`                                  |
-| provider level | `providers`                                |
-| host level     | `host`, `changeDetection`, `encapsulation` |
+| Level          | Properties                                                   |
+| -------------- | ------------------------------------------------------------ |
+| selector level | `selector`, `templateUrl`, `styleUrl`                        |
+| import level   | `imports`                                                    |
+| provider level | `providers`                                                  |
+| host level     | `host`, `hostDirectives`, `changeDetection`, `encapsulation` |
 
 ```ts
 @Component({
@@ -130,7 +130,7 @@ falls between the neighboring buckets).
 export class ExampleComponent {
   // 1. injects, sorted as whole lines (private first)
   private readonly sync = inject(SyncService);
-  protected readonly idle = inject(IdleService);
+  protected readonly isIdle$ = inject(DiIsIdle);
   protected readonly store = inject(Store);
 
   // 2. inputs
@@ -200,6 +200,49 @@ callback parameters, and arrow-function arguments. Prefer short but
 meaningful names (`item`, `next`, `rec`, `hour`) over cryptic ones, and avoid
 shadowing an outer name (e.g. use `candidate` instead of `item` inside a
 function that already takes an `item`).
+
+No UPPER_SNAKE_CASE for constants. TS code is nearly always immutable
+anyway, so module-level consts use normal camelCase naming: `nightStart`,
+`idleMs`, `dbName` — not `NIGHT_START`, `IDLE_MS`, `DB_NAME`.
+
+Flag variables (booleans) get an `is`/`has` prefix: `isNightTime`, `isIdle`,
+`isEditOpen` — not bare `night`, `idle`, `editOpen`.
+
+## 10. RxJS over signals (new state)
+
+New state should be RxJS observables consumed with the `async` pipe, not
+signals — except where a signal `computed` is clearly simpler (e.g. derived
+selectors like `Store.activeItems`).
+
+- Observable members bound in templates end in `$` (`time$`, `isIdle$`,
+  `isNightTime$`) and are `protected readonly`; class-only observables are
+  `private readonly`. Flag observables keep the `is`/`has` prefix before the `$`
+  (`isNightTime$`, not `night$`).
+- Cross-cutting streams live in `frontend/src/app/di/` as `InjectionToken`s with
+  `providedIn: 'root'` and a `factory`, named `Di*` (`DiTime`, `DiIsIdle`,
+  `DiIsNightTime`). The `di/` directory holds **only** these tokens — directives
+  and components live beside their consumers.
+- Inside a token object, `providedIn` is written **above** `factory` — an
+  exception to the sorted-keys rule, because it is critical information.
+- A token factory injects everything it needs up front in one block
+  (`const doc = inject(DOCUMENT); const time$ = inject(DiTime);`) instead of
+  injecting inline at the point of use, followed by a blank line before the
+  stream construction. Prefer injected `DOCUMENT` over the global `document`.
+- Hot streams use `shareReplay({ refCount: true, bufferSize: 1 })`.
+- RxJS subjects are `$`-suffixed too (`photos$`, `pending$`) and must be
+  `complete()`d in `ngOnDestroy` so they die with their creating context —
+  both components and services implement `OnDestroy` for this.
+- Streams with no template consumer (e.g. timers kept alive app-wide) are held
+  hot by a host directive via `hostDirectives` on the component, subscribing in
+  `ngOnInit` with `takeUntilDestroyed(this.destroyRef)` (see
+  `app/fb-app-watch.directive.ts`).
+- When an observable is piped through `async` more than once in a template,
+  hoist it to a top-of-template `@let` variable (`@let time = time$ | async;`)
+  and use the plain variable in the branches.
+- `@let` variables are sorted alphabetically — unless one depends on another,
+  in which case dependency order wins.
+- `Store` remains signal-based for now (its derived selectors are computed
+  signals); do not convert it piecemeal.
 
 ## Checklist for new components
 

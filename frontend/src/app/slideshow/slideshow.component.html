@@ -1,6 +1,6 @@
 <div class="slideshow">
-  @if (current()) {
-    <img [src]="'/api/photos/' + current()!.name" [alt]="current()!.name" />
+  @if (current$ | async; as photo) {
+    <img [src]="'/api/photos/' + photo.name" [alt]="photo.name" />
   } @else {
     <p class="hint">{{ labels.noPhotos }}</p>
   }

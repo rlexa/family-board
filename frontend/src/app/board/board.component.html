@@ -72,6 +72,6 @@
   </div>
 </section>
 
-@if (editOpen()) {
+@if (isEditOpen()) {
   <fb-edit-item [item]="editing()" (saved)="closeEdit()" (cancelled)="closeEdit()" />
 }

@@ -1,7 +1,7 @@
 import { computed, Injectable, signal } from '@angular/core';
 import type { Item, ItemTag, Member, Snapshot, Substep, Tag } from './models.js';
 
-const MEMBER_KEY = 'fb.member';
+const memberKey = 'fb.member';
 
 @Injectable({ providedIn: 'root' })
 export class Store {
@@ -19,7 +19,7 @@ export class Store {
   readonly filterTag = signal<string | null>(null);
 
   /** Who "is using" this screen — persisted per device. */
-  readonly currentMember = signal<string | null>(localStorage.getItem(MEMBER_KEY));
+  readonly currentMember = signal<string | null>(localStorage.getItem(memberKey));
 
   readonly toasts = signal<string[]>([]);
 
@@ -35,8 +35,8 @@ export class Store {
 
   setCurrentMember(id: string | null): void {
     this.currentMember.set(id);
-    if (id) localStorage.setItem(MEMBER_KEY, id);
-    else localStorage.removeItem(MEMBER_KEY);
+    if (id) localStorage.setItem(memberKey, id);
+    else localStorage.removeItem(memberKey);
   }
 
   /** Toast messages (id -> text), trimmed as they expire. */

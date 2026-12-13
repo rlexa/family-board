@@ -1,5 +1,9 @@
+@let isIdle = isIdle$ | async;
+@let isNightTime = isNightTime$ | async;
+@let time = time$ | async;
+
 <header class="fb-topbar">
-  <span class="fb-clock">{{ clock() }}</span>
+  <span class="fb-clock">{{ time | date: 'shortTime' }}</span>
   <span class="fb-brand">{{ labels.brand }}</span>
   <div class="fb-members">
     @for (member of store.members(); track member.id) {
@@ -16,11 +20,11 @@
 </header>
 
 <main>
-  @if (idle.night() && idle.idle()) {
+  @if (isNightTime && isIdle) {
     <div class="night-clock">
-      <span>{{ clock() }}</span>
+      <span>{{ time | date: 'shortTime' }}</span>
     </div>
-  } @else if (idle.idle()) {
+  } @else if (isIdle) {
     <fb-slideshow />
   } @else {
     <fb-board />
