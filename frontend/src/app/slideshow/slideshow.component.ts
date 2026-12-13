@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy } from '@angular/core';
 import { BehaviorSubject, combineLatest, interval, map, Observable } from 'rxjs';
 import { translations } from '../../loca/index.js';
 
@@ -20,6 +20,7 @@ const rotateMs = 15_000;
   selector: 'fb-slideshow',
   templateUrl: './slideshow.component.html',
   styleUrl: './slideshow.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule],
 })
 export class SlideshowComponent implements OnDestroy {

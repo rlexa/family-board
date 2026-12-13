@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { translations } from '../loca/index.js';
 import { BoardComponent } from './board/board.component.js';
 import { Store } from './core/store.js';
@@ -15,6 +15,7 @@ import { SlideshowComponent } from './slideshow/slideshow.component.js';
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   imports: [BoardComponent, CommonModule, SlideshowComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   hostDirectives: [FbAppWatchDirective],
 })
 export class AppComponent {
