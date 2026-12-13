@@ -3,9 +3,9 @@ import type { Item, Occurrence, Recurrence } from './models.js';
 export function parseRecurrence(json: string | null): Recurrence | null {
   if (!json) return null;
   try {
-    const r = JSON.parse(json) as Recurrence;
-    if (!r || typeof r.freq !== 'string') return null;
-    return r;
+    const rec = JSON.parse(json) as Recurrence;
+    if (!rec || typeof rec.freq !== 'string') return null;
+    return rec;
   } catch {
     return null;
   }
@@ -17,33 +17,33 @@ export function serializeRecurrence(freq: Recurrence['freq'] | null, interval = 
 }
 
 function addDays(date: Date, days: number): Date {
-  const d = new Date(date);
-  d.setDate(d.getDate() + days);
-  return d;
+  const next = new Date(date);
+  next.setDate(next.getDate() + days);
+  return next;
 }
 
 function addMonths(date: Date, months: number): Date {
-  const d = new Date(date);
-  d.setMonth(d.getMonth() + months);
-  return d;
+  const next = new Date(date);
+  next.setMonth(next.getMonth() + months);
+  return next;
 }
 
-function matches(date: Date, r: Recurrence): boolean {
-  if (r.freq === 'weekly' && r.byDow !== undefined) return date.getDay() === r.byDow;
-  if (r.freq === 'monthly' && r.byDom !== undefined) return date.getDate() === r.byDom;
+function matches(date: Date, rec: Recurrence): boolean {
+  if (rec.freq === 'weekly' && rec.byDow !== undefined) return date.getDay() === rec.byDow;
+  if (rec.freq === 'monthly' && rec.byDom !== undefined) return date.getDate() === rec.byDom;
   return true;
 }
 
-function advance(date: Date, r: Recurrence): Date {
-  switch (r.freq) {
+function advance(date: Date, rec: Recurrence): Date {
+  switch (rec.freq) {
     case 'daily':
-      return addDays(date, r.interval);
+      return addDays(date, rec.interval);
     case 'weekly':
-      return addDays(date, 7 * r.interval);
+      return addDays(date, 7 * rec.interval);
     case 'monthly':
-      return addMonths(date, r.interval);
+      return addMonths(date, rec.interval);
     case 'yearly':
-      return addMonths(date, 12 * r.interval);
+      return addMonths(date, 12 * rec.interval);
   }
 }
 
@@ -55,32 +55,32 @@ function advance(date: Date, r: Recurrence): Date {
 export function occurrencesInRange(item: Item, start: Date, end: Date): Occurrence[] {
   if (!item.due_at) return [];
   const base = new Date(item.due_at);
-  const r = parseRecurrence(item.recurrence);
+  const rec = parseRecurrence(item.recurrence);
   const out: Occurrence[] = [];
 
-  if (!r) {
+  if (!rec) {
     if (base >= start && base <= end) out.push({ at: base, item });
     return out;
   }
 
   let cur = new Date(base);
   let guard = 0;
-  while (cur < start && guard++ < 400) cur = advance(cur, r);
+  while (cur < start && guard++ < 400) cur = advance(cur, rec);
   while (cur <= end && guard++ < 800) {
-    if (matches(cur, r)) out.push({ at: new Date(cur), item });
-    cur = advance(cur, r);
+    if (matches(cur, rec)) out.push({ at: new Date(cur), item });
+    cur = advance(cur, rec);
   }
   return out;
 }
 
-export function startOfDay(d: Date): Date {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  return x;
+export function startOfDay(date: Date): Date {
+  const day = new Date(date);
+  day.setHours(0, 0, 0, 0);
+  return day;
 }
 
-export function endOfDay(d: Date): Date {
-  const x = new Date(d);
-  x.setHours(23, 59, 59, 999);
-  return x;
+export function endOfDay(date: Date): Date {
+  const day = new Date(date);
+  day.setHours(23, 59, 59, 999);
+  return day;
 }

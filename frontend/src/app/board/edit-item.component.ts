@@ -1,5 +1,6 @@
 import { Component, computed, EventEmitter, inject, input, Output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { translations } from '../../loca/index.js';
 import type { Item } from '../core/models.js';
 import { parseRecurrence } from '../core/recurrence.js';
 import { Store } from '../core/store.js';
@@ -20,6 +21,7 @@ export class EditItemComponent {
   @Output() saved = new EventEmitter<void>();
   @Output() cancelled = new EventEmitter<void>();
 
+  protected readonly labels = translations.edit;
   protected readonly title = signal('');
   protected readonly type = signal<'todo' | 'event'>('todo');
   protected readonly personId = signal<string | null>(null);
@@ -42,8 +44,8 @@ export class EditItemComponent {
       this.personId.set(it.person_id);
       this.notes.set(it.notes);
       this.dueLocal.set(it.due_at ? toLocalInput(it.due_at) : '');
-      const r = parseRecurrence(it.recurrence);
-      this.freq.set(r?.freq ?? '');
+      const recurrence = parseRecurrence(it.recurrence);
+      this.freq.set(recurrence?.freq ?? '');
       this.tagIds.set(this.store.tagsForItem().get(it.id) ?? []);
     }
   }
@@ -54,11 +56,11 @@ export class EditItemComponent {
 
   protected toggleTag(tagId: string) {
     const cur = this.tagIds();
-    this.tagIds.set(cur.includes(tagId) ? cur.filter((x) => x !== tagId) : [...cur, tagId]);
+    this.tagIds.set(cur.includes(tagId) ? cur.filter((id) => id !== tagId) : [...cur, tagId]);
   }
 
   protected addTag() {
-    const name = window.prompt('Tag name?');
+    const name = window.prompt(translations.edit.promptTagName);
     if (!name || !name.trim()) return;
     const tag = {
       color: '#2f855a',
@@ -160,7 +162,7 @@ export class EditItemComponent {
 
 /** Convert an ISO timestamp to the value format datetime-local expects. */
 function toLocalInput(iso: string) {
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const date = new Date(iso);
+  const pad = (num: number) => String(num).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }

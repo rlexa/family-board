@@ -1,7 +1,7 @@
 {
-  "name": "Family Board",
-  "short_name": "FamilyBoard",
-  "description": "Family todos, calendar and dashboard on a wall screen",
+  "name": "Familienboard",
+  "short_name": "Familienboard",
+  "description": "Familien-Todos, Kalender und Dashboard für die Wandanzeige",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#111827",

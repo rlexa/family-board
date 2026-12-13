@@ -47,7 +47,7 @@ export class Store {
     this.toastMessages.set(id, message);
     this.toasts.update((list) => [...list, id]);
     setTimeout(() => {
-      this.toasts.update((list) => list.filter((x) => x !== id));
+      this.toasts.update((list) => list.filter((entry) => entry !== id));
       this.toastMessages.delete(id);
     }, 5000);
   }
@@ -58,7 +58,7 @@ export class Store {
 
   // ---- selectors ----
 
-  readonly activeItems = computed(() => this.items().filter((i) => !i.deleted));
+  readonly activeItems = computed(() => this.items().filter((item) => !item.deleted));
 
   readonly tagsForItem = computed(() => {
     const map = new Map<string, string[]>();
@@ -72,20 +72,20 @@ export class Store {
 
   readonly substepsForItem = computed(() => {
     const map = new Map<string, Substep[]>();
-    for (const s of this.substeps()) {
-      const list = map.get(s.item_id) ?? [];
-      list.push(s);
-      map.set(s.item_id, list);
+    for (const substep of this.substeps()) {
+      const list = map.get(substep.item_id) ?? [];
+      list.push(substep);
+      map.set(substep.item_id, list);
     }
     return map;
   });
 
   memberById(id: string | null): Member | undefined {
-    return id ? this.members().find((m) => m.id === id) : undefined;
+    return id ? this.members().find((member) => member.id === id) : undefined;
   }
 
   tagById(id: string): Tag | undefined {
-    return this.tags().find((t) => t.id === id);
+    return this.tags().find((tag) => tag.id === id);
   }
 
   passesFilters(item: Item): boolean {
@@ -102,7 +102,7 @@ export class Store {
 
   upsertItemLocal(item: Item): void {
     this.items.update((list) => {
-      const idx = list.findIndex((x) => x.id === item.id);
+      const idx = list.findIndex((candidate) => candidate.id === item.id);
       if (idx === -1) return [...list, item];
       const copy = [...list];
       copy[idx] = item;
@@ -112,19 +112,21 @@ export class Store {
 
   markDeletedLocal(id: string): void {
     this.items.update((list) =>
-      list.map((x) => (x.id === id ? { ...x, deleted: 1, updated_at: new Date().toISOString() } : x)),
+      list.map((item) => (item.id === id ? { ...item, deleted: 1, updated_at: new Date().toISOString() } : item)),
     );
   }
 
   setCompletedLocal(id: string, completedAt: string | null): void {
     this.items.update((list) =>
-      list.map((x) => (x.id === id ? { ...x, completed_at: completedAt, updated_at: new Date().toISOString() } : x)),
+      list.map((item) =>
+        item.id === id ? { ...item, completed_at: completedAt, updated_at: new Date().toISOString() } : item,
+      ),
     );
   }
 
   upsertSubstepLocal(substep: Substep): void {
     this.substeps.update((list) => {
-      const idx = list.findIndex((x) => x.id === substep.id);
+      const idx = list.findIndex((candidate) => candidate.id === substep.id);
       if (idx === -1) return [...list, substep];
       const copy = [...list];
       copy[idx] = substep;
@@ -133,19 +135,19 @@ export class Store {
   }
 
   removeSubstepLocal(id: string): void {
-    this.substeps.update((list) => list.filter((x) => x.id !== id));
+    this.substeps.update((list) => list.filter((substep) => substep.id !== id));
   }
 
   setItemTagsLocal(itemId: string, tagIds: string[]): void {
     this.itemTags.update((list) => [
-      ...list.filter((x) => x.item_id !== itemId),
+      ...list.filter((link) => link.item_id !== itemId),
       ...tagIds.map((tag_id) => ({ item_id: itemId, tag_id })),
     ]);
   }
 
   upsertMemberLocal(member: Member): void {
     this.members.update((list) => {
-      const idx = list.findIndex((x) => x.id === member.id);
+      const idx = list.findIndex((candidate) => candidate.id === member.id);
       if (idx === -1) return [...list, member];
       const copy = [...list];
       copy[idx] = member;
@@ -155,7 +157,7 @@ export class Store {
 
   upsertTagLocal(tag: Tag): void {
     this.tags.update((list) => {
-      const idx = list.findIndex((x) => x.id === tag.id);
+      const idx = list.findIndex((candidate) => candidate.id === tag.id);
       if (idx === -1) return [...list, tag];
       const copy = [...list];
       copy[idx] = tag;

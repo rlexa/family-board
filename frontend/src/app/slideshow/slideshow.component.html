@@ -2,6 +2,6 @@
   @if (current()) {
     <img [src]="'/api/photos/' + current()!.name" [alt]="current()!.name" />
   } @else {
-    <p class="hint">No photos found — point PHOTO_DIR at your NAS photo folder.</p>
+    <p class="hint">{{ labels.noPhotos }}</p>
   }
 </div>

@@ -1,14 +1,14 @@
 <header class="fb-topbar">
   <span class="fb-clock">{{ clock() }}</span>
-  <span class="fb-brand">Family Board</span>
+  <span class="fb-brand">{{ labels.brand }}</span>
   <div class="fb-members">
-    @for (m of store.members(); track m.id) {
+    @for (member of store.members(); track member.id) {
       <button
         class="fb-member-chip"
-        [class.active]="store.currentMember() === m.id"
-        (click)="store.setCurrentMember(m.id)"
+        [class.active]="store.currentMember() === member.id"
+        (click)="store.setCurrentMember(member.id)"
       >
-        <span class="fb-dot" [style.background]="m.color"></span>{{ m.name }}
+        <span class="fb-dot" [style.background]="member.color"></span>{{ member.name }}
       </button>
     }
     <button class="fb-member-chip add" (click)="addMember()">+</button>

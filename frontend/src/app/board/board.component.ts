@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, LOCALE_ID, computed, inject, signal } from '@angular/core';
+import { translations } from '../../loca/index.js';
 import type { Item, Occurrence } from '../core/models.js';
 import { endOfDay, occurrencesInRange, startOfDay } from '../core/recurrence.js';
 import { Store } from '../core/store.js';
@@ -12,9 +13,11 @@ import { EditItemComponent } from './edit-item.component.js';
   imports: [EditItemComponent],
 })
 export class BoardComponent {
+  private readonly locale = inject(LOCALE_ID);
   private readonly sync = inject(SyncService);
   protected readonly store = inject(Store);
 
+  protected readonly labels = translations.board;
   protected readonly editing = signal<Item | null>(null);
   protected readonly editOpen = signal(false);
 
@@ -29,16 +32,24 @@ export class BoardComponent {
   private occurrences(start: Date, end: Date) {
     return this.store
       .activeItems()
-      .filter((i) => this.store.passesFilters(i))
-      .flatMap((i) => occurrencesInRange(i, start, end))
-      .sort((a, b) => a.at.getTime() - b.at.getTime());
+      .filter((item) => this.store.passesFilters(item))
+      .flatMap((item) => occurrencesInRange(item, start, end))
+      .sort((left, right) => left.at.getTime() - right.at.getTime());
   }
 
-  protected fmt(o: Occurrence) {
-    const hasTime = o.item.due_at && o.item.due_at.includes('T') && !o.item.due_at.endsWith('T00:00:00.000Z');
+  protected fmt(occurrence: Occurrence) {
+    const hasTime =
+      occurrence.item.due_at &&
+      occurrence.item.due_at.includes('T') &&
+      !occurrence.item.due_at.endsWith('T00:00:00.000Z');
     return hasTime
-      ? o.at.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-      : o.at.toLocaleDateString([], { month: 'short', day: 'numeric' });
+      ? occurrence.at.toLocaleString(this.locale, {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      : occurrence.at.toLocaleDateString(this.locale, { month: 'short', day: 'numeric' });
   }
 
   protected toggleTag(tagId: string) {

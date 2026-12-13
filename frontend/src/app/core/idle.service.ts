@@ -33,7 +33,7 @@ export class IdleService {
 }
 
 function isNightWindow(now: Date): boolean {
-  const h = now.getHours();
-  if (NIGHT_START > NIGHT_END) return h >= NIGHT_START || h < NIGHT_END;
-  return h >= NIGHT_START && h < NIGHT_END;
+  const hour = now.getHours();
+  if (NIGHT_START > NIGHT_END) return hour >= NIGHT_START || hour < NIGHT_END;
+  return hour >= NIGHT_START && hour < NIGHT_END;
 }

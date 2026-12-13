@@ -192,6 +192,15 @@ const tag = {
 };
 ```
 
+## 9. Naming
+
+Every variable name is at least 2 characters — no single-letter identifiers
+(`x`, `i`, `d`, `m`) anywhere in `frontend/src`, including loop variables,
+callback parameters, and arrow-function arguments. Prefer short but
+meaningful names (`item`, `next`, `rec`, `hour`) over cryptic ones, and avoid
+shadowing an outer name (e.g. use `candidate` instead of `item` inside a
+function that already takes an `item`).
+
 ## Checklist for new components
 
 - [ ] Template in `.component.html` via `templateUrl`, not inline.
@@ -203,4 +212,5 @@ const tag = {
 - [ ] Class members in bucket order (section 7); inject group sorted as whole lines (private before protected).
 - [ ] At least one blank line between adjacent member buckets.
 - [ ] Interface members and object-literal keys sorted alphabetically (section 8); spreads stay first; decorator metadata keeps section-3 order.
+- [ ] Variable names at least 2 characters, no shadowing (section 9).
 - [ ] Styles in `.component.scss` via `styleUrl` (see `STYLING.md`).

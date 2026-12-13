@@ -1,75 +1,75 @@
 <div class="backdrop" (click)="cancelled.emit()">
   <form class="dialog" (ngSubmit)="save()" (click)="$event.stopPropagation()">
-    <h2>{{ item() ? 'Edit item' : 'New item' }}</h2>
+    <h2>{{ item() ? labels.headingEdit : labels.headingNew }}</h2>
 
     <label>
-      Title
+      {{ labels.fieldTitle }}
       <input required [value]="title()" (input)="title.set($any($event.target).value)" />
     </label>
 
     <label>
-      Type
+      {{ labels.fieldType }}
       <select [value]="type()" (change)="type.set($any($event.target).value)">
-        <option value="todo">Todo</option>
-        <option value="event">Event</option>
+        <option value="todo">{{ labels.typeTodo }}</option>
+        <option value="event">{{ labels.typeEvent }}</option>
       </select>
     </label>
 
     <label>
-      Person
+      {{ labels.fieldPerson }}
       <select [value]="personId() ?? ''" (change)="personChanged($any($event.target).value)">
-        <option value="">Nobody</option>
-        @for (m of store.members(); track m.id) {
-          <option [value]="m.id">{{ m.name }}</option>
+        <option value="">{{ labels.personNobody }}</option>
+        @for (member of store.members(); track member.id) {
+          <option [value]="member.id">{{ member.name }}</option>
         }
       </select>
     </label>
 
     <label>
-      Due date/time
+      {{ labels.fieldDue }}
       <input type="datetime-local" [value]="dueLocal()" (input)="dueLocal.set($any($event.target).value)" />
     </label>
 
     <label>
-      Repeats
+      {{ labels.fieldRepeats }}
       <select [value]="freq()" (change)="freq.set($any($event.target).value)">
-        <option value="">Never</option>
-        <option value="daily">Daily</option>
-        <option value="weekly">Weekly</option>
-        <option value="monthly">Monthly</option>
-        <option value="yearly">Yearly</option>
+        <option value="">{{ labels.repeatNever }}</option>
+        <option value="daily">{{ labels.repeatDaily }}</option>
+        <option value="weekly">{{ labels.repeatWeekly }}</option>
+        <option value="monthly">{{ labels.repeatMonthly }}</option>
+        <option value="yearly">{{ labels.repeatYearly }}</option>
       </select>
     </label>
 
     <label>
-      Notes
+      {{ labels.fieldNotes }}
       <textarea rows="3" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
     </label>
 
     <div class="tags">
-      <span>Tags:</span>
-      @for (t of store.tags(); track t.id) {
-        <button type="button" class="fb-chip" [class.active]="tagIds().includes(t.id)" (click)="toggleTag(t.id)">
-          <span class="fb-dot" [style.background]="t.color"></span>{{ t.name }}
+      <span>{{ labels.fieldTags }}</span>
+      @for (tag of store.tags(); track tag.id) {
+        <button type="button" class="fb-chip" [class.active]="tagIds().includes(tag.id)" (click)="toggleTag(tag.id)">
+          <span class="fb-dot" [style.background]="tag.color"></span>{{ tag.name }}
         </button>
       }
       @if (store.tags().length === 0) {
-        <button type="button" class="fb-chip" (click)="addTag()">+ New tag</button>
+        <button type="button" class="fb-chip" (click)="addTag()">{{ labels.newTag }}</button>
       }
     </div>
 
     @if (item()) {
       <div class="substeps">
-        <span>Sub-steps:</span>
-        @for (s of substeps(); track s.id) {
+        <span>{{ labels.fieldSubsteps }}</span>
+        @for (substep of substeps(); track substep.id) {
           <div class="substep">
-            <input type="checkbox" [checked]="!!s.done" (change)="toggleSubstep(s)" />
-            <span class="done" [class.done]="!!s.done">{{ s.title }}</span>
-            <button type="button" class="fb-chip" (click)="deleteSubstep(s)">×</button>
+            <input type="checkbox" [checked]="!!substep.done" (change)="toggleSubstep(substep)" />
+            <span class="done" [class.done]="!!substep.done">{{ substep.title }}</span>
+            <button type="button" class="fb-chip" (click)="deleteSubstep(substep)">×</button>
           </div>
         }
         <input
-          placeholder="Add sub-step…"
+          [placeholder]="labels.substepPlaceholder"
           [value]="newSubstep()"
           (input)="newSubstep.set($any($event.target).value)"
           (keydown.enter)="addSubstep()"
@@ -78,11 +78,11 @@
     }
 
     <div class="actions">
-      <button type="submit" class="fb-chip active">Save</button>
+      <button type="submit" class="fb-chip active">{{ labels.action.save }}</button>
       @if (item()) {
-        <button type="button" class="fb-chip" (click)="delete()">Delete</button>
+        <button type="button" class="fb-chip" (click)="delete()">{{ labels.action.delete }}</button>
       }
-      <button type="button" class="fb-chip" (click)="cancelled.emit()">Cancel</button>
+      <button type="button" class="fb-chip" (click)="cancelled.emit()">{{ labels.action.cancel }}</button>
     </div>
   </form>
 </div>

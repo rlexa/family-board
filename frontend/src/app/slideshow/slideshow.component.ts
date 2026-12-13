@@ -1,4 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
+import { translations } from '../../loca/index.js';
 
 interface PhotoMeta {
   name: string;
@@ -21,6 +22,7 @@ const ROTATE_MS = 15_000;
 export class SlideshowComponent {
   private readonly photos = signal<PhotoMeta[]>([]);
   private readonly index = signal(0);
+  protected readonly labels = translations.slideshow;
 
   protected readonly current = computed(() => {
     const list = this.photos();
@@ -29,7 +31,7 @@ export class SlideshowComponent {
 
   constructor() {
     void this.load();
-    setInterval(() => this.index.update((i) => i + 1), ROTATE_MS);
+    setInterval(() => this.index.update((next) => next + 1), ROTATE_MS);
   }
 
   private async load() {

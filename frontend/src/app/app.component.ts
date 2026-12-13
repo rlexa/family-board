@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, LOCALE_ID, inject, signal } from '@angular/core';
+import { translations } from '../loca/index.js';
 import { BoardComponent } from './board/board.component.js';
 import { IdleService } from './core/idle.service.js';
 import { Store } from './core/store.js';
@@ -12,10 +13,12 @@ import { SlideshowComponent } from './slideshow/slideshow.component.js';
   imports: [BoardComponent, SlideshowComponent],
 })
 export class AppComponent {
+  private readonly locale = inject(LOCALE_ID);
   private readonly sync = inject(SyncService);
   protected readonly idle = inject(IdleService);
   protected readonly store = inject(Store);
 
+  protected readonly labels = translations.app;
   protected readonly clock = signal('');
 
   constructor() {
@@ -26,11 +29,11 @@ export class AppComponent {
   }
 
   private tick() {
-    this.clock.set(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    this.clock.set(new Date().toLocaleTimeString(this.locale, { hour: '2-digit', minute: '2-digit' }));
   }
 
   protected addMember() {
-    const name = window.prompt('Name?');
+    const name = window.prompt(translations.app.addMember);
     if (!name || !name.trim()) return;
     const member = {
       avatar: null,

@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { translations } from '../../loca/index.js';
 import { allOps, deleteOps, enqueueOp, queueSize } from './idb.js';
 import type { Snapshot, SyncOp, SyncOpKind } from './models.js';
 import { Store } from './store.js';
@@ -84,7 +85,7 @@ export class SyncService {
       await deleteOps(body.applied);
       this.pending.set(await queueSize());
       if (body.rejected.length) {
-        this.store.toast('Some changes could not be saved');
+        this.store.toast(translations.sync.saveFailed);
       }
       await this.refreshState();
     } catch {
