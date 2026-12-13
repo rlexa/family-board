@@ -122,6 +122,10 @@ Members inside a component class are grouped into buckets, in this order:
 Within each bucket keep a natural, semantic order — only the inject group is
 alphabetized.
 
+Adjacent buckets must be separated by **at least one blank line** — buckets never
+run directly into each other. Empty buckets are simply skipped (the blank line
+falls between the neighboring buckets).
+
 ```ts
 export class ExampleComponent {
   // 1. injects, sorted as whole lines (private first)
@@ -129,18 +133,26 @@ export class ExampleComponent {
   protected readonly idle = inject(IdleService);
   protected readonly store = inject(Store);
 
-  // 2–4. inputs / outputs / host queries
+  // 2. inputs
   readonly item = input<Item | null>(null);
+
+  // 3. outputs
   @Output() saved = new EventEmitter<void>();
 
-  // 5–7. readonly fields, then non-readonly, then computed
+  // 5. readonly fields
   private readonly photos = signal<PhotoMeta[]>([]);
   protected readonly title = signal("");
+
+  // 6. non-readonly fields
   private draft = "";
+
+  // 7. computed
   protected readonly substeps = computed(() => []);
 
-  // 8–9. constructor, then lifecycle
+  // 8. constructor
   constructor() { ... }
+
+  // 9. lifecycle: ngOnDestroy, then ngOnInit
   ngOnDestroy() { ... }
   ngOnInit() { ... }
 
@@ -159,4 +171,5 @@ export class ExampleComponent {
 - [ ] Template-used members `protected`, class-only members `private`; no `public` except bound inputs/outputs.
 - [ ] No explicit return types (except where the annotation genuinely helps).
 - [ ] Class members in bucket order (section 7); inject group sorted as whole lines (private before protected).
+- [ ] At least one blank line between adjacent member buckets.
 - [ ] Styles in `.component.scss` via `styleUrl` (see `STYLING.md`).

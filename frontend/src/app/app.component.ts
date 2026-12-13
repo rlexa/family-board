@@ -15,6 +15,7 @@ export class AppComponent {
   private readonly sync = inject(SyncService);
   protected readonly idle = inject(IdleService);
   protected readonly store = inject(Store);
+
   protected readonly clock = signal("");
 
   constructor() {

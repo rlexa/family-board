@@ -16,6 +16,7 @@ export class EditItemComponent {
   protected readonly store = inject(Store);
 
   readonly item = input<Item | null>(null);
+
   @Output() saved = new EventEmitter<void>();
   @Output() cancelled = new EventEmitter<void>();
 
@@ -27,6 +28,7 @@ export class EditItemComponent {
   protected readonly freq = signal<string>("");
   protected readonly tagIds = signal<string[]>([]);
   protected readonly newSubstep = signal("");
+
   protected readonly substeps = computed(() => {
     const id = this.item()?.id;
     return id ? (this.store.substepsForItem().get(id) ?? []) : [];
