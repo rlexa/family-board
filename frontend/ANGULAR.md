@@ -229,9 +229,10 @@ selectors like `Store.activeItems`).
   injecting inline at the point of use, followed by a blank line before the
   stream construction. Prefer injected `DOCUMENT` over the global `document`.
 - Hot streams use `shareReplay({ refCount: true, bufferSize: 1 })`.
-- RxJS subjects are `$`-suffixed too (`photos$`, `pending$`) and must be
-  `complete()`d in `ngOnDestroy` so they die with their creating context —
-  both components and services implement `OnDestroy` for this.
+- RxJS subjects are `$`-suffixed too (`photos$`, `pending$`) and are completed
+  on clean-up by the `@AutoDestroy()` field decorator
+  (`shared/rxjs/auto-destroy.decorator.ts`) instead of manual `complete()`
+  calls in `ngOnDestroy`.
 - Streams with no template consumer (e.g. timers kept alive app-wide) are held
   hot by a host directive via `hostDirectives` on the component, subscribing in
   `ngOnInit` with `takeUntilDestroyed(this.destroyRef)` (see

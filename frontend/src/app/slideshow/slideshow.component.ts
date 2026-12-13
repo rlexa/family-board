@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy } from '@angular/core';
+import { Component } from '@angular/core';
 import { BehaviorSubject, combineLatest, interval, map, Observable } from 'rxjs';
 import { translations } from '../../loca/index.js';
+import { AutoDestroy } from '../shared/rxjs/auto-destroy.decorator.js';
 
 interface PhotoMeta {
   name: string;
@@ -22,8 +23,8 @@ const rotateMs = 15_000;
   styleUrl: './slideshow.component.scss',
   imports: [CommonModule],
 })
-export class SlideshowComponent implements OnDestroy {
-  private readonly photos$ = new BehaviorSubject<PhotoMeta[]>([]);
+export class SlideshowComponent {
+  @AutoDestroy() private readonly photos$ = new BehaviorSubject<PhotoMeta[]>([]);
   private readonly index$ = interval(rotateMs);
 
   protected readonly current$: Observable<PhotoMeta | null> = combineLatest([
@@ -35,10 +36,6 @@ export class SlideshowComponent implements OnDestroy {
 
   constructor() {
     void this.load();
-  }
-
-  ngOnDestroy() {
-    this.photos$.complete();
   }
 
   private async load() {

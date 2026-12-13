@@ -11,6 +11,7 @@ import {
   startWith,
 } from 'rxjs';
 import { translations } from '../../loca/index.js';
+import { AutoDestroy } from '../shared/rxjs/auto-destroy.decorator.js';
 import { allOps, deleteOps, enqueueOp, queueSize } from './idb.js';
 import type { Snapshot, SyncOp, SyncOpKind } from './models.js';
 import { Store } from './store.js';
@@ -34,7 +35,7 @@ function deviceId(): string {
  */
 @Injectable({ providedIn: 'root' })
 export class SyncService implements OnDestroy {
-  readonly pending$ = new BehaviorSubject<number>(0);
+  @AutoDestroy() readonly pending$ = new BehaviorSubject<number>(0);
 
   readonly online$: Observable<boolean> = merge(
     fromEvent(window, 'online').pipe(map(() => true)),
@@ -48,7 +49,6 @@ export class SyncService implements OnDestroy {
   constructor(private store: Store) {}
 
   ngOnDestroy() {
-    this.pending$.complete();
     this.es?.close();
   }
 
