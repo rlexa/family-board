@@ -3,6 +3,6 @@ export const config = {
   host: process.env.HOST ?? "0.0.0.0",
   dbPath: process.env.DB_PATH ?? "./data/family-board.db",
   photoDir: process.env.PHOTO_DIR ?? "",
-  staticDir: process.env.STATIC_DIR ?? "../frontend/dist",
+  staticDir: process.env.STATIC_DIR ?? "../frontend/dist/browser",
   photoScanIntervalMs: Number(process.env.PHOTO_SCAN_INTERVAL_MS ?? 5 * 60_000),
 };

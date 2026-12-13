@@ -21,7 +21,7 @@ ENV NODE_ENV=production
 COPY --from=backend /app/backend/dist ./backend/dist
 COPY --from=backend /app/backend/node_modules ./backend/node_modules
 COPY --from=backend /app/backend/package.json ./backend/package.json
-COPY --from=frontend /app/frontend/dist ./static
+COPY --from=frontend /app/frontend/dist/browser ./static
 RUN mkdir -p /data
 EXPOSE 8080
 CMD ["node", "backend/dist/index.js"]

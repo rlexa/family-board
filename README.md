@@ -15,7 +15,7 @@ rotate on the screen when it is idle.
 ## Quick start (development)
 
 ```bash
-# backend (serves API; point STATIC_DIR at frontend/dist or use vite dev proxy)
+# backend (serves API; point STATIC_DIR at frontend/dist/browser or use the dev proxy)
 cd backend
 npm install
 npm run dev          # http://localhost:8080
@@ -39,7 +39,7 @@ Environment (docker-compose.yml / .env):
 | `PORT` | `8080` | HTTP port (API + PWA) |
 | `DB_PATH` | `/data/family-board.db` | SQLite file |
 | `PHOTO_DIR` | `/photos` | Folder of photos for the idle slideshow |
-| `STATIC_DIR` | `../frontend/dist` | Built Angular app to serve |
+| `STATIC_DIR` | `../frontend/dist/browser` | Built Angular app to serve |
 
 Mount your NAS photo folder read-only at `/photos`.
 
