@@ -1,0 +1,21 @@
+# deps and build output — rebuilt inside the image.
+# Note: bare patterns only match the context root; **/ matches at any depth.
+**/node_modules
+**/dist
+**/.angular
+
+# runtime data
+data/
+photos/
+*.db
+*.db-wal
+*.db-shm
+
+# local config and misc
+.env
+.git
+.gitignore
+.gitattributes
+*.log
+npm-debug.log*
+.DS_Store
