@@ -27,6 +27,13 @@
   directly except for initial seeding/testing helpers.
 - **No aggressive polling**: the client refreshes on SSE ping, on wake/touch,
   and on app focus only. Do not add `setInterval` polling of `/api/state`.
+- **RxJS combining**: always replace raw `combineLatest` with
+  `combineLatestInObject` (`frontend/src/app/shared/rxjs/combine-latest-in-object.ts`) —
+  named keys give source-to-target naming safety and keep per-key value
+  types via `ObservedValueOf`. Raw `combineLatest` is allowed only in the
+  rare case where the result is used as an array itself (e.g. homogeneous
+  sources consumed via `array.map`); even positional tuples should get
+  named keys instead.
 - **Frontend styling**: follow `frontend/STYLING.md` — SCSS everywhere, `fb-`
   prefix on global styles, semantic color tokens (no hardcoded hex),
   declarative `fb-*` layout utility classes, and SCSS nesting that mirrors
