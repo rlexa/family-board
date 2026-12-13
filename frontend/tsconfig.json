@@ -14,5 +14,7 @@
     "experimentalDecorators": true,
     "useDefineForClassFields": false,
     "isolatedModules": true
-  }
+  },
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.spec.json" }]
 }
