@@ -12,21 +12,21 @@ import { EditItemComponent } from "./edit-item.component.js";
   imports: [EditItemComponent],
 })
 export class BoardComponent {
-  readonly store = inject(Store);
   private readonly sync = inject(SyncService);
+  protected readonly store = inject(Store);
 
-  readonly editing = signal<Item | null>(null);
-  readonly editOpen = signal(false);
+  protected readonly editing = signal<Item | null>(null);
+  protected readonly editOpen = signal(false);
 
-  readonly today = computed(() => this.occurrences(startOfDay(new Date()), endOfDay(new Date())));
-  readonly upcoming = computed(() =>
+  protected readonly today = computed(() => this.occurrences(startOfDay(new Date()), endOfDay(new Date())));
+  protected readonly upcoming = computed(() =>
     this.occurrences(
       new Date(startOfDay(new Date()).getTime() + 86_400_000),
       new Date(endOfDay(new Date()).getTime() + 7 * 86_400_000),
     ),
   );
 
-  private occurrences(start: Date, end: Date): Occurrence[] {
+  private occurrences(start: Date, end: Date) {
     return this.store
       .activeItems()
       .filter((i) => this.store.passesFilters(i))
@@ -34,28 +34,28 @@ export class BoardComponent {
       .sort((a, b) => a.at.getTime() - b.at.getTime());
   }
 
-  fmt(o: Occurrence): string {
+  protected fmt(o: Occurrence) {
     const hasTime = o.item.due_at && o.item.due_at.includes("T") && !o.item.due_at.endsWith("T00:00:00.000Z");
     return hasTime
       ? o.at.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
       : o.at.toLocaleDateString([], { month: "short", day: "numeric" });
   }
 
-  toggleTag(tagId: string): void {
+  protected toggleTag(tagId: string) {
     this.store.filterTag.set(this.store.filterTag() === tagId ? null : tagId);
   }
 
-  openEdit(item: Item | null): void {
+  protected openEdit(item: Item | null) {
     this.editing.set(item);
     this.editOpen.set(true);
   }
 
-  closeEdit(): void {
+  protected closeEdit() {
     this.editOpen.set(false);
     this.editing.set(null);
   }
 
-  toggleComplete(item: Item): void {
+  protected toggleComplete(item: Item) {
     const completedAt = item.completed_at ? null : new Date().toISOString();
     this.store.setCompletedLocal(item.id, completedAt);
     void this.sync.enqueue("item.complete", { id: item.id, completedAt });

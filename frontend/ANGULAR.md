@@ -52,10 +52,111 @@ then local components/services by path — mirroring the sorted import statement
 at the top of the file. Top-level import statements are sorted automatically by
 `prettier-plugin-organize-imports`.
 
+## 5. Member visibility: `protected` / `private`, never `public`
+
+Component members get the narrowest modifier that works:
+
+- Members referenced in the component's own template → `protected`
+  (templates can access protected members since Angular 14; private members
+  are template-visible only from Angular 22.2+ — this app is on Angular 20).
+- Members used only inside the class → `private`.
+- No `public` members. The sole exception is the component's public API:
+  inputs and outputs bound from _another_ component's template (e.g.
+  `item`, `saved`, `cancelled` on `EditItemComponent`).
+
+Signals keep their `readonly` modifier.
+
+```ts
+export class ExampleComponent {
+  protected readonly store = inject(Store); // template
+  protected readonly title = signal(""); // template
+  protected save() { ... } // template event handler
+
+  private readonly sync = inject(SyncService); // class-only
+  private tick() { ... } // class-only
+
+  readonly item = input<Item | null>(null); // public API: bound by parent template
+  @Output() saved = new EventEmitter<void>(); // public API: bound by parent template
+}
+```
+
+## 6. Return types: let TypeScript infer
+
+Omit return-type annotations on methods and functions; let TS infer them.
+Annotate only where it genuinely adds value (ambiguous inference, or an
+annotation that documents the contract). Parameter types stay — they carry
+real information. Signal generics (`signal<PhotoMeta[]>([])`) are type
+arguments, not return types — keep those.
+
+```ts
+// before
+private occurrences(start: Date, end: Date): Occurrence[] { ... }
+private tick(): void { ... }
+function toLocalInput(iso: string): string { ... }
+
+// after
+private occurrences(start: Date, end: Date) { ... }
+private tick() { ... }
+function toLocalInput(iso: string) { ... }
+```
+
+## 7. Class member order
+
+Members inside a component class are grouped into buckets, in this order:
+
+1. `inject()` fields — **sorted as whole lines** (the only sorted bucket): the
+   access modifier sorts first (`private` before `protected`), then the member
+   name alphabetically
+2. inputs (`input()`, `@Input()`)
+3. outputs (`@Output()`)
+4. host queries (`viewChild`/`viewChildren`, `contentChild`/`contentChildren`,
+   legacy `@ViewChild`/`@ViewChildren`)
+5. `readonly` fields — private first, then protected (signals live here)
+6. non-`readonly` fields
+7. `computed`
+8. `constructor`
+9. lifecycle: `ngOnDestroy`, then `ngOnInit`, then other ng lifecycle methods
+10. methods — private first, then protected (arrow-function members count
+    as methods)
+
+Within each bucket keep a natural, semantic order — only the inject group is
+alphabetized.
+
+```ts
+export class ExampleComponent {
+  // 1. injects, sorted as whole lines (private first)
+  private readonly sync = inject(SyncService);
+  protected readonly idle = inject(IdleService);
+  protected readonly store = inject(Store);
+
+  // 2–4. inputs / outputs / host queries
+  readonly item = input<Item | null>(null);
+  @Output() saved = new EventEmitter<void>();
+
+  // 5–7. readonly fields, then non-readonly, then computed
+  private readonly photos = signal<PhotoMeta[]>([]);
+  protected readonly title = signal("");
+  private draft = "";
+  protected readonly substeps = computed(() => []);
+
+  // 8–9. constructor, then lifecycle
+  constructor() { ... }
+  ngOnDestroy() { ... }
+  ngOnInit() { ... }
+
+  // 10. methods: private, then protected
+  private tick() { ... }
+  protected save() { ... }
+}
+```
+
 ## Checklist for new components
 
 - [ ] Template in `.component.html` via `templateUrl`, not inline.
 - [ ] No `standalone: true`.
 - [ ] Decorator order: selector → templateUrl → styleUrl → imports → providers → host-level.
 - [ ] `imports` sorted: framework first, then local.
+- [ ] Template-used members `protected`, class-only members `private`; no `public` except bound inputs/outputs.
+- [ ] No explicit return types (except where the annotation genuinely helps).
+- [ ] Class members in bucket order (section 7); inject group sorted as whole lines (private before protected).
 - [ ] Styles in `.component.scss` via `styleUrl` (see `STYLING.md`).

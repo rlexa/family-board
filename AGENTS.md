@@ -32,7 +32,11 @@
   declarative `fb-*` layout utility classes.
 - **Angular components**: follow `frontend/ANGULAR.md` — templates in
   `.component.html` via `templateUrl`, no `standalone: true` (default),
-  decorator order selector/template/style → imports → providers → host.
+  decorator order selector/template/style → imports → providers → host;
+  template-used members `protected`, class-only members `private` (no `public`
+  except bound inputs/outputs); return types inferred; class members bucketed:
+  injects (sorted) → inputs → outputs → host queries → readonly → non-readonly
+  → computed → constructor → lifecycle → methods.
 
 ## Testing
 

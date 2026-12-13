@@ -22,7 +22,7 @@ export class SlideshowComponent {
   private readonly photos = signal<PhotoMeta[]>([]);
   private readonly index = signal(0);
 
-  readonly current = computed(() => {
+  protected readonly current = computed(() => {
     const list = this.photos();
     return list.length ? list[this.index() % list.length] : null;
   });
@@ -32,7 +32,7 @@ export class SlideshowComponent {
     setInterval(() => this.index.update((i) => i + 1), ROTATE_MS);
   }
 
-  private async load(): Promise<void> {
+  private async load() {
     try {
       const res = await fetch("/api/photos");
       if (!res.ok) return;

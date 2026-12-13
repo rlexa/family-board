@@ -12,10 +12,10 @@ import { SlideshowComponent } from "./slideshow/slideshow.component.js";
   imports: [BoardComponent, SlideshowComponent],
 })
 export class AppComponent {
-  readonly store = inject(Store);
   private readonly sync = inject(SyncService);
-  readonly idle = inject(IdleService);
-  readonly clock = signal("");
+  protected readonly idle = inject(IdleService);
+  protected readonly store = inject(Store);
+  protected readonly clock = signal("");
 
   constructor() {
     this.sync.start();
@@ -24,11 +24,11 @@ export class AppComponent {
     setInterval(() => this.tick(), 1000);
   }
 
-  private tick(): void {
+  private tick() {
     this.clock.set(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
   }
 
-  addMember(): void {
+  protected addMember() {
     const name = window.prompt("Name?");
     if (!name || !name.trim()) return;
     const member = {

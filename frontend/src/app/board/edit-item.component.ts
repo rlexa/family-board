@@ -12,22 +12,22 @@ import { SyncService } from "../core/sync.service.js";
   imports: [FormsModule],
 })
 export class EditItemComponent {
-  readonly store = inject(Store);
   private readonly sync = inject(SyncService);
+  protected readonly store = inject(Store);
 
   readonly item = input<Item | null>(null);
   @Output() saved = new EventEmitter<void>();
   @Output() cancelled = new EventEmitter<void>();
 
-  readonly title = signal("");
-  readonly type = signal<"todo" | "event">("todo");
-  readonly personId = signal<string | null>(null);
-  readonly dueLocal = signal("");
-  readonly notes = signal("");
-  readonly freq = signal<string>("");
-  readonly tagIds = signal<string[]>([]);
-  readonly newSubstep = signal("");
-  readonly substeps = computed(() => {
+  protected readonly title = signal("");
+  protected readonly type = signal<"todo" | "event">("todo");
+  protected readonly personId = signal<string | null>(null);
+  protected readonly dueLocal = signal("");
+  protected readonly notes = signal("");
+  protected readonly freq = signal<string>("");
+  protected readonly tagIds = signal<string[]>([]);
+  protected readonly newSubstep = signal("");
+  protected readonly substeps = computed(() => {
     const id = this.item()?.id;
     return id ? (this.store.substepsForItem().get(id) ?? []) : [];
   });
@@ -46,16 +46,16 @@ export class EditItemComponent {
     }
   }
 
-  personChanged(value: string): void {
+  protected personChanged(value: string) {
     this.personId.set(value || null);
   }
 
-  toggleTag(tagId: string): void {
+  protected toggleTag(tagId: string) {
     const cur = this.tagIds();
     this.tagIds.set(cur.includes(tagId) ? cur.filter((x) => x !== tagId) : [...cur, tagId]);
   }
 
-  addTag(): void {
+  protected addTag() {
     const name = window.prompt("Tag name?");
     if (!name || !name.trim()) return;
     const tag = {
@@ -69,7 +69,7 @@ export class EditItemComponent {
     this.tagIds.update((ids) => [...ids, tag.id]);
   }
 
-  addSubstep(): void {
+  protected addSubstep() {
     const title = this.newSubstep().trim();
     if (!title) return;
     const id = this.item()?.id;
@@ -94,7 +94,7 @@ export class EditItemComponent {
     this.newSubstep.set("");
   }
 
-  toggleSubstep(substep: { id: string; item_id: string; title: string; done: 0 | 1; position: number }): void {
+  protected toggleSubstep(substep: { id: string; item_id: string; title: string; done: 0 | 1; position: number }) {
     const done = substep.done ? 0 : 1;
     this.store.upsertSubstepLocal({ ...substep, done, updated_at: new Date().toISOString() });
     void this.sync.enqueue("substep.upsert", {
@@ -106,12 +106,12 @@ export class EditItemComponent {
     });
   }
 
-  deleteSubstep(substep: { id: string }): void {
+  protected deleteSubstep(substep: { id: string }) {
     this.store.removeSubstepLocal(substep.id);
     void this.sync.enqueue("substep.delete", { id: substep.id });
   }
 
-  delete(): void {
+  protected delete() {
     const it = this.item();
     if (!it) return;
     this.store.markDeletedLocal(it.id);
@@ -119,7 +119,7 @@ export class EditItemComponent {
     this.saved.emit();
   }
 
-  save(): void {
+  protected save() {
     const title = this.title().trim();
     if (!title) return;
     const dueAt = this.dueLocal() ? new Date(this.dueLocal()).toISOString() : null;
@@ -157,8 +157,8 @@ export class EditItemComponent {
 }
 
 /** Convert an ISO timestamp to the value format datetime-local expects. */
-function toLocalInput(iso: string): string {
+function toLocalInput(iso: string) {
   const d = new Date(iso);
-  const pad = (n: number): string => String(n).padStart(2, "0");
+  const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
