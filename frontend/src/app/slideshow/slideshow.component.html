@@ -1,0 +1,7 @@
+<div class="slideshow">
+  @if (current()) {
+    <img [src]="'/api/photos/' + current()!.name" [alt]="current()!.name" />
+  } @else {
+    <p class="hint">No photos found — point PHOTO_DIR at your NAS photo folder.</p>
+  }
+</div>

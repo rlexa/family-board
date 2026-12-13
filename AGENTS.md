@@ -30,6 +30,9 @@
 - **Frontend styling**: follow `frontend/STYLING.md` — SCSS everywhere, `fb-`
   prefix on global styles, semantic color tokens (no hardcoded hex), and
   declarative `fb-*` layout utility classes.
+- **Angular components**: follow `frontend/ANGULAR.md` — templates in
+  `.component.html` via `templateUrl`, no `standalone: true` (default),
+  decorator order selector/template/style → imports → providers → host.
 
 ## Testing
 

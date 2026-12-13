@@ -15,16 +15,7 @@ const ROTATE_MS = 15_000;
  */
 @Component({
   selector: "fb-slideshow",
-  standalone: true,
-  template: `
-    <div class="slideshow">
-      @if (current()) {
-        <img [src]="'/api/photos/' + current()!.name" [alt]="current()!.name" />
-      } @else {
-        <p class="hint">No photos found — point PHOTO_DIR at your NAS photo folder.</p>
-      }
-    </div>
-  `,
+  templateUrl: "./slideshow.component.html",
   styleUrl: "./slideshow.component.scss",
 })
 export class SlideshowComponent {

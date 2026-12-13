@@ -7,74 +7,9 @@ import { EditItemComponent } from "./edit-item.component.js";
 
 @Component({
   selector: "fb-board",
-  standalone: true,
-  imports: [EditItemComponent],
-  template: `
-    <section class="board">
-      <div class="board-controls">
-        <button class="fb-chip" [class.active]="!store.filterMember()" (click)="store.filterMember.set(null)">
-          Everyone
-        </button>
-        @for (m of store.members(); track m.id) {
-          <button class="fb-chip" [class.active]="store.filterMember() === m.id" (click)="store.filterMember.set(m.id)">
-            <span class="fb-dot" [style.background]="m.color"></span>{{ m.name }}
-          </button>
-        }
-        @for (t of store.tags(); track t.id) {
-          <button class="fb-chip" [class.active]="store.filterTag() === t.id" (click)="toggleTag(t.id)">
-            <span class="fb-dot" [style.background]="t.color"></span>{{ t.name }}
-          </button>
-        }
-        <button class="fb-chip add" (click)="openEdit(null)">+ Add</button>
-      </div>
-
-      <div class="columns">
-        <div class="col">
-          <h2>Today</h2>
-          @for (o of today(); track o.item.id + o.at.toISOString()) {
-            <div class="occ" [class.done]="!!o.item.completed_at">
-              @if (o.item.type === "todo") {
-                <input type="checkbox" [checked]="!!o.item.completed_at" (click)="toggleComplete(o.item)" />
-              }
-              <span class="time">{{ fmt(o) }}</span>
-              <span class="fb-dot" [style.background]="store.memberById(o.item.person_id)?.color ?? '#4b5563'"></span>
-              <span class="title">{{ o.item.title }}</span>
-              @for (tid of store.tagsForItem().get(o.item.id) ?? []; track tid) {
-                <span class="tag" [style.background]="store.tagById(tid)?.color ?? '#374151'">
-                  {{ store.tagById(tid)?.name ?? "?" }}
-                </span>
-              }
-            </div>
-          } @empty {
-            <p class="empty">Nothing scheduled.</p>
-          }
-        </div>
-
-        <div class="col">
-          <h2>Next 7 days</h2>
-          @for (o of upcoming(); track o.item.id + o.at.toISOString()) {
-            <div class="occ" [class.done]="!!o.item.completed_at">
-              <span class="time">{{ fmt(o) }}</span>
-              <span class="fb-dot" [style.background]="store.memberById(o.item.person_id)?.color ?? '#4b5563'"></span>
-              <span class="title">{{ o.item.title }}</span>
-              @for (tid of store.tagsForItem().get(o.item.id) ?? []; track tid) {
-                <span class="tag" [style.background]="store.tagById(tid)?.color ?? '#374151'">
-                  {{ store.tagById(tid)?.name ?? "?" }}
-                </span>
-              }
-            </div>
-          } @empty {
-            <p class="empty">Nothing coming up.</p>
-          }
-        </div>
-      </div>
-    </section>
-
-    @if (editOpen()) {
-      <fb-edit-item [item]="editing()" (saved)="closeEdit()" (cancelled)="closeEdit()" />
-    }
-  `,
+  templateUrl: "./board.component.html",
   styleUrl: "./board.component.scss",
+  imports: [EditItemComponent],
 })
 export class BoardComponent {
   readonly store = inject(Store);

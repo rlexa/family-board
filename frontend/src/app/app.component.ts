@@ -7,45 +7,9 @@ import { SlideshowComponent } from "./slideshow/slideshow.component.js";
 
 @Component({
   selector: "fb-app",
-  standalone: true,
-  imports: [BoardComponent, SlideshowComponent],
-  template: `
-    <header class="fb-topbar">
-      <span class="fb-clock">{{ clock() }}</span>
-      <span class="fb-brand">Family Board</span>
-      <div class="fb-members">
-        @for (m of store.members(); track m.id) {
-          <button
-            class="fb-member-chip"
-            [class.active]="store.currentMember() === m.id"
-            (click)="store.setCurrentMember(m.id)"
-          >
-            <span class="fb-dot" [style.background]="m.color"></span>{{ m.name }}
-          </button>
-        }
-        <button class="fb-member-chip add" (click)="addMember()">+</button>
-      </div>
-    </header>
-
-    <main>
-      @if (idle.night() && idle.idle()) {
-        <div class="night-clock">
-          <span>{{ clock() }}</span>
-        </div>
-      } @else if (idle.idle()) {
-        <fb-slideshow />
-      } @else {
-        <fb-board />
-      }
-    </main>
-
-    <div class="toasts">
-      @for (id of store.toasts(); track id) {
-        <div class="toast">{{ store.toastText(id) }}</div>
-      }
-    </div>
-  `,
+  templateUrl: "./app.component.html",
   styleUrl: "./app.component.scss",
+  imports: [BoardComponent, SlideshowComponent],
 })
 export class AppComponent {
   readonly store = inject(Store);
