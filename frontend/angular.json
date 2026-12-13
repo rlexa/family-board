@@ -32,7 +32,6 @@
             },
             "development": {
               "optimization": false,
-              "extractStyles": false,
               "sourceMap": true
             }
           },

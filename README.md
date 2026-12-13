@@ -23,7 +23,7 @@ npm run dev          # http://localhost:8080
 # frontend
 cd frontend
 npm install
-npm start            # http://localhost:4200 (proxies /api to :8080)
+npm start            # http://localhost:4200 (loads .env; proxies /api to API_PORT, default :8080)
 ```
 
 ## Production (Synology / any Docker host)

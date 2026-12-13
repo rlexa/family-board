@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "ng": "ng",
-    "start": "ng serve --proxy-config proxy.conf.json",
+    "start": "dotenv -e .env -- ng serve --proxy-config proxy.conf.js",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "format": "prettier --write .",
@@ -25,6 +25,7 @@
   "devDependencies": {
     "@angular-devkit/build-angular": "20.3.43",
     "@angular/cli": "20.3.43",
+    "dotenv-cli": "^11.1.0",
     "prettier": "^3.10.2",
     "prettier-plugin-organize-imports": "^4.3.0",
     "typescript": "~5.8.0"
