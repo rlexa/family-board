@@ -269,6 +269,21 @@ Angular 22 default.
   calling plain methods outside these channels will not trigger change
   detection.
 - Do not inject `NgZone` or schedule work through zones; there is no zone.
+- **No function calls in templates.** Because every component is OnPush and the
+  app is zoneless, a function invoked in a template has no reliable invalidation
+  or caching — its result is recomputed at unpredictable times and side effects
+  escape the change-detection channels above. Instead:
+  - If the computation is simple enough, calculate it as a template variable
+    (`@let label = item.title;`) and bind the variable.
+  - Otherwise add a component method and apply it with the `fbApply` pipe
+    (`{{ item | fbApply: formatLabel }}`). The pipe is pure, so the result is
+    memoized against the input value. The method must compute from its argument
+    alone — Angular does not bind `this` when a method is passed as a pipe
+    argument. If the value also depends on store data, precompute it into a
+    `computed()` signal instead of piping it.
+  - If the functionality is needed in several different templates, extract it
+    into a dedicated pipe in `frontend/src/app/shared/pipe/<name>/`
+    (`fb`-prefixed name, e.g. `FbApplyPipe` → `fbApply`).
 
 ## Checklist for new components
 
@@ -283,4 +298,6 @@ Angular 22 default.
 - [ ] At least one blank line between adjacent member buckets.
 - [ ] Interface members and object-literal keys sorted alphabetically (section 8); spreads stay first; decorator metadata keeps section-3 order.
 - [ ] Variable names at least 2 characters, no shadowing (section 9).
+- [ ] No function calls in templates — use an `@let` variable, `fbApply` pipe,
+      or a dedicated pipe (section 11).
 - [ ] Styles in `.component.scss` via `styleUrl` (see `STYLING.md`).

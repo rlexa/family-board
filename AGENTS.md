@@ -46,6 +46,11 @@
   injects (sorted) → inputs → outputs → host queries → readonly → non-readonly
   → computed → constructor → lifecycle → methods; interface members and
   object-literal keys sorted alphabetically.
+- **No function calls in templates** (OnPush components): compute the value as
+  an `@let` template variable if it is simple, pass a component method to the
+  `fbApply` pipe, or add a dedicated pipe under
+  `frontend/src/app/shared/pipe/` when the functionality is shared. See
+  `frontend/ANGULAR.md` section 11.
 - **Zoneless + OnPush**: the app runs zoneless (no zone.js, no zone provider);
   components use the v22 default `OnPush` — never annotate `changeDetection`
   (never `Eager`). See `frontend/ANGULAR.md` section 11.
