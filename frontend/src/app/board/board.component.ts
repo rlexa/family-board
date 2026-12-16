@@ -1,6 +1,8 @@
 import { Component, LOCALE_ID, computed, inject, signal } from '@angular/core';
+import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
+import type { TagDto } from 'generated-sources/family-board/models/tag-dto';
 import { translations } from '../../loca/index.js';
-import type { ItemDto, Occurrence, TagDto } from '../core/models.js';
+import type { Occurrence } from '../core/recurrence.js';
 import { endOfDay, occurrencesInRange, startOfDay } from '../core/recurrence.js';
 import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';

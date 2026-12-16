@@ -1,5 +1,10 @@
 import { computed, Injectable, signal } from '@angular/core';
-import type { ItemDto, ItemTagDto, MemberDto, SnapshotDto, SubstepDto, TagDto } from './models.js';
+import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
+import type { ItemTagDto } from 'generated-sources/family-board/models/item-tag-dto';
+import type { MemberDto } from 'generated-sources/family-board/models/member-dto';
+import type { SnapshotDto } from 'generated-sources/family-board/models/snapshot-dto';
+import type { SubstepDto } from 'generated-sources/family-board/models/substep-dto';
+import type { TagDto } from 'generated-sources/family-board/models/tag-dto';
 
 const memberKey = 'fb.member';
 

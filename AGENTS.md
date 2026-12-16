@@ -31,8 +31,11 @@
   (`frontend/generated-sources/`), the backend uses openapi-typescript
   (`backend/src/generated/schema.d.ts`). Generated sources are gitignored,
   must never be committed or hand-edited — regenerate after contract changes.
-  Imports go through facades: `frontend/src/app/core/models.ts` and
-  `backend/src/types.ts` (thin named aliases over the generated schema).
+  Backend imports go through the facade `backend/src/types.ts` (thin named
+  aliases over the generated schema). The frontend imports the generated
+  models directly from `frontend/generated-sources/` — no facade — always
+  with `import type { ... }` so the generated files are erased at runtime and
+  optionally not bundled at all.
   Dockerfile stages copy `openapi.yaml` before `npm ci` so postinstall
   generation works in-image.
 - **Frontend state**: signals-based store (`frontend/src/app/core/store.ts`)

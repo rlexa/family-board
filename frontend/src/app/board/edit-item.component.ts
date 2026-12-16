@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
 import { translations } from '../../loca/index.js';
-import type { ItemDto } from '../core/models.js';
 import { parseRecurrence } from '../core/recurrence.js';
 import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';

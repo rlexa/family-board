@@ -1,4 +1,4 @@
-import type { SyncOpDto } from './models.js';
+import type { SyncOpDto } from 'generated-sources/family-board/models/sync-op-dto';
 
 const dbName = 'family-board';
 const storeName = 'ops';

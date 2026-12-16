@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import type { MemberDto } from 'generated-sources/family-board/models/member-dto';
 import { MockBuilder, ngMocks } from 'ng-mocks';
 import { translations } from '../../loca/index.js';
-import type { MemberDto } from '../core/models.js';
 import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';
 import { WindowService } from '../shared/service/window/window.service.js';

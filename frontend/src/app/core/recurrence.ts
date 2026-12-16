@@ -1,4 +1,11 @@
-import type { ItemDto, Occurrence, RecurrenceDto } from './models.js';
+import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
+import type { RecurrenceDto } from 'generated-sources/family-board/models/recurrence-dto';
+
+/** Client-only: an item expanded into an occurrence within a visible range. */
+export interface Occurrence {
+  at: Date;
+  item: ItemDto;
+}
 
 export function parseRecurrence(json: string | null) {
   if (!json) return null;

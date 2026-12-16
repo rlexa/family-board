@@ -1,5 +1,8 @@
 import { HttpClient, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { Injectable, OnDestroy } from '@angular/core';
+import type { SnapshotDto } from 'generated-sources/family-board/models/snapshot-dto';
+import type { SyncOpDto } from 'generated-sources/family-board/models/sync-op-dto';
+import type { SyncOpKind } from 'generated-sources/family-board/models/sync-op-kind';
 import {
   BehaviorSubject,
   distinctUntilChanged,
@@ -14,7 +17,6 @@ import {
 import { translations } from '../../loca/index.js';
 import { AutoDestroy } from '../shared/rxjs/auto-destroy.decorator.js';
 import { allOps, deleteOps, enqueueOp, queueSize } from './idb.js';
-import type { SnapshotDto, SyncOpDto, SyncOpKind } from './models.js';
 import { Store } from './store.js';
 
 const etagKey = 'fb.etag';
