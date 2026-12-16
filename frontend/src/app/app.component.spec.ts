@@ -18,8 +18,6 @@ describe('AppComponent', () => {
   const isIdle$ = new BehaviorSubject(false);
   const isNightTime$ = new BehaviorSubject(false);
 
-  vitest.useFakeTimers({ now: new Date('2000-01-01T12:00:00.000') });
-
   beforeEach(async () => {
     await MockBuilder(AppComponent)
       .mock(DatePipe, (val: any, format: any) => `${val}#date#${format}`)
