@@ -31,6 +31,10 @@ also keeps SSE streaming unbuffered.
 - Photo scanning: `PHOTO_DIR` is re-scanned on startup and every
   `PHOTO_SCAN_INTERVAL_MS` (default 5 min) — a slow interval, not a filesystem
   watch. Filenames are sanitized against path traversal.
+- API contract: the hand-authored spec (`backend/openapi.yaml`) is served at
+  `/api/openapi.yaml` / `/api/openapi.json` on non-prod starts only
+  (`NODE_ENV !== "production"`; prod images set `production`, so the routes
+  are never registered). Tests enforce spec/route parity both ways.
 
 ## Frontend (`frontend/`)
 

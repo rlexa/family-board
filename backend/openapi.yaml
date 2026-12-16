@@ -1,0 +1,923 @@
+openapi: 3.1.0
+info:
+  title: Family Board API
+  version: 0.1.0
+  description: |-
+    LAN-only family board backend. One container serves the API and the built
+    Angular PWA on a single port. All client writes flow through the idempotent
+    sync op batch (see docs/SYNC.md); clients refetch /api/state on the SSE
+    "changed" event, app focus, and user interaction — never by polling.
+    This contract is served on non-production starts only
+    (NODE_ENV !== "production"); production images set NODE_ENV=production,
+    so the endpoints are not registered and return 404.
+servers:
+  - url: /
+    description: Same-origin (API served alongside the PWA)
+tags:
+  - name: api
+    description: All operations; one tag keeps generated clients in a single folder.
+paths:
+  /api/state:
+    get:
+      tags: [api]
+      operationId: getState
+      summary: Full state snapshot
+      description: |-
+        Returns the complete snapshot. Conditional via ETag (the state
+        version): send If-None-Match with the last ETag to get a 304 when
+        nothing changed — this keeps the NAS load low.
+      responses:
+        "200":
+          description: Full snapshot.
+          headers:
+            ETag:
+              description: Quoted state version, e.g. "42".
+              schema:
+                type: string
+            Cache-Control:
+              description: Always "no-store".
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Snapshot"
+        "304":
+          description: Unchanged since the supplied ETag.
+  /api/health:
+    get:
+      tags: [api]
+      operationId: getHealth
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Health flag plus the current state version.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /api/sync:
+    post:
+      tags: [api]
+      operationId: sync
+      summary: Apply a batch of queued client ops
+      description: |-
+        Idempotent by opId: ops already in the applied log are reported as
+        applied without re-running them (duplicates within one batch are
+        skipped too). Ops are applied in receipt order inside one transaction.
+        Conflicts are effectively last-sync-wins (see docs/SYNC.md). Every
+        accepted batch bumps the state version and broadcasts "changed".
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncRequest"
+      responses:
+        "200":
+          description: Per-op outcome.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncResponse"
+  /api/events:
+    get:
+      tags: [api]
+      operationId: getEvents
+      summary: Server-Sent Events change stream
+      description: |-
+        SSE stream. A "hello" event carries the current stateVersion on
+        connect; "changed" events fire after any mutation (detail varies by
+        source: sync vs REST route); a "ping" event is sent every 30s. Clients
+        hold one connection and refetch /api/state only when "changed" arrives.
+      responses:
+        "200":
+          description: text/event-stream until the client disconnects.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                description: SSE frames (event/data pairs); not machine-parsed.
+  /api/items:
+    get:
+      tags: [api]
+      operationId: listItems
+      summary: List live items
+      description: Items not tombstoned (deleted = 0), ordered by due_at with nulls last.
+      responses:
+        "200":
+          description: Items.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Item"
+    post:
+      tags: [api]
+      operationId: createItem
+      summary: Create an item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemCreate"
+      responses:
+        "201":
+          description: Created item.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "400":
+          description: Missing title.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/items/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ItemId"
+    patch:
+      tags: [api]
+      operationId: patchItem
+      summary: Patch an item (partial)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemPatch"
+      responses:
+        "200":
+          description: Patched item.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "404":
+          description: Unknown item id.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      tags: [api]
+      operationId: deleteItem
+      summary: Tombstone an item
+      description: |-
+        Soft delete: the row is kept (deleted = 1) so other clients learn about
+        the deletion via the snapshot.
+      responses:
+        "200":
+          description: Deletion recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "404":
+          description: Unknown item id.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/items/{id}/complete:
+    parameters:
+      - $ref: "#/components/parameters/ItemId"
+    post:
+      tags: [api]
+      operationId: completeItem
+      summary: Mark an item complete or incomplete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                done:
+                  type: boolean
+                  description: true stamps completed_at with the server time; false/null clears it.
+      responses:
+        "200":
+          description: Updated item.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "404":
+          description: Unknown item id.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/items/{id}/substeps:
+    parameters:
+      - $ref: "#/components/parameters/ItemId"
+    get:
+      tags: [api]
+      operationId: listItemSubsteps
+      summary: List substeps of an item
+      description: Ordered by position.
+      responses:
+        "200":
+          description: Substeps.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [substeps]
+                properties:
+                  substeps:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Substep"
+    post:
+      tags: [api]
+      operationId: createSubstep
+      summary: Create a substep
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubstepCreate"
+      responses:
+        "201":
+          description: Created substep.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Substep"
+        "400":
+          description: Missing title.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/substeps/{id}:
+    parameters:
+      - $ref: "#/components/parameters/SubstepId"
+    delete:
+      tags: [api]
+      operationId: deleteSubstep
+      summary: Delete a substep
+      responses:
+        "200":
+          description: Deletion recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "404":
+          description: Unknown substep id.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/members:
+    get:
+      tags: [api]
+      operationId: listMembers
+      summary: List members
+      description: Ordered by name (case-insensitive).
+      responses:
+        "200":
+          description: Members.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [members]
+                properties:
+                  members:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Member"
+    post:
+      tags: [api]
+      operationId: createMember
+      summary: Create a member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberCreate"
+      responses:
+        "201":
+          description: Created member.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        "400":
+          description: Missing name.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/members/{id}:
+    parameters:
+      - $ref: "#/components/parameters/MemberId"
+    patch:
+      tags: [api]
+      operationId: patchMember
+      summary: Patch a member (omitted fields keep their current value)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberPatch"
+      responses:
+        "200":
+          description: Patched member.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        "404":
+          description: Unknown member id.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      tags: [api]
+      operationId: deleteMember
+      summary: Delete a member
+      description: Items referencing the member keep their row; person_id is set to null.
+      responses:
+        "200":
+          description: Deletion recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "404":
+          description: Unknown member id.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/tags:
+    get:
+      tags: [api]
+      operationId: listTags
+      summary: List tags
+      description: Ordered by name (case-insensitive).
+      responses:
+        "200":
+          description: Tags.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tags]
+                properties:
+                  tags:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Tag"
+    post:
+      tags: [api]
+      operationId: createTag
+      summary: Create a tag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TagCreate"
+      responses:
+        "201":
+          description: Created tag.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+        "400":
+          description: Missing name.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/tags/{id}:
+    parameters:
+      - $ref: "#/components/parameters/TagId"
+    patch:
+      tags: [api]
+      operationId: patchTag
+      summary: Patch a tag (omitted fields keep their current value)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TagPatch"
+      responses:
+        "200":
+          description: Patched tag.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+        "404":
+          description: Unknown tag id.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      tags: [api]
+      operationId: deleteTag
+      summary: Delete a tag
+      description: Item/tag links are removed by cascade.
+      responses:
+        "200":
+          description: Deletion recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "404":
+          description: Unknown tag id.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/photos:
+    get:
+      tags: [api]
+      operationId: listPhotos
+      summary: Scanned photo metadata
+      description: |-
+        Metadata for image files in PHOTO_DIR (rescanned on startup and every
+        PHOTO_SCAN_INTERVAL_MS), newest first, capped at 500 entries.
+      responses:
+        "200":
+          description: Photo metadata.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotosResponse"
+  /api/photos/{file}:
+    get:
+      tags: [api]
+      operationId: getPhoto
+      summary: Fetch a photo file
+      description: |-
+        Plain filenames only — anything that is not a bare image filename
+        inside PHOTO_DIR is rejected (path traversal guard). Conditional via
+        ETag built from mtime and size.
+      parameters:
+        - name: file
+          in: path
+          required: true
+          description: Image filename (jpg, jpeg, png, webp, gif).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Image bytes.
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/gif:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+          headers:
+            ETag:
+              description: Quoted "<mtimeMs>-<size>".
+              schema:
+                type: string
+            Cache-Control:
+              description: public, max-age=3600
+              schema:
+                type: string
+        "304":
+          description: Unchanged since the supplied ETag.
+        "400":
+          description: Invalid file name.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: File not present.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/openapi.yaml:
+    get:
+      tags: [api]
+      operationId: getOpenApiYaml
+      summary: This OpenAPI contract (YAML source)
+      description: |-
+        Registered on non-production starts only; returns 404 in production.
+      responses:
+        "200":
+          description: The contract document.
+          content:
+            application/yaml:
+              schema:
+                type: string
+        "404":
+          description: Not registered (production).
+  /api/openapi.json:
+    get:
+      tags: [api]
+      operationId: getOpenApiJson
+      summary: This OpenAPI contract (parsed JSON)
+      description: |-
+        Same document as /api/openapi.yaml, parsed to JSON. Registered on
+        non-production starts only; returns 404 in production.
+      responses:
+        "200":
+          description: The contract document.
+          content:
+            application/json:
+              schema:
+                type: string
+        "404":
+          description: Not registered (production).
+components:
+  parameters:
+    ItemId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    MemberId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    TagId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    SubstepId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    OkResponse:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    HealthResponse:
+      type: object
+      required: [ok, stateVersion]
+      properties:
+        ok:
+          type: boolean
+        stateVersion:
+          type: integer
+    Member:
+      type: object
+      required: [id, name, color, avatar, created_at]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        color:
+          type: string
+          description: Hex color used for the member's accent.
+        avatar:
+          type: [string, "null"]
+          description: Photo filename inside PHOTO_DIR, or null.
+        created_at:
+          $ref: "#/components/schemas/Timestamp"
+    Tag:
+      type: object
+      required: [id, name, color, created_at]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        color:
+          type: string
+        created_at:
+          $ref: "#/components/schemas/Timestamp"
+    Timestamp:
+      type: string
+      description: ISO 8601 UTC timestamp.
+    ItemType:
+      type: string
+      enum: [todo, event]
+    Recurrence:
+      type: object
+      description: JSON-encoded recurrence rule (stored as a string on Item).
+      required: [freq]
+      properties:
+        freq:
+          type: string
+          enum: [daily, weekly, monthly, yearly]
+        interval:
+          type: integer
+          minimum: 1
+        byDow:
+          type: integer
+          minimum: 0
+          maximum: 6
+          description: Day of week (0 = Sunday).
+        byDom:
+          type: integer
+          minimum: 1
+          maximum: 31
+          description: Day of month.
+    Item:
+      type: object
+      required:
+        [id, type, title, notes, person_id, due_at, recurrence, completed_at, deleted, updated_at, created_at]
+      properties:
+        id:
+          type: string
+        type:
+          $ref: "#/components/schemas/ItemType"
+        title:
+          type: string
+        notes:
+          type: string
+        person_id:
+          type: [string, "null"]
+          description: Member id, or null when unassigned.
+        due_at:
+          type: [string, "null"]
+          description: ISO timestamp; events use it as the event time.
+        recurrence:
+          type: [string, "null"]
+          description: JSON-encoded Recurrence, or null for one-off items.
+        completed_at:
+          type: [string, "null"]
+        deleted:
+          type: integer
+          enum: [0, 1]
+          description: Tombstone flag; the snapshot includes tombstoned rows.
+        updated_at:
+          $ref: "#/components/schemas/Timestamp"
+        created_at:
+          $ref: "#/components/schemas/Timestamp"
+    Substep:
+      type: object
+      required: [id, item_id, title, done, position, updated_at]
+      properties:
+        id:
+          type: string
+        item_id:
+          type: string
+        title:
+          type: string
+        done:
+          type: integer
+          enum: [0, 1]
+        position:
+          type: integer
+        updated_at:
+          $ref: "#/components/schemas/Timestamp"
+    ItemTag:
+      type: object
+      required: [item_id, tag_id]
+      properties:
+        item_id:
+          type: string
+        tag_id:
+          type: string
+    Snapshot:
+      type: object
+      required: [serverTime, stateVersion, members, tags, items, substeps, itemTags]
+      properties:
+        serverTime:
+          $ref: "#/components/schemas/Timestamp"
+        stateVersion:
+          type: integer
+          description: Also exposed as the ETag on this endpoint.
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/Member"
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tag"
+        items:
+          type: array
+          description: All items including tombstoned ones.
+          items:
+            $ref: "#/components/schemas/Item"
+        substeps:
+          type: array
+          items:
+            $ref: "#/components/schemas/Substep"
+        itemTags:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemTag"
+    SyncOpKind:
+      type: string
+      enum:
+        - member.upsert
+        - tag.upsert
+        - item.upsert
+        - item.patch
+        - item.delete
+        - item.complete
+        - substep.upsert
+        - substep.delete
+        - item.tags
+    SyncOp:
+      type: object
+      description: |-
+        A single client mutation. payload is kind-specific:
+        member.upsert {name, id?, color?, avatar?}; tag.upsert {name, id?, color?};
+        item.upsert {title, id?, type?, notes?, person_id?, due_at?, recurrence?,
+        completed_at?, tags? (tag ids)}; item.patch {id, ...partial item fields};
+        item.delete {id}; item.complete {id, completedAt? (ISO or null)};
+        substep.upsert {itemId, title, id?, done?, position?};
+        substep.delete {id}; item.tags {itemId, tagIds}.
+      required: [opId, kind]
+      properties:
+        opId:
+          type: string
+          description: UUID; the idempotency key.
+        kind:
+          $ref: "#/components/schemas/SyncOpKind"
+        payload:
+          type: object
+        clientTs:
+          type: string
+          description: Client-side ISO timestamp, informational only.
+    SyncRequest:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          description: Recorded per op for debugging; defaults to "unknown".
+        ops:
+          type: array
+          items:
+            $ref: "#/components/schemas/SyncOp"
+    SyncResponse:
+      type: object
+      required: [serverTime, stateVersion, applied, rejected]
+      properties:
+        serverTime:
+          $ref: "#/components/schemas/Timestamp"
+        stateVersion:
+          type: integer
+        applied:
+          type: array
+          description: opIds accepted (includes ones already applied earlier).
+          items:
+            type: string
+        rejected:
+          type: array
+          items:
+            type: object
+            required: [opId, reason]
+            properties:
+              opId:
+                type: string
+              reason:
+                type: string
+    MemberCreate:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+        avatar:
+          type: [string, "null"]
+    MemberPatch:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+        avatar:
+          type: [string, "null"]
+          description: null clears the avatar; omit to keep it.
+    TagCreate:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+    TagPatch:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+    ItemCreate:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        type:
+          $ref: "#/components/schemas/ItemType"
+        notes:
+          type: string
+        person_id:
+          type: [string, "null"]
+        due_at:
+          type: [string, "null"]
+        recurrence:
+          type: [string, "null"]
+          description: JSON-encoded Recurrence.
+        tags:
+          type: array
+          description: Tag ids to link.
+          items:
+            type: string
+    ItemPatch:
+      type: object
+      description: Partial item fields; omitted fields keep their current value.
+      properties:
+        type:
+          $ref: "#/components/schemas/ItemType"
+        title:
+          type: string
+        notes:
+          type: string
+        person_id:
+          type: [string, "null"]
+        due_at:
+          type: [string, "null"]
+        recurrence:
+          type: [string, "null"]
+        completed_at:
+          type: [string, "null"]
+    SubstepCreate:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        done:
+          type: [boolean, integer]
+          enum: [true, false, 0, 1]
+        position:
+          type: integer
+    PhotosResponse:
+      type: object
+      required: [scannedAt, photos]
+      properties:
+        scannedAt:
+          $ref: "#/components/schemas/Timestamp"
+        photos:
+          type: array
+          items:
+            $ref: "#/components/schemas/PhotoMeta"
+    PhotoMeta:
+      type: object
+      required: [name, mtime, size]
+      properties:
+        name:
+          type: string
+        mtime:
+          $ref: "#/components/schemas/Timestamp"
+        size:
+          type: integer
