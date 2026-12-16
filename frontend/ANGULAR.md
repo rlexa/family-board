@@ -76,7 +76,7 @@ export class ExampleComponent {
   private tick() { ... } // class-only
 
   readonly item = input<Item | null>(null); // public API: bound by parent template
-  @Output() saved = new EventEmitter<void>(); // public API: bound by parent template
+  readonly saved = output<void>(); // public API: bound by parent template
 }
 ```
 
@@ -114,7 +114,7 @@ Members inside a component class are grouped into buckets, in this order:
    access modifier sorts first (`private` before `protected`), then the member
    name alphabetically
 2. inputs (`input()`, `@Input()`)
-3. outputs (`@Output()`)
+3. outputs (`output()`, `@Output()`)
 4. host queries (`viewChild`/`viewChildren`, `contentChild`/`contentChildren`,
    legacy `@ViewChild`/`@ViewChildren`)
 5. `readonly` fields — private first, then protected (signals live here)
@@ -143,7 +143,7 @@ export class ExampleComponent {
   readonly item = input<Item | null>(null);
 
   // 3. outputs
-  @Output() saved = new EventEmitter<void>();
+  readonly saved = output<void>();
 
   // 5. readonly fields
   private readonly photos = signal<PhotoMeta[]>([]);

@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, inject, input, Output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { translations } from '../../loca/index.js';
 import type { Item } from '../core/models.js';
@@ -20,8 +20,8 @@ export class EditItemComponent {
 
   readonly item = input<Item | null>(null);
 
-  @Output() saved = new EventEmitter<void>();
-  @Output() cancelled = new EventEmitter<void>();
+  readonly saved = output<void>();
+  readonly cancelled = output<void>();
 
   protected readonly labels = translations.edit;
   protected readonly title = signal('');

@@ -1,4 +1,4 @@
-import type { EventEmitter, InputSignal, ModelSignal, OutputEmitterRef } from '@angular/core';
+import type { InputSignal, ModelSignal, OutputEmitterRef } from '@angular/core';
 import { AnyType, MockedComponentFixture, MockRender, ngMocks } from 'ng-mocks';
 
 type Signal<T> = InputSignal<T> | ModelSignal<T>;
@@ -6,7 +6,7 @@ type UnwrapSignal<S> = S extends Signal<infer T> ? T : never;
 type SignalKeys<C> = { [K in keyof C]: C[K] extends Signal<any> ? K : never }[keyof C];
 
 type OutputKeys<C> = {
-  [K in keyof C]: C[K] extends OutputEmitterRef<any> | EventEmitter<any> ? K : never;
+  [K in keyof C]: C[K] extends OutputEmitterRef<any> ? K : never;
 }[keyof C];
 
 type HostProperties<C> = { [K in SignalKeys<C>]: UnwrapSignal<C[K]> } & { [K in OutputKeys<C>]: C[K] };
