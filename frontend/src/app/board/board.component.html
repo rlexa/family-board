@@ -23,25 +23,20 @@
   <div class="columns">
     <div class="col">
       <h2>{{ labels.schedule.today }}</h2>
-      @for (occurrence of today(); track occurrence.item.id + occurrence.at.toISOString()) {
-        <div class="occ" [class.done]="!!occurrence.item.completed_at">
-          @if (occurrence.item.type === 'todo') {
+      @for (row of today(); track row.key) {
+        <div class="occ" [class.done]="!!row.occurrence.item.completed_at">
+          @if (row.occurrence.item.type === 'todo') {
             <input
               type="checkbox"
-              [checked]="!!occurrence.item.completed_at"
-              (click)="toggleComplete(occurrence.item)"
+              [checked]="!!row.occurrence.item.completed_at"
+              (click)="toggleComplete(row.occurrence.item)"
             />
           }
-          <span class="time">{{ fmt(occurrence) }}</span>
-          <span
-            class="fb-dot"
-            [style.background]="store.memberById(occurrence.item.person_id)?.color ?? '#4b5563'"
-          ></span>
-          <span class="title">{{ occurrence.item.title }}</span>
-          @for (tid of store.tagsForItem().get(occurrence.item.id) ?? []; track tid) {
-            <span class="tag" [style.background]="store.tagById(tid)?.color ?? '#374151'">
-              {{ store.tagById(tid)?.name ?? '?' }}
-            </span>
+          <span class="time">{{ row.time }}</span>
+          <span class="fb-dot" [style.background]="row.memberColor"></span>
+          <span class="title">{{ row.occurrence.item.title }}</span>
+          @for (tag of row.tags; track tag.id) {
+            <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
           }
         </div>
       } @empty {
@@ -51,18 +46,13 @@
 
     <div class="col">
       <h2>{{ labels.schedule.next7Days }}</h2>
-      @for (occurrence of upcoming(); track occurrence.item.id + occurrence.at.toISOString()) {
-        <div class="occ" [class.done]="!!occurrence.item.completed_at">
-          <span class="time">{{ fmt(occurrence) }}</span>
-          <span
-            class="fb-dot"
-            [style.background]="store.memberById(occurrence.item.person_id)?.color ?? '#4b5563'"
-          ></span>
-          <span class="title">{{ occurrence.item.title }}</span>
-          @for (tid of store.tagsForItem().get(occurrence.item.id) ?? []; track tid) {
-            <span class="tag" [style.background]="store.tagById(tid)?.color ?? '#374151'">
-              {{ store.tagById(tid)?.name ?? '?' }}
-            </span>
+      @for (row of upcoming(); track row.key) {
+        <div class="occ" [class.done]="!!row.occurrence.item.completed_at">
+          <span class="time">{{ row.time }}</span>
+          <span class="fb-dot" [style.background]="row.memberColor"></span>
+          <span class="title">{{ row.occurrence.item.title }}</span>
+          @for (tag of row.tags; track tag.id) {
+            <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
           }
         </div>
       } @empty {

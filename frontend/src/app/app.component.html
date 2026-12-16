@@ -33,7 +33,7 @@
 </main>
 
 <div class="toasts">
-  @for (id of store.toasts(); track id) {
-    <div class="toast">{{ store.toastText(id) }}</div>
+  @for (toast of toasts(); track toast.id) {
+    <div class="toast">{{ toast.text }}</div>
   }
 </div>

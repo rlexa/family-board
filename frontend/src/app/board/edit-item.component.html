@@ -48,9 +48,9 @@
 
     <div class="tags">
       <span>{{ labels.fieldTags }}</span>
-      @for (tag of store.tags(); track tag.id) {
-        <button type="button" class="fb-chip" [class.active]="tagIds().includes(tag.id)" (click)="toggleTag(tag.id)">
-          <span class="fb-dot" [style.background]="tag.color"></span>{{ tag.name }}
+      @for (choice of tagChoices(); track choice.id) {
+        <button type="button" class="fb-chip" [class.active]="choice.active" (click)="toggleTag(choice.id)">
+          <span class="fb-dot" [style.background]="choice.color"></span>{{ choice.name }}
         </button>
       }
       @if (store.tags().length === 0) {

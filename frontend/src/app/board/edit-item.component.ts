@@ -36,6 +36,13 @@ export class EditItemComponent {
     return id ? (this.store.substepsForItem().get(id) ?? []) : [];
   });
 
+  /** Store tags paired with their selected state — membership lookups stay out of the template. */
+  protected readonly tagChoices = computed(() =>
+    this.store
+      .tags()
+      .map((tag) => ({ active: this.tagIds().includes(tag.id), color: tag.color, id: tag.id, name: tag.name })),
+  );
+
   constructor() {
     const it = this.item();
     if (it) {

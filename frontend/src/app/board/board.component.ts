@@ -1,10 +1,19 @@
 import { Component, LOCALE_ID, computed, inject, signal } from '@angular/core';
 import { translations } from '../../loca/index.js';
-import type { Item, Occurrence } from '../core/models.js';
+import type { Item, Occurrence, Tag } from '../core/models.js';
 import { endOfDay, occurrencesInRange, startOfDay } from '../core/recurrence.js';
 import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';
 import { EditItemComponent } from './edit-item.component.js';
+
+/** A board row: one occurrence plus its precomputed display data. */
+interface BoardRow {
+  key: string;
+  memberColor: string;
+  occurrence: Occurrence;
+  tags: Tag[];
+  time: string;
+}
 
 @Component({
   selector: 'fb-board',
@@ -21,23 +30,39 @@ export class BoardComponent {
   protected readonly editing = signal<Item | null>(null);
   protected readonly isEditOpen = signal(false);
 
-  protected readonly today = computed(() => this.occurrences(startOfDay(new Date()), endOfDay(new Date())));
+  protected readonly today = computed(() => this.rows(startOfDay(new Date()), endOfDay(new Date())));
   protected readonly upcoming = computed(() =>
-    this.occurrences(
+    this.rows(
       new Date(startOfDay(new Date()).getTime() + 86_400_000),
       new Date(endOfDay(new Date()).getTime() + 7 * 86_400_000),
     ),
   );
 
-  private occurrences(start: Date, end: Date) {
+  /**
+   * Occurrences in the range, each bundled with its display data. Template
+   * functions are forbidden under OnPush, so member color, tags, and the time
+   * label are resolved here against the store signals instead of computed in
+   * the template.
+   */
+  private rows(start: Date, end: Date): BoardRow[] {
     return this.store
       .activeItems()
       .filter((item) => this.store.passesFilters(item))
-      .flatMap((item) => occurrencesInRange(item, start, end))
-      .sort((left, right) => left.at.getTime() - right.at.getTime());
+      .flatMap((item) =>
+        occurrencesInRange(item, start, end).map((occurrence) => ({
+          key: occurrence.item.id + occurrence.at.toISOString(),
+          memberColor: this.store.memberById(occurrence.item.person_id)?.color ?? '#4b5563',
+          occurrence,
+          tags: (this.store.tagsForItem().get(item.id) ?? [])
+            .map((tagId) => this.store.tagById(tagId))
+            .filter((tag) => tag !== undefined),
+          time: this.timeLabel(occurrence),
+        })),
+      )
+      .sort((left, right) => left.occurrence.at.getTime() - right.occurrence.at.getTime());
   }
 
-  protected fmt(occurrence: Occurrence) {
+  private timeLabel(occurrence: Occurrence) {
     const hasTime =
       occurrence.item.due_at &&
       occurrence.item.due_at.includes('T') &&

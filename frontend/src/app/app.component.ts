@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { translations } from '../loca/index.js';
 import { BoardComponent } from './board/board.component.js';
 import { Store } from './core/store.js';
@@ -25,6 +25,9 @@ export class AppComponent {
   protected readonly time$ = inject(DiTime);
 
   protected readonly labels = translations.app;
+
+  /** Toast ids paired with their rendered text — lookups stay out of the template. */
+  protected readonly toasts = computed(() => this.store.toasts().map((id) => ({ id, text: this.store.toastText(id) })));
 
   constructor() {
     this.sync.start();
