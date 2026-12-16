@@ -3,7 +3,7 @@ import localeDe from '@angular/common/locales/de';
 import localeDeExtra from '@angular/common/locales/extra/de';
 import { LOCALE_ID } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { AppComponent } from './app/app.component';
+import { AppComponent } from 'app/app.component';
 
 // Register German locale data before bootstrap so pipes (date, currency, number) use it.
 registerLocaleData(localeDe, 'de-DE', localeDeExtra);

@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, InjectionToken } from '@angular/core';
+import type { PhotoMetaDto } from 'generated-sources/family-board/models/photo-meta-dto';
+import type { PhotosResponseDto } from 'generated-sources/family-board/models/photos-response-dto';
 import { map, Observable, Subject } from 'rxjs';
-import type { PhotoMetaDto } from '../../../generated-sources/family-board/models/photo-meta-dto';
-import type { PhotosResponseDto } from '../../../generated-sources/family-board/models/photos-response-dto';
 import { StableBusyErrorBody, stableLastBody, stableStream } from '../shared/rxjs/rxjs-stable-stream.js';
 
 export type { PhotoMetaDto };
