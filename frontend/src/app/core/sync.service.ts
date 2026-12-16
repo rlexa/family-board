@@ -14,7 +14,7 @@ import {
 import { translations } from '../../loca/index.js';
 import { AutoDestroy } from '../shared/rxjs/auto-destroy.decorator.js';
 import { allOps, deleteOps, enqueueOp, queueSize } from './idb.js';
-import type { Snapshot, SyncOp, SyncOpKind } from './models.js';
+import type { SnapshotDto, SyncOpDto, SyncOpKind } from './models.js';
 import { Store } from './store.js';
 
 const etagKey = 'fb.etag';
@@ -76,7 +76,7 @@ export class SyncService implements OnDestroy {
 
   /** Append an op to the queue, update the badge, and try to drain. */
   async enqueue(kind: SyncOpKind, payload: Record<string, unknown>) {
-    const op: SyncOp = {
+    const op: SyncOpDto = {
       clientTs: new Date().toISOString(),
       kind,
       opId: crypto.randomUUID(),
@@ -135,7 +135,7 @@ export class SyncService implements OnDestroy {
     const etag = localStorage.getItem(etagKey);
     const headers: Record<string, string> = etag ? { 'If-None-Match': etag } : {};
     try {
-      const res = await firstValueFrom(this.http.get<Snapshot>('/api/state', { headers, observe: 'response' }));
+      const res = await firstValueFrom(this.http.get<SnapshotDto>('/api/state', { headers, observe: 'response' }));
       if (!res.body) return;
       this.store.hydrate(res.body);
       const newEtag = res.headers.get('ETag');

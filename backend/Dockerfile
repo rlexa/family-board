@@ -1,7 +1,9 @@
 # ---- Stage 1: build the Angular frontend ----
 FROM node:22-bookworm-slim AS frontend
 WORKDIR /app/frontend
-COPY frontend/package*.json ./
+COPY frontend/package*.json frontend/ng-openapi-gen.json ./
+# Contract for ng-openapi-gen (runs as postinstall of npm ci above).
+COPY backend/openapi.yaml /app/backend/openapi.yaml
 RUN npm ci
 COPY frontend/ ./
 RUN npm run build
@@ -10,6 +12,8 @@ RUN npm run build
 FROM node:22-bookworm-slim AS backend
 WORKDIR /app/backend
 COPY backend/package*.json ./
+# Contract for openapi-typescript (runs as postinstall of npm ci above).
+COPY backend/openapi.yaml ./openapi.yaml
 RUN npm ci
 COPY backend/ ./
 RUN npm run build

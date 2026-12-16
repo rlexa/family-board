@@ -16,18 +16,18 @@ import {
   wasApplied,
 } from "../db.js";
 import { broadcastChanged } from "../sse.js";
-import type { SyncOp } from "../types.js";
+import type { SyncOpDto } from "../types.js";
 
 interface SyncBody {
   deviceId?: string;
-  ops?: SyncOp[];
+  ops?: SyncOpDto[];
 }
 
 function str(v: unknown): string | undefined {
   return typeof v === "string" ? v : undefined;
 }
 
-function applyOp(op: SyncOp): void {
+function applyOp(op: SyncOpDto): void {
   const p = op.payload ?? {};
   switch (op.kind) {
     case "member.upsert": {

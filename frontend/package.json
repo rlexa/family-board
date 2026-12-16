@@ -10,7 +10,9 @@
     "test": "ng test --watch=false",
     "test:watch": "ng test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "openapi": "ng-openapi-gen",
+    "postinstall": "npm run openapi"
   },
   "dependencies": {
     "@angular/common": "22.3.3",
@@ -31,6 +33,7 @@
     "dotenv-cli": "^11.1.0",
     "jsdom": "^31.3.0",
     "ng-mocks": "^14.18.7",
+    "ng-openapi-gen": "^1.1.0",
     "prettier": "^3.10.2",
     "prettier-plugin-organize-imports": "^4.3.0",
     "typescript": "~6.0.3",

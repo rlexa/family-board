@@ -1,4 +1,4 @@
-import type { SyncOp } from './models.js';
+import type { SyncOpDto } from './models.js';
 
 const dbName = 'family-board';
 const storeName = 'ops';
@@ -14,7 +14,7 @@ function open(): Promise<IDBDatabase> {
   });
 }
 
-export async function enqueueOp(op: SyncOp) {
+export async function enqueueOp(op: SyncOpDto) {
   const db = await open();
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction(storeName, 'readwrite');
@@ -27,9 +27,9 @@ export async function enqueueOp(op: SyncOp) {
 
 export async function allOps() {
   const db = await open();
-  const rows = await new Promise<SyncOp[]>((resolve, reject) => {
+  const rows = await new Promise<SyncOpDto[]>((resolve, reject) => {
     const req = db.transaction(storeName, 'readonly').objectStore(storeName).getAll();
-    req.onsuccess = () => resolve(req.result as SyncOp[]);
+    req.onsuccess = () => resolve(req.result as SyncOpDto[]);
     req.onerror = () => reject(req.error);
   });
   db.close();

@@ -5,23 +5,23 @@ import { config } from "../config.js";
 
 const IMAGE_EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif"]);
 
-export interface PhotoMeta {
+export interface PhotoMetaDto {
   name: string;
   mtime: string;
   size: number;
 }
 
-let cache: PhotoMeta[] = [];
+let cache: PhotoMetaDto[] = [];
 let lastScan = 0;
 
-export function scanPhotos(): PhotoMeta[] {
+export function scanPhotos(): PhotoMetaDto[] {
   const dir = config.photoDir;
   if (!dir || !existsSync(dir)) {
     cache = [];
     lastScan = Date.now();
     return cache;
   }
-  const photos: PhotoMeta[] = [];
+  const photos: PhotoMetaDto[] = [];
   for (const entry of readdirSync(dir)) {
     const ext = path.extname(entry).toLowerCase();
     if (!IMAGE_EXT.has(ext)) continue;

@@ -10,7 +10,7 @@ import {
   upsertSubstep,
 } from "../db.js";
 import { broadcastChanged } from "../sse.js";
-import type { Item } from "../types.js";
+import type { ItemDto } from "../types.js";
 
 function str(v: unknown): string | undefined {
   return typeof v === "string" ? v : undefined;
@@ -24,7 +24,7 @@ function nullableStr(v: unknown): string | null | undefined {
 
 export function registerItemRoutes(app: FastifyInstance): void {
   app.get("/api/items", () => ({
-    items: db.prepare("SELECT * FROM items WHERE deleted = 0 ORDER BY due_at IS NULL, due_at").all() as Item[],
+    items: db.prepare("SELECT * FROM items WHERE deleted = 0 ORDER BY due_at IS NULL, due_at").all() as ItemDto[],
   }));
 
   app.post("/api/items", (req, reply) => {

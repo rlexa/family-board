@@ -43,7 +43,7 @@ learn about the deletion through `/api/state`. Tombstones are kept forever
 
 ## Recurrence
 
-Recurrence is stored as JSON on the item:
+The `RecurrenceDto` contract schema is stored as a JSON string on the item:
 
 ```json
 { "freq": "daily" | "weekly" | "monthly" | "yearly",

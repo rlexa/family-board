@@ -1,6 +1,6 @@
 import { Component, LOCALE_ID, computed, inject, signal } from '@angular/core';
 import { translations } from '../../loca/index.js';
-import type { Item, Occurrence, Tag } from '../core/models.js';
+import type { ItemDto, Occurrence, TagDto } from '../core/models.js';
 import { endOfDay, occurrencesInRange, startOfDay } from '../core/recurrence.js';
 import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';
@@ -11,7 +11,7 @@ interface BoardRow {
   key: string;
   memberColor: string;
   occurrence: Occurrence;
-  tags: Tag[];
+  tags: TagDto[];
   time: string;
 }
 
@@ -27,7 +27,7 @@ export class BoardComponent {
   protected readonly store = inject(Store);
 
   protected readonly labels = translations.board;
-  protected readonly editing = signal<Item | null>(null);
+  protected readonly editing = signal<ItemDto | null>(null);
   protected readonly isEditOpen = signal(false);
 
   protected readonly today = computed(() => this.rows(startOfDay(new Date()), endOfDay(new Date())));
@@ -81,7 +81,7 @@ export class BoardComponent {
     this.store.filterTag.set(this.store.filterTag() === tagId ? null : tagId);
   }
 
-  protected openEdit(item: Item | null) {
+  protected openEdit(item: ItemDto | null) {
     this.editing.set(item);
     this.isEditOpen.set(true);
   }
@@ -91,7 +91,7 @@ export class BoardComponent {
     this.editing.set(null);
   }
 
-  protected toggleComplete(item: Item) {
+  protected toggleComplete(item: ItemDto) {
     const completedAt = item.completed_at ? null : new Date().toISOString();
     this.store.setCompletedLocal(item.id, completedAt);
     void this.sync.enqueue('item.complete', { completedAt, id: item.id });

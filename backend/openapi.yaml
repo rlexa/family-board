@@ -41,7 +41,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Snapshot"
+                $ref: "#/components/schemas/SnapshotDto"
         "304":
           description: Unchanged since the supplied ETag.
   /api/health:
@@ -55,7 +55,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/HealthResponse"
+                $ref: "#/components/schemas/HealthResponseDto"
   /api/sync:
     post:
       tags: [api]
@@ -72,14 +72,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SyncRequest"
+              $ref: "#/components/schemas/SyncRequestDto"
       responses:
         "200":
           description: Per-op outcome.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SyncResponse"
+                $ref: "#/components/schemas/SyncResponseDto"
   /api/events:
     get:
       tags: [api]
@@ -116,7 +116,7 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: "#/components/schemas/Item"
+                      $ref: "#/components/schemas/ItemDto"
     post:
       tags: [api]
       operationId: createItem
@@ -126,20 +126,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ItemCreate"
+              $ref: "#/components/schemas/ItemCreateDto"
       responses:
         "201":
           description: Created item.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Item"
+                $ref: "#/components/schemas/ItemDto"
         "400":
           description: Missing title.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ErrorResponseDto"
   /api/items/{id}:
     parameters:
       - $ref: "#/components/parameters/ItemId"
@@ -152,20 +152,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ItemPatch"
+              $ref: "#/components/schemas/ItemPatchDto"
       responses:
         "200":
           description: Patched item.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Item"
+                $ref: "#/components/schemas/ItemDto"
         "404":
           description: Unknown item id.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ErrorResponseDto"
     delete:
       tags: [api]
       operationId: deleteItem
@@ -179,13 +179,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OkResponse"
+                $ref: "#/components/schemas/OkResponseDto"
         "404":
           description: Unknown item id.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ErrorResponseDto"
   /api/items/{id}/complete:
     parameters:
       - $ref: "#/components/parameters/ItemId"
@@ -209,13 +209,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Item"
+                $ref: "#/components/schemas/ItemDto"
         "404":
           description: Unknown item id.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ErrorResponseDto"
   /api/items/{id}/substeps:
     parameters:
       - $ref: "#/components/parameters/ItemId"
@@ -236,7 +236,7 @@ paths:
                   substeps:
                     type: array
                     items:
-                      $ref: "#/components/schemas/Substep"
+                      $ref: "#/components/schemas/SubstepDto"
     post:
       tags: [api]
       operationId: createSubstep
@@ -246,20 +246,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SubstepCreate"
+              $ref: "#/components/schemas/SubstepCreateDto"
       responses:
         "201":
           description: Created substep.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Substep"
+                $ref: "#/components/schemas/SubstepDto"
         "400":
           description: Missing title.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ErrorResponseDto"
   /api/substeps/{id}:
     parameters:
       - $ref: "#/components/parameters/SubstepId"
@@ -273,13 +273,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OkResponse"
+                $ref: "#/components/schemas/OkResponseDto"
         "404":
           description: Unknown substep id.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ErrorResponseDto"
   /api/members:
     get:
       tags: [api]
@@ -298,7 +298,7 @@ paths:
                   members:
                     type: array
                     items:
-                      $ref: "#/components/schemas/Member"
+                      $ref: "#/components/schemas/MemberDto"
     post:
       tags: [api]
       operationId: createMember
@@ -308,20 +308,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MemberCreate"
+              $ref: "#/components/schemas/MemberCreateDto"
       responses:
         "201":
           description: Created member.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Member"
+                $ref: "#/components/schemas/MemberDto"
         "400":
           description: Missing name.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ErrorResponseDto"
   /api/members/{id}:
     parameters:
       - $ref: "#/components/parameters/MemberId"
@@ -334,20 +334,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MemberPatch"
+              $ref: "#/components/schemas/MemberPatchDto"
       responses:
         "200":
           description: Patched member.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Member"
+                $ref: "#/components/schemas/MemberDto"
         "404":
           description: Unknown member id.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ErrorResponseDto"
     delete:
       tags: [api]
       operationId: deleteMember
@@ -359,13 +359,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OkResponse"
+                $ref: "#/components/schemas/OkResponseDto"
         "404":
           description: Unknown member id.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ErrorResponseDto"
   /api/tags:
     get:
       tags: [api]
@@ -384,7 +384,7 @@ paths:
                   tags:
                     type: array
                     items:
-                      $ref: "#/components/schemas/Tag"
+                      $ref: "#/components/schemas/TagDto"
     post:
       tags: [api]
       operationId: createTag
@@ -394,20 +394,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TagCreate"
+              $ref: "#/components/schemas/TagCreateDto"
       responses:
         "201":
           description: Created tag.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Tag"
+                $ref: "#/components/schemas/TagDto"
         "400":
           description: Missing name.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ErrorResponseDto"
   /api/tags/{id}:
     parameters:
       - $ref: "#/components/parameters/TagId"
@@ -420,20 +420,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TagPatch"
+              $ref: "#/components/schemas/TagPatchDto"
       responses:
         "200":
           description: Patched tag.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Tag"
+                $ref: "#/components/schemas/TagDto"
         "404":
           description: Unknown tag id.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ErrorResponseDto"
     delete:
       tags: [api]
       operationId: deleteTag
@@ -445,13 +445,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OkResponse"
+                $ref: "#/components/schemas/OkResponseDto"
         "404":
           description: Unknown tag id.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ErrorResponseDto"
   /api/photos:
     get:
       tags: [api]
@@ -466,7 +466,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PhotosResponse"
+                $ref: "#/components/schemas/PhotosResponseDto"
   /api/photos/{file}:
     get:
       tags: [api]
@@ -519,13 +519,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ErrorResponseDto"
         "404":
           description: File not present.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ErrorResponseDto"
   /api/openapi.yaml:
     get:
       tags: [api]
@@ -586,19 +586,19 @@ components:
       schema:
         type: string
   schemas:
-    OkResponse:
+    OkResponseDto:
       type: object
       required: [ok]
       properties:
         ok:
           type: boolean
-    ErrorResponse:
+    ErrorResponseDto:
       type: object
       required: [error]
       properties:
         error:
           type: string
-    HealthResponse:
+    HealthResponseDto:
       type: object
       required: [ok, stateVersion]
       properties:
@@ -606,7 +606,7 @@ components:
           type: boolean
         stateVersion:
           type: integer
-    Member:
+    MemberDto:
       type: object
       required: [id, name, color, avatar, created_at]
       properties:
@@ -622,7 +622,7 @@ components:
           description: Photo filename inside PHOTO_DIR, or null.
         created_at:
           $ref: "#/components/schemas/Timestamp"
-    Tag:
+    TagDto:
       type: object
       required: [id, name, color, created_at]
       properties:
@@ -640,9 +640,9 @@ components:
     ItemType:
       type: string
       enum: [todo, event]
-    Recurrence:
+    RecurrenceDto:
       type: object
-      description: JSON-encoded recurrence rule (stored as a string on Item).
+      description: JSON-encoded recurrence rule (stored as a string on ItemDto).
       required: [freq]
       properties:
         freq:
@@ -661,7 +661,7 @@ components:
           minimum: 1
           maximum: 31
           description: Day of month.
-    Item:
+    ItemDto:
       type: object
       required:
         [id, type, title, notes, person_id, due_at, recurrence, completed_at, deleted, updated_at, created_at]
@@ -682,7 +682,7 @@ components:
           description: ISO timestamp; events use it as the event time.
         recurrence:
           type: [string, "null"]
-          description: JSON-encoded Recurrence, or null for one-off items.
+          description: JSON-encoded RecurrenceDto, or null for one-off items.
         completed_at:
           type: [string, "null"]
         deleted:
@@ -693,7 +693,7 @@ components:
           $ref: "#/components/schemas/Timestamp"
         created_at:
           $ref: "#/components/schemas/Timestamp"
-    Substep:
+    SubstepDto:
       type: object
       required: [id, item_id, title, done, position, updated_at]
       properties:
@@ -710,7 +710,7 @@ components:
           type: integer
         updated_at:
           $ref: "#/components/schemas/Timestamp"
-    ItemTag:
+    ItemTagDto:
       type: object
       required: [item_id, tag_id]
       properties:
@@ -718,7 +718,7 @@ components:
           type: string
         tag_id:
           type: string
-    Snapshot:
+    SnapshotDto:
       type: object
       required: [serverTime, stateVersion, members, tags, items, substeps, itemTags]
       properties:
@@ -730,24 +730,24 @@ components:
         members:
           type: array
           items:
-            $ref: "#/components/schemas/Member"
+            $ref: "#/components/schemas/MemberDto"
         tags:
           type: array
           items:
-            $ref: "#/components/schemas/Tag"
+            $ref: "#/components/schemas/TagDto"
         items:
           type: array
           description: All items including tombstoned ones.
           items:
-            $ref: "#/components/schemas/Item"
+            $ref: "#/components/schemas/ItemDto"
         substeps:
           type: array
           items:
-            $ref: "#/components/schemas/Substep"
+            $ref: "#/components/schemas/SubstepDto"
         itemTags:
           type: array
           items:
-            $ref: "#/components/schemas/ItemTag"
+            $ref: "#/components/schemas/ItemTagDto"
     SyncOpKind:
       type: string
       enum:
@@ -760,7 +760,7 @@ components:
         - substep.upsert
         - substep.delete
         - item.tags
-    SyncOp:
+    SyncOpDto:
       type: object
       description: |-
         A single client mutation. payload is kind-specific:
@@ -779,10 +779,11 @@ components:
           $ref: "#/components/schemas/SyncOpKind"
         payload:
           type: object
+          additionalProperties: true
         clientTs:
           type: string
           description: Client-side ISO timestamp, informational only.
-    SyncRequest:
+    SyncRequestDto:
       type: object
       properties:
         deviceId:
@@ -791,8 +792,8 @@ components:
         ops:
           type: array
           items:
-            $ref: "#/components/schemas/SyncOp"
-    SyncResponse:
+            $ref: "#/components/schemas/SyncOpDto"
+    SyncResponseDto:
       type: object
       required: [serverTime, stateVersion, applied, rejected]
       properties:
@@ -815,7 +816,7 @@ components:
                 type: string
               reason:
                 type: string
-    MemberCreate:
+    MemberCreateDto:
       type: object
       required: [name]
       properties:
@@ -825,7 +826,7 @@ components:
           type: string
         avatar:
           type: [string, "null"]
-    MemberPatch:
+    MemberPatchDto:
       type: object
       properties:
         name:
@@ -835,7 +836,7 @@ components:
         avatar:
           type: [string, "null"]
           description: null clears the avatar; omit to keep it.
-    TagCreate:
+    TagCreateDto:
       type: object
       required: [name]
       properties:
@@ -843,14 +844,14 @@ components:
           type: string
         color:
           type: string
-    TagPatch:
+    TagPatchDto:
       type: object
       properties:
         name:
           type: string
         color:
           type: string
-    ItemCreate:
+    ItemCreateDto:
       type: object
       required: [title]
       properties:
@@ -866,13 +867,13 @@ components:
           type: [string, "null"]
         recurrence:
           type: [string, "null"]
-          description: JSON-encoded Recurrence.
+          description: JSON-encoded RecurrenceDto.
         tags:
           type: array
           description: Tag ids to link.
           items:
             type: string
-    ItemPatch:
+    ItemPatchDto:
       type: object
       description: Partial item fields; omitted fields keep their current value.
       properties:
@@ -890,7 +891,7 @@ components:
           type: [string, "null"]
         completed_at:
           type: [string, "null"]
-    SubstepCreate:
+    SubstepCreateDto:
       type: object
       required: [title]
       properties:
@@ -901,7 +902,7 @@ components:
           enum: [true, false, 0, 1]
         position:
           type: integer
-    PhotosResponse:
+    PhotosResponseDto:
       type: object
       required: [scannedAt, photos]
       properties:
@@ -910,8 +911,8 @@ components:
         photos:
           type: array
           items:
-            $ref: "#/components/schemas/PhotoMeta"
-    PhotoMeta:
+            $ref: "#/components/schemas/PhotoMetaDto"
+    PhotoMetaDto:
       type: object
       required: [name, mtime, size]
       properties:

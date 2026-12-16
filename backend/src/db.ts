@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 import { randomUUID } from "node:crypto";
 import { config } from "./config.js";
-import type { Item, ItemTag, Member, Snapshot, Substep, Tag } from "./types.js";
+import type { ItemDto, ItemTagDto, MemberDto, SnapshotDto, SubstepDto, TagDto } from "./types.js";
 
 export const db = new Database(config.dbPath);
 db.pragma("journal_mode = WAL");
@@ -98,15 +98,15 @@ export function transaction<T>(fn: () => T): T {
   return result;
 }
 
-export function snapshot(): Snapshot {
+export function snapshot(): SnapshotDto {
   return {
     serverTime: nowIso(),
     stateVersion: getStateVersion(),
-    members: db.prepare("SELECT * FROM members ORDER BY name COLLATE NOCASE").all() as Member[],
-    tags: db.prepare("SELECT * FROM tags ORDER BY name COLLATE NOCASE").all() as Tag[],
-    items: db.prepare("SELECT * FROM items").all() as Item[],
-    substeps: db.prepare("SELECT * FROM substeps ORDER BY position").all() as Substep[],
-    itemTags: db.prepare("SELECT * FROM item_tags").all() as ItemTag[],
+    members: db.prepare("SELECT * FROM members ORDER BY name COLLATE NOCASE").all() as MemberDto[],
+    tags: db.prepare("SELECT * FROM tags ORDER BY name COLLATE NOCASE").all() as TagDto[],
+    items: db.prepare("SELECT * FROM items").all() as ItemDto[],
+    substeps: db.prepare("SELECT * FROM substeps ORDER BY position").all() as SubstepDto[],
+    itemTags: db.prepare("SELECT * FROM item_tags").all() as ItemTagDto[],
   };
 }
 
@@ -130,10 +130,10 @@ export function upsertMember(input: {
   name: string;
   color?: string;
   avatar?: string | null;
-}): Member {
+}): MemberDto {
   const now = nowIso();
   const id = input.id ?? randomUUID();
-  const existing = db.prepare("SELECT * FROM members WHERE id = ?").get(id) as Member | undefined;
+  const existing = db.prepare("SELECT * FROM members WHERE id = ?").get(id) as MemberDto | undefined;
   if (existing) {
     db.prepare("UPDATE members SET name = ?, color = ?, avatar = ? WHERE id = ?").run(
       input.name ?? existing.name,
@@ -146,15 +146,15 @@ export function upsertMember(input: {
       "INSERT INTO members (id, name, color, avatar, created_at) VALUES (?, ?, ?, ?, ?)",
     ).run(id, input.name, input.color ?? "#4b6cb7", input.avatar ?? null, now);
   }
-  return db.prepare("SELECT * FROM members WHERE id = ?").get(id) as Member;
+  return db.prepare("SELECT * FROM members WHERE id = ?").get(id) as MemberDto;
 }
 
 // ---- tags ----
 
-export function upsertTag(input: { id?: string; name: string; color?: string }): Tag {
+export function upsertTag(input: { id?: string; name: string; color?: string }): TagDto {
   const now = nowIso();
   const id = input.id ?? randomUUID();
-  const existing = db.prepare("SELECT * FROM tags WHERE id = ?").get(id) as Tag | undefined;
+  const existing = db.prepare("SELECT * FROM tags WHERE id = ?").get(id) as TagDto | undefined;
   if (existing) {
     db.prepare("UPDATE tags SET name = ?, color = ? WHERE id = ?").run(
       input.name ?? existing.name,
@@ -169,13 +169,13 @@ export function upsertTag(input: { id?: string; name: string; color?: string }):
       now,
     );
   }
-  return db.prepare("SELECT * FROM tags WHERE id = ?").get(id) as Tag;
+  return db.prepare("SELECT * FROM tags WHERE id = ?").get(id) as TagDto;
 }
 
 // ---- items ----
 
-export function getItem(id: string): Item | undefined {
-  return db.prepare("SELECT * FROM items WHERE id = ?").get(id) as Item | undefined;
+export function getItem(id: string): ItemDto | undefined {
+  return db.prepare("SELECT * FROM items WHERE id = ?").get(id) as ItemDto | undefined;
 }
 
 export function upsertItem(input: {
@@ -188,7 +188,7 @@ export function upsertItem(input: {
   recurrence?: string | null;
   completed_at?: string | null;
   tags?: string[];
-}): Item {
+}): ItemDto {
   const now = nowIso();
   const id = input.id ?? randomUUID();
   const existing = getItem(id);
@@ -231,7 +231,7 @@ export function upsertItem(input: {
   return getItem(id)!;
 }
 
-export function patchItem(id: string, patch: Record<string, unknown>): Item | null {
+export function patchItem(id: string, patch: Record<string, unknown>): ItemDto | null {
   const existing = getItem(id);
   if (!existing) return null;
   return upsertItem({
@@ -254,7 +254,7 @@ export function deleteItem(id: string): boolean {
   return true;
 }
 
-export function completeItem(id: string, completedAt: string | null): Item | null {
+export function completeItem(id: string, completedAt: string | null): ItemDto | null {
   const existing = getItem(id);
   if (!existing) return null;
   db.prepare("UPDATE items SET completed_at = ?, updated_at = ? WHERE id = ?").run(
@@ -281,11 +281,11 @@ export function upsertSubstep(input: {
   title?: string;
   done?: 0 | 1;
   position?: number;
-}): Substep {
+}): SubstepDto {
   const now = nowIso();
   const id = input.id ?? randomUUID();
   const existing = db.prepare("SELECT * FROM substeps WHERE id = ?").get(id) as
-    | Substep
+    | SubstepDto
     | undefined;
   if (existing) {
     db.prepare("UPDATE substeps SET title = ?, done = ?, position = ?, updated_at = ? WHERE id = ?")
@@ -308,7 +308,7 @@ export function upsertSubstep(input: {
       now,
     );
   }
-  return db.prepare("SELECT * FROM substeps WHERE id = ?").get(id) as Substep;
+  return db.prepare("SELECT * FROM substeps WHERE id = ?").get(id) as SubstepDto;
 }
 
 export function deleteSubstep(id: string): boolean {

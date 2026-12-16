@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { MockBuilder, ngMocks } from 'ng-mocks';
 import { translations } from '../../loca/index.js';
-import type { Member } from '../core/models.js';
+import type { MemberDto } from '../core/models.js';
 import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';
 import { WindowService } from '../shared/service/window/window.service.js';
@@ -17,7 +17,7 @@ describe('EditItemComponent', () => {
   beforeEach(async () => {
     await MockBuilder(EditItemComponent)
       .mock(Store, {
-        members: signal([] satisfies Partial<Member>[] as Member[]),
+        members: signal([] satisfies Partial<MemberDto>[] as MemberDto[]),
         tags: signal([]),
       })
       .mock(SyncService)

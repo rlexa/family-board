@@ -1,15 +1,15 @@
 import { computed, Injectable, signal } from '@angular/core';
-import type { Item, ItemTag, Member, Snapshot, Substep, Tag } from './models.js';
+import type { ItemDto, ItemTagDto, MemberDto, SnapshotDto, SubstepDto, TagDto } from './models.js';
 
 const memberKey = 'fb.member';
 
 @Injectable({ providedIn: 'root' })
 export class Store {
-  readonly members = signal<Member[]>([]);
-  readonly tags = signal<Tag[]>([]);
-  readonly items = signal<Item[]>([]);
-  readonly substeps = signal<Substep[]>([]);
-  readonly itemTags = signal<ItemTag[]>([]);
+  readonly members = signal<MemberDto[]>([]);
+  readonly tags = signal<TagDto[]>([]);
+  readonly items = signal<ItemDto[]>([]);
+  readonly substeps = signal<SubstepDto[]>([]);
+  readonly itemTags = signal<ItemTagDto[]>([]);
   readonly stateVersion = signal(0);
   readonly hydrated = signal(false);
 
@@ -23,7 +23,7 @@ export class Store {
 
   readonly toasts = signal<string[]>([]);
 
-  hydrate(snapshot: Snapshot) {
+  hydrate(snapshot: SnapshotDto) {
     this.members.set(snapshot.members);
     this.tags.set(snapshot.tags);
     this.items.set(snapshot.items);
@@ -71,7 +71,7 @@ export class Store {
   });
 
   readonly substepsForItem = computed(() => {
-    const map = new Map<string, Substep[]>();
+    const map = new Map<string, SubstepDto[]>();
     for (const substep of this.substeps()) {
       const list = map.get(substep.item_id) ?? [];
       list.push(substep);
@@ -88,7 +88,7 @@ export class Store {
     return this.tags().find((tag) => tag.id === id);
   }
 
-  passesFilters(item: Item) {
+  passesFilters(item: ItemDto) {
     if (this.filterMember() && item.person_id !== this.filterMember()) return false;
     const tag = this.filterTag();
     if (tag) {
@@ -100,7 +100,7 @@ export class Store {
 
   // ---- local optimistic mutations (paired with sync queue enqueues) ----
 
-  upsertItemLocal(item: Item) {
+  upsertItemLocal(item: ItemDto) {
     this.items.update((list) => {
       const idx = list.findIndex((candidate) => candidate.id === item.id);
       if (idx === -1) return [...list, item];
@@ -124,7 +124,7 @@ export class Store {
     );
   }
 
-  upsertSubstepLocal(substep: Substep) {
+  upsertSubstepLocal(substep: SubstepDto) {
     this.substeps.update((list) => {
       const idx = list.findIndex((candidate) => candidate.id === substep.id);
       if (idx === -1) return [...list, substep];
@@ -145,7 +145,7 @@ export class Store {
     ]);
   }
 
-  upsertMemberLocal(member: Member) {
+  upsertMemberLocal(member: MemberDto) {
     this.members.update((list) => {
       const idx = list.findIndex((candidate) => candidate.id === member.id);
       if (idx === -1) return [...list, member];
@@ -155,7 +155,7 @@ export class Store {
     });
   }
 
-  upsertTagLocal(tag: Tag) {
+  upsertTagLocal(tag: TagDto) {
     this.tags.update((list) => {
       const idx = list.findIndex((candidate) => candidate.id === tag.id);
       if (idx === -1) return [...list, tag];

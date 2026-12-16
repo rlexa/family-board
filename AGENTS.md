@@ -21,6 +21,20 @@
   Keep this invariant intact — the whole sync model depends on it.
 - **Sync ops are idempotent**: each op has a UUID `opId`; the `applied_ops`
   table dedupes. Never apply an op twice.
+- **API contract**: `backend/openapi.yaml` is the single source of truth for
+  the API. Every object schema in the contract carries the `Dto` suffix — in
+  the contract and in both sides' generated types — to keep DTO boundaries
+  and JSON adaptability visible. String-union aliases (`ItemType`,
+  `SyncOpKind`, `Timestamp`) keep their plain names.
+- **Code generation**: both sides generate from the contract via `npm run
+  openapi` (also run via `postinstall`): the frontend uses ng-openapi-gen
+  (`frontend/generated-sources/`), the backend uses openapi-typescript
+  (`backend/src/generated/schema.d.ts`). Generated sources are gitignored,
+  must never be committed or hand-edited — regenerate after contract changes.
+  Imports go through facades: `frontend/src/app/core/models.ts` and
+  `backend/src/types.ts` (thin named aliases over the generated schema).
+  Dockerfile stages copy `openapi.yaml` before `npm ci` so postinstall
+  generation works in-image.
 - **Frontend state**: signals-based store (`frontend/src/app/core/store.ts`)
   hydrated from `/api/state`; all writes go through the IndexedDB change queue
   (`sync.service.ts`) — components must not call mutating REST endpoints

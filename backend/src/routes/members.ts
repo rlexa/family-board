@@ -1,11 +1,11 @@
 import type { FastifyInstance } from "fastify";
 import { db, transaction, upsertMember } from "../db.js";
 import { broadcastChanged } from "../sse.js";
-import type { Member } from "../types.js";
+import type { MemberDto } from "../types.js";
 
 export function registerMemberRoutes(app: FastifyInstance): void {
   app.get("/api/members", () => ({
-    members: db.prepare("SELECT * FROM members ORDER BY name COLLATE NOCASE").all() as Member[],
+    members: db.prepare("SELECT * FROM members ORDER BY name COLLATE NOCASE").all() as MemberDto[],
   }));
 
   app.post("/api/members", (req, reply) => {
@@ -26,7 +26,7 @@ export function registerMemberRoutes(app: FastifyInstance): void {
   app.patch<{ Params: { id: string } }>("/api/members/:id", (req, reply) => {
     const body = req.body as Record<string, unknown>;
     const existing = db.prepare("SELECT * FROM members WHERE id = ?").get(req.params.id) as
-      | Member
+      | MemberDto
       | undefined;
     if (!existing) return reply.code(404).send({ error: "not found" });
     const member = transaction(() =>

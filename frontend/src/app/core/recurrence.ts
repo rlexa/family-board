@@ -1,9 +1,9 @@
-import type { Item, Occurrence, Recurrence } from './models.js';
+import type { ItemDto, Occurrence, RecurrenceDto } from './models.js';
 
 export function parseRecurrence(json: string | null) {
   if (!json) return null;
   try {
-    const rec = JSON.parse(json) as Recurrence;
+    const rec = JSON.parse(json) as RecurrenceDto;
     if (!rec || typeof rec.freq !== 'string') return null;
     return rec;
   } catch {
@@ -11,7 +11,7 @@ export function parseRecurrence(json: string | null) {
   }
 }
 
-export function serializeRecurrence(freq: Recurrence['freq'] | null, interval = 1) {
+export function serializeRecurrence(freq: RecurrenceDto['freq'] | null, interval = 1) {
   if (!freq) return null;
   return JSON.stringify({ freq, interval });
 }
@@ -28,22 +28,23 @@ function addMonths(date: Date, months: number) {
   return next;
 }
 
-function matches(date: Date, rec: Recurrence) {
+function matches(date: Date, rec: RecurrenceDto) {
   if (rec.freq === 'weekly' && rec.byDow !== undefined) return date.getDay() === rec.byDow;
   if (rec.freq === 'monthly' && rec.byDom !== undefined) return date.getDate() === rec.byDom;
   return true;
 }
 
-function advance(date: Date, rec: Recurrence) {
+function advance(date: Date, rec: RecurrenceDto) {
+  const interval = rec.interval ?? 1;
   switch (rec.freq) {
     case 'daily':
-      return addDays(date, rec.interval);
+      return addDays(date, interval);
     case 'weekly':
-      return addDays(date, 7 * rec.interval);
+      return addDays(date, 7 * interval);
     case 'monthly':
-      return addMonths(date, rec.interval);
+      return addMonths(date, interval);
     case 'yearly':
-      return addMonths(date, 12 * rec.interval);
+      return addMonths(date, 12 * interval);
   }
 }
 
@@ -52,7 +53,7 @@ function advance(date: Date, rec: Recurrence) {
  * recurrence contribute their due date when it falls in range. Bounded to
  * avoid runaway loops.
  */
-export function occurrencesInRange(item: Item, start: Date, end: Date) {
+export function occurrencesInRange(item: ItemDto, start: Date, end: Date) {
   if (!item.due_at) return [];
   const base = new Date(item.due_at);
   const rec = parseRecurrence(item.recurrence);

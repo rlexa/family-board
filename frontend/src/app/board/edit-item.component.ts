@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { translations } from '../../loca/index.js';
-import type { Item } from '../core/models.js';
+import type { ItemDto } from '../core/models.js';
 import { parseRecurrence } from '../core/recurrence.js';
 import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';
@@ -18,7 +18,7 @@ export class EditItemComponent {
   protected readonly store = inject(Store);
   protected readonly window = inject(WindowService);
 
-  readonly item = input<Item | null>(null);
+  readonly item = input<ItemDto | null>(null);
 
   readonly saved = output<void>();
   readonly cancelled = output<void>();
@@ -140,7 +140,7 @@ export class EditItemComponent {
     const id = this.item()?.id ?? crypto.randomUUID();
     const now = new Date().toISOString();
 
-    const item: Item = {
+    const item: ItemDto = {
       completed_at: this.item()?.completed_at ?? null,
       created_at: this.item()?.created_at ?? now,
       deleted: 0,

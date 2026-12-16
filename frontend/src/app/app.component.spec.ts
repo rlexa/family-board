@@ -5,7 +5,7 @@ import { MockBuilder, ngMocks } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { translations } from '../loca/index.js';
 import { AppComponent } from './app.component.js';
-import type { Member } from './core/models.js';
+import type { MemberDto } from './core/models.js';
 import { Store } from './core/store.js';
 import { SyncService } from './core/sync.service.js';
 import { DiIsIdle } from './di/is-idle.di.js';
@@ -29,7 +29,7 @@ describe('AppComponent', () => {
         members: signal([
           { id: 'm1', color: 'clr1', name: 'nam1' },
           { id: 'm2', color: 'clr2', name: 'nam2' },
-        ] satisfies Partial<Member>[] as Member[]),
+        ] satisfies Partial<MemberDto>[] as MemberDto[]),
         toastText: vi.fn((id: string) => `toast#${id}`),
         toasts: signal(['t1']),
       })

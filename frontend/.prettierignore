@@ -1,3 +1,3 @@
-dist
-node_modules
-.angular
+generated-sources/
+.angular/
+dist/

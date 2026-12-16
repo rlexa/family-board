@@ -1,11 +1,11 @@
 import type { FastifyInstance } from "fastify";
 import { db, transaction, upsertTag } from "../db.js";
 import { broadcastChanged } from "../sse.js";
-import type { Tag } from "../types.js";
+import type { TagDto } from "../types.js";
 
 export function registerTagRoutes(app: FastifyInstance): void {
   app.get("/api/tags", () => ({
-    tags: db.prepare("SELECT * FROM tags ORDER BY name COLLATE NOCASE").all() as Tag[],
+    tags: db.prepare("SELECT * FROM tags ORDER BY name COLLATE NOCASE").all() as TagDto[],
   }));
 
   app.post("/api/tags", (req, reply) => {
@@ -25,7 +25,7 @@ export function registerTagRoutes(app: FastifyInstance): void {
   app.patch<{ Params: { id: string } }>("/api/tags/:id", (req, reply) => {
     const body = req.body as Record<string, unknown>;
     const existing = db.prepare("SELECT * FROM tags WHERE id = ?").get(req.params.id) as
-      | Tag
+      | TagDto
       | undefined;
     if (!existing) return reply.code(404).send({ error: "not found" });
     const tag = transaction(() =>

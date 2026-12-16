@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/ng-openapi-gen/ng-openapi-gen-schema.json",
+  "input": "../backend/openapi.yaml",
+  "output": "generated-sources/family-board",
+  "apiService": "Api",
+  "configuration": "ApiConfiguration",
+  "ignoreUnusedModels": false,
+  "promises": false,
+  "skipJsonSuffix": true,
+  "functionIndex": false,
+  "indexFile": false,
+  "modelIndex": false,
+  "endOfLineStyle": "lf",
+  "removeStaleFiles": true
+}

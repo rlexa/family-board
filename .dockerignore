@@ -3,6 +3,8 @@
 **/node_modules
 **/dist
 **/.angular
+**/generated-sources
+**/generated
 
 # runtime data
 data/
