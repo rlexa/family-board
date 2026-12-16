@@ -1,31 +1,29 @@
-import { HttpClient } from '@angular/common/http';
 import { inject, InjectionToken } from '@angular/core';
-import type { PhotoMetaDto } from 'generated-sources/family-board/models/photo-meta-dto';
-import type { PhotosResponseDto } from 'generated-sources/family-board/models/photos-response-dto';
-import { map, Observable, Subject } from 'rxjs';
+import { Api } from 'generated-sources/family-board/api.js';
+import { listPhotos } from 'generated-sources/family-board/fn/api/list-photos.js';
+import type { PhotosResponseDto } from 'generated-sources/family-board/models/photos-response-dto.js';
+import { Observable, Subject } from 'rxjs';
 import { StableBusyErrorBody, stableLastBody, stableStream } from '../shared/rxjs/rxjs-stable-stream.js';
-
-export type { PhotoMetaDto };
 
 export const DiPhotosRequestReload = new InjectionToken<Subject<void>>('Photos request reload.', {
   providedIn: 'root',
   factory: () => new Subject<void>(),
 });
 
-export const DiPhotosRequest = new InjectionToken<Observable<StableBusyErrorBody<PhotoMetaDto[]>>>('Photos request.', {
-  providedIn: 'root',
-  factory: () => {
-    const trigger$ = inject(DiPhotosRequestReload);
-    const http = inject(HttpClient);
+export const DiPhotosRequest = new InjectionToken<Observable<StableBusyErrorBody<PhotosResponseDto>>>(
+  'Photos request.',
+  {
+    providedIn: 'root',
+    factory: () => {
+      const api = inject(Api);
+      const trigger$ = inject(DiPhotosRequestReload);
 
-    return stableStream({
-      trigger$,
-      apiCall: () => http.get<PhotosResponseDto>('/api/photos').pipe(map((ii) => ii.photos)),
-    });
+      return stableStream({ trigger$, apiCall: () => api.invoke(listPhotos) });
+    },
   },
-});
+);
 
-export const DiPhotos = new InjectionToken<Observable<PhotoMetaDto[] | null>>('Photos.', {
+export const DiPhotos = new InjectionToken<Observable<PhotosResponseDto | null>>('Photos.', {
   providedIn: 'root',
   factory: () => stableLastBody(inject(DiPhotosRequest)),
 });

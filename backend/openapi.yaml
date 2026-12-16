@@ -26,6 +26,13 @@ paths:
         Returns the complete snapshot. Conditional via ETag (the state
         version): send If-None-Match with the last ETag to get a 304 when
         nothing changed — this keeps the NAS load low.
+      parameters:
+        - name: If-None-Match
+          in: header
+          required: false
+          description: Last ETag received; a match yields 304 with no body.
+          schema:
+            type: string
       responses:
         "200":
           description: Full snapshot.

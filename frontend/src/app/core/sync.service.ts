@@ -1,8 +1,11 @@
-import { HttpClient, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { Injectable, OnDestroy } from '@angular/core';
-import type { SnapshotDto } from 'generated-sources/family-board/models/snapshot-dto';
-import type { SyncOpDto } from 'generated-sources/family-board/models/sync-op-dto';
-import type { SyncOpKind } from 'generated-sources/family-board/models/sync-op-kind';
+import { Api } from 'generated-sources/family-board/api.js';
+import { getEvents } from 'generated-sources/family-board/fn/api/get-events.js';
+import { getState } from 'generated-sources/family-board/fn/api/get-state.js';
+import { sync } from 'generated-sources/family-board/fn/api/sync.js';
+import type { SyncOpDto } from 'generated-sources/family-board/models/sync-op-dto.js';
+import type { SyncOpKind } from 'generated-sources/family-board/models/sync-op-kind.js';
 import {
   BehaviorSubject,
   distinctUntilChanged,
@@ -50,7 +53,7 @@ export class SyncService implements OnDestroy {
   private draining = false;
 
   constructor(
-    private http: HttpClient,
+    private api: Api,
     private store: Store,
   ) {}
 
@@ -98,15 +101,10 @@ export class SyncService implements OnDestroy {
         this.pending$.next(0);
         return;
       }
-      const body = await firstValueFrom(
-        this.http.post<{ applied: string[]; rejected: Array<{ reason: string }> }>('/api/sync', {
-          deviceId: deviceId(),
-          ops,
-        }),
-      );
-      await deleteOps(body.applied);
+      const res = await firstValueFrom(this.api.invoke(sync, { body: { deviceId: deviceId(), ops } }));
+      await deleteOps(res.applied);
       this.pending$.next(await queueSize());
-      if (body.rejected.length) {
+      if (res.rejected.length) {
         this.store.toast(translations.sync.saveFailed);
       }
       await this.refreshState();
@@ -118,7 +116,7 @@ export class SyncService implements OnDestroy {
   }
 
   private connectSse() {
-    this.es = new EventSource('/api/events');
+    this.es = new EventSource(getEvents.PATH);
     this.es.addEventListener('changed', () => {
       this.esBackoff = 2000;
       void this.refreshState();
@@ -135,10 +133,10 @@ export class SyncService implements OnDestroy {
   /** Conditional fetch of the full snapshot; 304s are cheap. */
   async refreshState() {
     const etag = localStorage.getItem(etagKey);
-    const headers: Record<string, string> = etag ? { 'If-None-Match': etag } : {};
     try {
-      const res = await firstValueFrom(this.http.get<SnapshotDto>('/api/state', { headers, observe: 'response' }));
-      if (!res.body) return;
+      const res = await firstValueFrom(
+        this.api.invoke$Response(getState, etag ? { 'If-None-Match': etag } : undefined),
+      );
       this.store.hydrate(res.body);
       const newEtag = res.headers.get('ETag');
       if (newEtag) localStorage.setItem(etagKey, newEtag);

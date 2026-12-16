@@ -4,12 +4,17 @@ import localeDeExtra from '@angular/common/locales/extra/de';
 import { LOCALE_ID } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { AppComponent } from 'app/app.component';
+import { provideApiConfiguration } from 'generated-sources/family-board/api-configuration.js';
 
 // Register German locale data before bootstrap so pipes (date, currency, number) use it.
 registerLocaleData(localeDe, 'de-DE', localeDeExtra);
 
 bootstrapApplication(AppComponent, {
-  providers: [{ provide: LOCALE_ID, useValue: 'de-DE' }],
+  providers: [
+    { provide: LOCALE_ID, useValue: 'de-DE' },
+    // Same-origin API; generated fns prefix their contract paths with this root URL.
+    provideApiConfiguration(''),
+  ],
 }).catch((err) => console.error(err));
 
 // Register the service worker outside localhost dev (avoid caching during dev).

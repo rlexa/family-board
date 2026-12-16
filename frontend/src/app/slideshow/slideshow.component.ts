@@ -24,7 +24,7 @@ export class SlideshowComponent {
   private readonly index$ = interval(rotateMs);
 
   protected readonly current$ = combineLatestInObject({
-    photos: this.photos$,
+    photos: this.photos$.pipe(map((ii) => ii?.photos)),
     index: this.index$.pipe(map((next) => next + 1)),
   }).pipe(map(({ photos, index }) => (photos?.length ? photos[index % photos.length] : null)));
 
