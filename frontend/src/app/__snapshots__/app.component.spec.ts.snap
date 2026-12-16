@@ -1,0 +1,190 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`AppComponent > renders 1`] = `
+<mock-render>
+  <fb-app>
+    <header
+      class="fb-topbar"
+    >
+      <span
+        class="fb-clock"
+      >
+        time#date#shortTime
+      </span>
+      <span
+        class="fb-brand"
+      >
+        Familienboard
+      </span>
+      <div
+        class="fb-members"
+      >
+        <button
+          class="fb-member-chip"
+          data-testid="member-button"
+        >
+          <span
+            class="fb-dot"
+          />
+          nam1 
+        </button>
+        <button
+          class="fb-member-chip active"
+          data-testid="member-button"
+        >
+          <span
+            class="fb-dot"
+          />
+          nam2 
+        </button>
+        <button
+          class="fb-member-chip add"
+          data-testid="member-button-add"
+        >
+          +
+        </button>
+      </div>
+    </header>
+    <main>
+      <fb-board />
+    </main>
+    <div
+      class="toasts"
+    >
+      <div
+        class="toast"
+      >
+        toast#t1
+      </div>
+    </div>
+  </fb-app>
+</mock-render>
+`;
+
+exports[`AppComponent > when idle > renders 1`] = `
+<mock-render>
+  <fb-app>
+    <header
+      class="fb-topbar"
+    >
+      <span
+        class="fb-clock"
+      >
+        time#date#shortTime
+      </span>
+      <span
+        class="fb-brand"
+      >
+        Familienboard
+      </span>
+      <div
+        class="fb-members"
+      >
+        <button
+          class="fb-member-chip"
+          data-testid="member-button"
+        >
+          <span
+            class="fb-dot"
+          />
+          nam1 
+        </button>
+        <button
+          class="fb-member-chip active"
+          data-testid="member-button"
+        >
+          <span
+            class="fb-dot"
+          />
+          nam2 
+        </button>
+        <button
+          class="fb-member-chip add"
+          data-testid="member-button-add"
+        >
+          +
+        </button>
+      </div>
+    </header>
+    <main>
+      <fb-slideshow />
+    </main>
+    <div
+      class="toasts"
+    >
+      <div
+        class="toast"
+      >
+        toast#t1
+      </div>
+    </div>
+  </fb-app>
+</mock-render>
+`;
+
+exports[`AppComponent > when idle > when nighttime > renders 1`] = `
+<mock-render>
+  <fb-app>
+    <header
+      class="fb-topbar"
+    >
+      <span
+        class="fb-clock"
+      >
+        time#date#shortTime
+      </span>
+      <span
+        class="fb-brand"
+      >
+        Familienboard
+      </span>
+      <div
+        class="fb-members"
+      >
+        <button
+          class="fb-member-chip"
+          data-testid="member-button"
+        >
+          <span
+            class="fb-dot"
+          />
+          nam1 
+        </button>
+        <button
+          class="fb-member-chip active"
+          data-testid="member-button"
+        >
+          <span
+            class="fb-dot"
+          />
+          nam2 
+        </button>
+        <button
+          class="fb-member-chip add"
+          data-testid="member-button-add"
+        >
+          +
+        </button>
+      </div>
+    </header>
+    <main>
+      <div
+        class="night-clock"
+      >
+        <span>
+          time#date#shortTime
+        </span>
+      </div>
+    </main>
+    <div
+      class="toasts"
+    >
+      <div
+        class="toast"
+      >
+        toast#t1
+      </div>
+    </div>
+  </fb-app>
+</mock-render>
+`;

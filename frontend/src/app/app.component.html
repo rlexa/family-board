@@ -9,13 +9,14 @@
     @for (member of store.members(); track member.id) {
       <button
         class="fb-member-chip"
+        data-testId="member-button"
         [class.active]="store.currentMember() === member.id"
         (click)="store.setCurrentMember(member.id)"
       >
         <span class="fb-dot" [style.background]="member.color"></span>{{ member.name }}
       </button>
     }
-    <button class="fb-member-chip add" (click)="addMember()">+</button>
+    <button class="fb-member-chip add" data-testId="member-button-add" (click)="addMember()">+</button>
   </div>
 </header>
 

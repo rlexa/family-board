@@ -47,7 +47,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "tsconfig.spec.json"
+            "tsConfig": "tsconfig.spec.json",
+            "setupFiles": ["src/app/unit-test-util/vitest-setup.ts"]
           }
         }
       }
