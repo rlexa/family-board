@@ -11,5 +11,9 @@
   },
   "[json]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
-  }
+  },
+  // ESM convention: imports reference the emitted file, so auto-imports must
+  // carry the `.js` extension. The frontend uses moduleResolution "bundler",
+  // which would otherwise default to extensionless specifiers.
+  "js/ts.preferences.importModuleSpecifierEnding": "js"
 }
