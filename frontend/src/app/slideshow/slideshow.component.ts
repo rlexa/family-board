@@ -1,15 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { BehaviorSubject, interval, map } from 'rxjs';
+import { Component, inject } from '@angular/core';
+import { interval, map } from 'rxjs';
 import { translations } from '../../loca/index.js';
-import { AutoDestroy } from '../shared/rxjs/auto-destroy.decorator.js';
+import { DiPhotos } from '../di/fondsjahr-request.di.js';
 import { combineLatestInObject } from '../shared/rxjs/combine-latest-in-object.js';
-
-interface PhotoMeta {
-  name: string;
-  mtime: string;
-  size: number;
-}
 
 const rotateMs = 15_000;
 
@@ -25,28 +19,14 @@ const rotateMs = 15_000;
   imports: [CommonModule],
 })
 export class SlideshowComponent {
-  @AutoDestroy() private readonly photos$ = new BehaviorSubject<PhotoMeta[]>([]);
+  private readonly photos$ = inject(DiPhotos);
+
   private readonly index$ = interval(rotateMs);
 
   protected readonly current$ = combineLatestInObject({
     photos: this.photos$,
     index: this.index$.pipe(map((next) => next + 1)),
-  }).pipe(map(({ photos, index }) => (photos.length ? photos[index % photos.length] : null)));
+  }).pipe(map(({ photos, index }) => (photos?.length ? photos[index % photos.length] : null)));
 
   protected readonly labels = translations.slideshow;
-
-  constructor() {
-    void this.load();
-  }
-
-  private async load() {
-    try {
-      const res = await fetch('/api/photos');
-      if (!res.ok) return;
-      const body = (await res.json()) as { photos: PhotoMeta[] };
-      this.photos$.next(body.photos);
-    } catch {
-      // offline — keep whatever we have
-    }
-  }
 }

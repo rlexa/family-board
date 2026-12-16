@@ -1,5 +1,16 @@
+import { HttpClient, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { Injectable, OnDestroy } from '@angular/core';
-import { BehaviorSubject, distinctUntilChanged, fromEvent, map, merge, shareReplay, skip, startWith } from 'rxjs';
+import {
+  BehaviorSubject,
+  distinctUntilChanged,
+  firstValueFrom,
+  fromEvent,
+  map,
+  merge,
+  shareReplay,
+  skip,
+  startWith,
+} from 'rxjs';
 import { translations } from '../../loca/index.js';
 import { AutoDestroy } from '../shared/rxjs/auto-destroy.decorator.js';
 import { allOps, deleteOps, enqueueOp, queueSize } from './idb.js';
@@ -36,7 +47,10 @@ export class SyncService implements OnDestroy {
   private esBackoff = 2000;
   private draining = false;
 
-  constructor(private store: Store) {}
+  constructor(
+    private http: HttpClient,
+    private store: Store,
+  ) {}
 
   ngOnDestroy() {
     this.es?.close();
@@ -82,13 +96,12 @@ export class SyncService implements OnDestroy {
         this.pending$.next(0);
         return;
       }
-      const res = await fetch('/api/sync', {
-        body: JSON.stringify({ deviceId: deviceId(), ops }),
-        headers: { 'Content-Type': 'application/json' },
-        method: 'POST',
-      });
-      if (!res.ok) throw new Error(`sync failed: ${res.status}`);
-      const body = (await res.json()) as { applied: string[]; rejected: Array<{ reason: string }> };
+      const body = await firstValueFrom(
+        this.http.post<{ applied: string[]; rejected: Array<{ reason: string }> }>('/api/sync', {
+          deviceId: deviceId(),
+          ops,
+        }),
+      );
       await deleteOps(body.applied);
       this.pending$.next(await queueSize());
       if (body.rejected.length) {
@@ -119,18 +132,17 @@ export class SyncService implements OnDestroy {
 
   /** Conditional fetch of the full snapshot; 304s are cheap. */
   async refreshState() {
+    const etag = localStorage.getItem(etagKey);
+    const headers: Record<string, string> = etag ? { 'If-None-Match': etag } : {};
     try {
-      const etag = localStorage.getItem(etagKey);
-      const headers: Record<string, string> = etag ? { 'If-None-Match': etag } : {};
-      const res = await fetch('/api/state', { headers });
-      if (res.status === 304) return;
-      if (!res.ok) return;
-      const snapshot = (await res.json()) as Snapshot;
-      this.store.hydrate(snapshot);
+      const res = await firstValueFrom(this.http.get<Snapshot>('/api/state', { headers, observe: 'response' }));
+      if (!res.body) return;
+      this.store.hydrate(res.body);
       const newEtag = res.headers.get('ETag');
       if (newEtag) localStorage.setItem(etagKey, newEtag);
-    } catch {
-      // Offline: the store keeps its last hydrated state.
+    } catch (err) {
+      // 304: unchanged. Offline or server error: the store keeps its last hydrated state.
+      if (err instanceof HttpErrorResponse && err.status === HttpStatusCode.NotModified) return;
     }
   }
 }
