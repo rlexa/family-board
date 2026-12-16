@@ -96,7 +96,7 @@ exports[`EditItemComponent > renders 1`] = `
             data-testid="tag-button-add"
             type="button"
           >
-            + Neuer Tag
+             + Neuer Tag 
           </button>
         </div>
         <div
