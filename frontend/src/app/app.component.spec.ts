@@ -3,6 +3,7 @@ import { signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { MockBuilder, ngMocks } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
+import { translations } from '../loca/index.js';
 import { AppComponent } from './app.component.js';
 import type { Member } from './core/models.js';
 import { Store } from './core/store.js';
@@ -10,6 +11,7 @@ import { SyncService } from './core/sync.service.js';
 import { DiIsIdle } from './di/is-idle.di.js';
 import { DiIsNightTime } from './di/is-night-time.di.js';
 import { DiTime } from './di/time.di.js';
+import { WindowService } from './shared/service/window/window.service.js';
 import { MockedComponentFixtureWithSignalInputs, mockRenderWithSignalInputs } from './unit-test-util/index.js';
 
 describe('AppComponent', () => {
@@ -17,6 +19,7 @@ describe('AppComponent', () => {
 
   const isIdle$ = new BehaviorSubject(false);
   const isNightTime$ = new BehaviorSubject(false);
+  const prompt = vi.fn();
 
   beforeEach(async () => {
     await MockBuilder(AppComponent)
@@ -31,6 +34,7 @@ describe('AppComponent', () => {
         toasts: signal(['t1']),
       })
       .mock(SyncService)
+      .mock(WindowService, { prompt })
       .mock(DiIsIdle, isIdle$)
       .mock(DiIsNightTime, isNightTime$)
       .mock(DiTime, of('time' as any));
@@ -53,6 +57,35 @@ describe('AppComponent', () => {
     });
 
     it(`sets as active`, () => expect(ngMocks.findInstance(Store).setCurrentMember).toHaveBeenLastCalledWith('m1'));
+  });
+
+  describe(`add member `, () => {
+    const clickAdd = () =>
+      fixture.debugElement.query(By.css('button[data-testId="member-button-add"]')).triggerEventHandler('click', {});
+
+    it(`prompts for the name`, () => {
+      clickAdd();
+      expect(prompt).toHaveBeenCalledWith(translations.app.addMember);
+    });
+
+    it(`upserts and enqueues when a name is given`, () => {
+      prompt.mockReturnValue('new-member');
+      clickAdd();
+      expect(ngMocks.findInstance(Store).upsertMemberLocal).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'new-member' }),
+      );
+      expect(ngMocks.findInstance(SyncService).enqueue).toHaveBeenCalledWith(
+        'member.upsert',
+        expect.objectContaining({ name: 'new-member' }),
+      );
+    });
+
+    it(`does nothing when the prompt is cancelled`, () => {
+      prompt.mockReturnValue(null);
+      clickAdd();
+      expect(ngMocks.findInstance(Store).upsertMemberLocal).not.toHaveBeenCalled();
+      expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalled();
+    });
   });
 
   describe(`when idle`, () => {

@@ -5,6 +5,7 @@ import type { Item } from '../core/models.js';
 import { parseRecurrence } from '../core/recurrence.js';
 import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';
+import { WindowService } from '../shared/service/window/window.service.js';
 
 @Component({
   selector: 'fb-edit-item',
@@ -15,6 +16,7 @@ import { SyncService } from '../core/sync.service.js';
 export class EditItemComponent {
   private readonly sync = inject(SyncService);
   protected readonly store = inject(Store);
+  protected readonly window = inject(WindowService);
 
   readonly item = input<Item | null>(null);
 
@@ -67,7 +69,7 @@ export class EditItemComponent {
   }
 
   protected addTag() {
-    const name = window.prompt(translations.edit.promptTagName);
+    const name = this.window.prompt(translations.edit.promptTagName);
     if (!name || !name.trim()) return;
     const tag = {
       color: '#2f855a',

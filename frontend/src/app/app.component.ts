@@ -8,6 +8,7 @@ import { DiIsIdle } from './di/is-idle.di.js';
 import { DiIsNightTime } from './di/is-night-time.di.js';
 import { DiTime } from './di/time.di.js';
 import { FbAppWatchDirective } from './fb-app-watch.directive.js';
+import { WindowService } from './shared/service/window/window.service.js';
 import { SlideshowComponent } from './slideshow/slideshow.component.js';
 
 @Component({
@@ -23,6 +24,7 @@ export class AppComponent {
   protected readonly isNightTime$ = inject(DiIsNightTime);
   protected readonly store = inject(Store);
   protected readonly time$ = inject(DiTime);
+  protected readonly window = inject(WindowService);
 
   protected readonly labels = translations.app;
 
@@ -34,7 +36,7 @@ export class AppComponent {
   }
 
   protected addMember() {
-    const name = window.prompt(translations.app.addMember);
+    const name = this.window.prompt(translations.app.addMember);
     if (!name || !name.trim()) return;
     const member = {
       avatar: null,

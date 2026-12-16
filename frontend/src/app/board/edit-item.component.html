@@ -54,7 +54,9 @@
         </button>
       }
       @if (store.tags().length === 0) {
-        <button type="button" class="fb-chip" (click)="addTag()">{{ labels.newTag }}</button>
+        <button type="button" class="fb-chip" data-testId="tag-button-add" (click)="addTag()">
+          {{ labels.newTag }}
+        </button>
       }
     </div>
 
