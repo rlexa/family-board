@@ -30,7 +30,7 @@ collisions with component styles.
 Icon-only buttons (⚙, +, ×) use `.fb-btn-icon`: an explicit quadratic hit area
 (`calc(--fb-size-glance + 2 * --fb-space-xs)` — a square, never skewed by glyph
 advance) with a way-bigger bold glyph. The 2px border is transparent at rest —
-the rectangle only appears on hover/focus, tinted toward the accent axis.
+the rectangle only appears on hover/focus, tinted toward the accent color.
 
 Component-level classes stay **unprefixed** (`.occ`, `.dialog`, `.toast`) —
 Angular scopes them per component, so the prefix would be noise.
@@ -82,18 +82,12 @@ Dark is the default (`:root`). A light theme is defined under
 <html lang="de" data-theme="light"></html>
 ```
 
-A second, orthogonal axis picks the accent: `data-accent="blue"` (default),
-`"green"`, or `"amber"`, defined under `html[data-accent="…"]`. It overrides
-only the accent tokens (`--fb-clr-accent`, `--fb-clr-accent-border`,
-`--fb-clr-on-accent`) and composes with either theme. Bright accents survive
-cheap panels' oversaturation; `--fb-clr-on-accent` stays dark on green/amber so
-filled chips remain readable.
-
-The settings dialog (`fb-settings`, opened by the ⚙ icon button) exposes both
-axes: the `DiTheme`/`DiAccent` BehaviorSubject tokens
-(`frontend/src/app/di/theme.di.ts`) mirror the choice onto `<html>` and persist
-it through the versioned localStorage cache. Do not branch component styles on
-theme.
+The accent palette (`--fb-clr-accent` blue by default) is fixed — no switching
+axis for now. The settings dialog (`fb-settings`, opened by the ⚙ icon button)
+exposes only the theme: the `DiTheme` BehaviorSubject token
+(`frontend/src/app/di/theme.di.ts`) mirrors the choice onto `<html data-theme>`
+and persists it through the versioned localStorage cache. Do not branch
+component styles on theme.
 
 ## 5. Declarative layout
 

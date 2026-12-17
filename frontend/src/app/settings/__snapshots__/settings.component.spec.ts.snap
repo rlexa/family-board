@@ -29,28 +29,6 @@ exports[`SettingsComponent > renders 1`] = `
             </option>
           </select>
         </label>
-        <label
-          class="fb-list-v fb-gap-xs"
-        >
-           Akzentfarbe 
-          <select>
-            <option
-              value="blue"
-            >
-              Blau
-            </option>
-            <option
-              value="green"
-            >
-              Grün
-            </option>
-            <option
-              value="amber"
-            >
-              Amber
-            </option>
-          </select>
-        </label>
       </form>
     </div>
   </fb-settings>

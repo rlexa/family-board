@@ -49,8 +49,7 @@
 
 // Icon-only buttons (⚙, +, ×): explicit quadratic hit area derived from the
 // glyph size, way-bigger glyph for tapping. The border stays 2px at rest but
-// transparent — the rectangle only appears on hover/focus, following the
-// accent axis.
+// transparent — the rectangle only appears on hover/focus in the accent color.
 .fb-btn-icon {
   display: inline-flex;
   align-items: center;

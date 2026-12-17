@@ -3,7 +3,6 @@
 //
 // Two orthogonal theme axes, both set as attributes on <html>:
 //   data-theme="dark" (default) | "light"  — surface/text palette
-//   data-accent="blue" (default) | "green" | "amber" — accent palette
 // A future settings UI only sets/clears these attributes; components never
 // branch on theme.
 //
@@ -67,20 +66,6 @@
   // Radii (theme-independent) — sharp corners, brutalist
   --fb-radius-s: 2px;
   --fb-radius-m: 4px;
-}
-
-// Accent axis — orthogonal to the theme axis. Bright accents survive cheap
-// panels' oversaturation; on-accent stays dark so filled chips stay readable.
-html[data-accent='green'] {
-  --fb-clr-accent: #4ade80;
-  --fb-clr-accent-border: #86efac;
-  --fb-clr-on-accent: #052e16;
-}
-
-html[data-accent='amber'] {
-  --fb-clr-accent: #fbbf24;
-  --fb-clr-accent-border: #fcd34d;
-  --fb-clr-on-accent: #451a03;
 }
 
 html[data-theme='light'] {

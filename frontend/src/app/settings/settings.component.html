@@ -9,14 +9,5 @@
         <option value="light">{{ labels.themeLight }}</option>
       </select>
     </label>
-
-    <label class="fb-list-v fb-gap-xs">
-      {{ labels.labelAccent }}
-      <select [value]="accent$ | async" (change)="setAccent($any($event.target).value)">
-        <option value="blue">{{ labels.accentBlue }}</option>
-        <option value="green">{{ labels.accentGreen }}</option>
-        <option value="amber">{{ labels.accentAmber }}</option>
-      </select>
-    </label>
   </form>
 </div>
