@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({ name: 'fbApply', pure: true })

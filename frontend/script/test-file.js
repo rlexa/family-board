@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
-
 // Führt genau eine Spec-Datei über den Angular-Unit-Test-Builder (Vitest) aus.
 // Aufruf: node script/test-file.js <spec-pfad> [--update] [--debug]
 //   --update  schreibt geänderte Snapshots neu (vitest.update.config.mts)
