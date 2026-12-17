@@ -19,7 +19,7 @@
       {{ labels.fieldPerson }}
       <select [value]="personId() ?? ''" (change)="personChanged($any($event.target).value)">
         <option value="">{{ labels.personNobody }}</option>
-        @for (member of store.members(); track member.id) {
+        @for (member of members(); track member.id) {
           <option [value]="member.id">{{ member.name }}</option>
         }
       </select>
@@ -53,7 +53,7 @@
           <span class="fb-dot" [style.background]="choice.color"></span>{{ choice.name }}
         </button>
       }
-      @if (store.tags().length === 0) {
+      @if (tags().length === 0) {
         <button type="button" class="fb-chip" data-testId="tag-button-add" (click)="addTag()">
           {{ labels.newTag }}
         </button>

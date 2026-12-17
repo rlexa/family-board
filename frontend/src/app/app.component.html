@@ -7,7 +7,7 @@
   <span class="fb-clock">{{ time | date: 'shortTime' }}</span>
   <span class="fb-brand">{{ labels.brand }}</span>
   <div class="fb-members">
-    @for (member of store.members(); track member.id) {
+    @for (member of members(); track member.id) {
       <button
         class="fb-member-chip"
         data-testId="member-button"

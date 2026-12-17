@@ -25,12 +25,16 @@ interface BoardRow {
 })
 export class BoardComponent {
   private readonly locale = inject(LOCALE_ID);
+  private readonly store = inject(Store);
   private readonly syncService = inject(SyncService);
-  protected readonly store = inject(Store);
 
   protected readonly labels = translations.board;
   protected readonly editing = signal<ItemDto | null>(null);
   protected readonly isEditOpen = signal(false);
+  protected readonly filterMember = this.store.filterMember;
+  protected readonly filterTag = this.store.filterTag;
+  protected readonly members = this.store.members;
+  protected readonly tags = this.store.tags;
 
   protected readonly today = computed(() => this.rows(startOfDay(new Date()), endOfDay(new Date())));
   protected readonly upcoming = computed(() =>

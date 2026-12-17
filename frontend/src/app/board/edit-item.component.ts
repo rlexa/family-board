@@ -14,9 +14,9 @@ import { WindowService } from '../shared/service/window/window.service.js';
   imports: [FormsModule],
 })
 export class EditItemComponent {
+  private readonly store = inject(Store);
   private readonly syncService = inject(SyncService);
-  protected readonly store = inject(Store);
-  protected readonly windowService = inject(WindowService);
+  private readonly windowService = inject(WindowService);
 
   readonly item = input<ItemDto | null>(null);
 
@@ -32,6 +32,8 @@ export class EditItemComponent {
   protected readonly freq = signal<string>('');
   protected readonly tagIds = signal<string[]>([]);
   protected readonly newSubstep = signal('');
+  protected readonly members = this.store.members;
+  protected readonly tags = this.store.tags;
 
   protected readonly substeps = computed(() => {
     const id = this.item()?.id;

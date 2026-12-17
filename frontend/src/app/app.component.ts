@@ -20,15 +20,16 @@ import { SlideshowComponent } from './slideshow/slideshow.component.js';
   hostDirectives: [FbAppWatchDirective],
 })
 export class AppComponent {
+  private readonly store = inject(Store);
   private readonly syncService = inject(SyncService);
+  private readonly windowService = inject(WindowService);
   protected readonly isIdle$ = inject(DiIsIdle);
   protected readonly isNightTime$ = inject(DiIsNightTime);
   protected readonly memberId$ = inject(DiMemberId);
-  protected readonly store = inject(Store);
   protected readonly time$ = inject(DiTime);
-  protected readonly windowService = inject(WindowService);
 
   protected readonly labels = translations.app;
+  protected readonly members = this.store.members;
 
   /** Toast ids paired with their rendered text — lookups stay out of the template. */
   protected readonly toasts = computed(() => this.store.toasts().map((id) => ({ id, text: this.store.toastText(id) })));

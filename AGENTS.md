@@ -59,10 +59,12 @@
   `.component.html` via `templateUrl`, no `standalone: true` (default),
   decorator order selector/template/style → imports → providers → host;
   template-used members `protected`, class-only members `private` (no `public`
-  except bound inputs/outputs); return types inferred; class members bucketed:
-  injects (sorted) → inputs → outputs → host queries → readonly → non-readonly
-  → computed → constructor → lifecycle → methods; interface members and
-  object-literal keys sorted alphabetically.
+  except bound inputs/outputs); injected services are always `private` —
+  templates reach their API through `protected readonly` mirror fields
+  (`store.members()` becomes a local `members()`); return types inferred; class
+  members bucketed: injects (sorted) → inputs → outputs → host queries →
+  readonly → non-readonly → computed → constructor → lifecycle → methods;
+  interface members and object-literal keys sorted alphabetically.
 - **No function calls in templates** (OnPush components): compute the value as
   an `@let` template variable if it is simple, pass a component method to the
   `fbApply` pipe, or add a dedicated pipe under

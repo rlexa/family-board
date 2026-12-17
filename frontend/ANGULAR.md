@@ -68,7 +68,7 @@ Signals keep their `readonly` modifier.
 
 ```ts
 export class ExampleComponent {
-  protected readonly store = inject(Store); // template
+  private readonly store = inject(Store); // service — always private (section 12)
   protected readonly title = signal(""); // template
   protected save() { ... } // template event handler
 
@@ -135,9 +135,9 @@ falls between the neighboring buckets).
 ```ts
 export class ExampleComponent {
   // 1. injects, sorted as whole lines (private first)
+  private readonly store = inject(Store);
   private readonly syncService = inject(SyncService);
   protected readonly isIdle$ = inject(DiIsIdle);
-  protected readonly store = inject(Store);
 
   // 2. inputs
   readonly item = input<Item | null>(null);
@@ -293,6 +293,36 @@ formatName }}`). The pipe is pure, so the result is memoized against the
     into a dedicated pipe in `frontend/src/app/shared/pipe/<name>/`
     (`fb`-prefixed name, e.g. `FbApplyPipe` → `fbApply`).
 
+## 12. Services are private; templates use local mirror members
+
+Injected services are always `private` — never `protected` — even when the
+template needs data from them. The slice of a service's API that the template
+uses is exposed as additional `protected readonly` fields that mirror the
+service's members:
+
+```ts
+export class ExampleComponent {
+  private readonly store = inject(Store);
+
+  protected readonly members = this.store.members; // template reads members()
+  protected readonly filterMember = this.store.filterMember;
+}
+```
+
+The template writes `members()` / `filterMember()` — never `store.members()` /
+`store.filterMember()`. Event handlers bind the local member too
+(`(click)="filterMember.set(member.id)"`, not `store.filterMember.set(...)`).
+Class-only code — `computed()` selectors, methods — may read the service
+directly; the rule governs the template surface.
+
+Why:
+
+- The template surface stays explicit: the component declares exactly which
+  service state it renders, and nothing else can reach into the service.
+- Aliases are declared after the injects — bucket order (section 7) puts
+  injects first, so the field initializers run in the right order
+  (`members = this.store.members` needs `store` to exist).
+
 ## Checklist for new components
 
 - [ ] Template in `.component.html` via `templateUrl`, not inline.
@@ -307,6 +337,8 @@ formatName }}`). The pipe is pure, so the result is memoized against the
 - [ ] Interface members and object-literal keys sorted alphabetically (section 8); spreads stay first; decorator metadata keeps section-3 order.
 - [ ] Variable names at least 2 characters, no shadowing (section 9).
 - [ ] Injected service fields mirror their class name (`SyncService` → `syncService`).
+- [ ] Injected services are `private`; template-needed service API is mirrored as
+      `protected readonly` fields — no `store.x()` reach-through in templates (section 12).
 - [ ] No function calls in templates — use an `@let` variable, `fbApply` pipe,
       or a dedicated pipe; instance-free helpers live in a sibling `<name>.ts`
       module bound as a `protected readonly` field (section 11).

@@ -1,19 +1,15 @@
 <section class="board">
   <div class="board-controls fb-bar-h fb-wrap fb-gap-sm fb-marg-b-l">
-    <button class="fb-chip" [class.active]="!store.filterMember()" (click)="store.filterMember.set(null)">
+    <button class="fb-chip" [class.active]="!filterMember()" (click)="filterMember.set(null)">
       {{ labels.filterEveryone }}
     </button>
-    @for (member of store.members(); track member.id) {
-      <button
-        class="fb-chip"
-        [class.active]="store.filterMember() === member.id"
-        (click)="store.filterMember.set(member.id)"
-      >
+    @for (member of members(); track member.id) {
+      <button class="fb-chip" [class.active]="filterMember() === member.id" (click)="filterMember.set(member.id)">
         <span class="fb-dot" [style.background]="member.color"></span>{{ member.name }}
       </button>
     }
-    @for (tag of store.tags(); track tag.id) {
-      <button class="fb-chip" [class.active]="store.filterTag() === tag.id" (click)="toggleTag(tag.id)">
+    @for (tag of tags(); track tag.id) {
+      <button class="fb-chip" [class.active]="filterTag() === tag.id" (click)="toggleTag(tag.id)">
         <span class="fb-dot" [style.background]="tag.color"></span>{{ tag.name }}
       </button>
     }
