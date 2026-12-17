@@ -17,9 +17,9 @@
         <span class="fb-dot" [style.background]="member.color"></span>{{ member.name }}
       </button>
     }
-    <button class="fb-member-chip add" data-testId="member-button-add" (click)="addMember()">+</button>
+    <button class="fb-btn-icon" data-testId="member-button-add" (click)="addMember()">+</button>
   </div>
-  <button class="fb-gear" data-testId="settings-button" aria-label="{{ labels.settings }}" (click)="openSettings()">
+  <button class="fb-btn-icon" data-testId="settings-button" aria-label="{{ labels.settings }}" (click)="openSettings()">
     ⚙
   </button>
 </header>

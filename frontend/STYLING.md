@@ -23,9 +23,14 @@ frontend/src/
 
 ## 2. `fb-` prefix on global styles
 
-Every **global** class is prefixed `fb-` (`.fb-topbar`, `.fb-chip`, `.fb-dot`,
-`.fb-bar-h`, …). This keeps the global namespace unambiguous and avoids
+Every **global** class is prefixed `fb-` (`.fb-topbar`, `.fb-chip`, `.fb-btn-icon`,
+`.fb-dot`, `.fb-bar-h`, …). This keeps the global namespace unambiguous and avoids
 collisions with component styles.
+
+Icon-only buttons (⚙, +, ×) use `.fb-btn-icon`: an explicit quadratic hit area
+(`calc(--fb-size-glance + 2 * --fb-space-xs)` — a square, never skewed by glyph
+advance) with a way-bigger bold glyph. The 2px border is transparent at rest —
+the rectangle only appears on hover/focus, tinted toward the accent axis.
 
 Component-level classes stay **unprefixed** (`.occ`, `.dialog`, `.toast`) —
 Angular scopes them per component, so the prefix would be noise.
@@ -71,12 +76,10 @@ Dynamic colors that come from **data** (member/tag `color` fields, bound via
 ## 4. Theme switching
 
 Dark is the default (`:root`). A light theme is defined under
-`html[data-theme="light"]` and overrides the same token names. There is **no UI
-for switching yet**, but the styling fully supports it: toggling the attribute on
-`<html>` re-themes the whole app with zero component changes.
+`html[data-theme="light"]` and overrides the same token names.
 
 ```html
-<html lang="en" data-theme="light"></html>
+<html lang="de" data-theme="light"></html>
 ```
 
 A second, orthogonal axis picks the accent: `data-accent="blue"` (default),
@@ -86,9 +89,11 @@ only the accent tokens (`--fb-clr-accent`, `--fb-clr-accent-border`,
 cheap panels' oversaturation; `--fb-clr-on-accent` stays dark on green/amber so
 filled chips remain readable.
 
-When a theme UI is added, it only needs to set/clear `data-theme` and
-`data-accent` on `<html>` (and persist the choice). Do not branch component
-styles on theme.
+The settings dialog (`fb-settings`, opened by the ⚙ icon button) exposes both
+axes: the `DiTheme`/`DiAccent` BehaviorSubject tokens
+(`frontend/src/app/di/theme.di.ts`) mirror the choice onto `<html>` and persist
+it through the versioned localStorage cache. Do not branch component styles on
+theme.
 
 ## 5. Declarative layout
 

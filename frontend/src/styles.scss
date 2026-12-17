@@ -9,7 +9,7 @@
   @extend %bar-h;
   @extend %wrap;
   gap: var(--fb-space-l);
-  padding: var(--fb-space-m) var(--fb-space-l);
+  padding: var(--fb-space-xs) var(--fb-space-l);
   background: var(--fb-clr-surface);
   border-bottom: var(--fb-border-w) solid var(--fb-clr-border);
   font-family: var(--fb-font-mono);
@@ -35,8 +35,7 @@
 }
 
 .fb-member-chip,
-.fb-chip,
-.fb-gear {
+.fb-chip {
   display: inline-flex;
   align-items: center;
   gap: var(--fb-space-s);
@@ -48,9 +47,30 @@
   font-size: var(--fb-size-m);
 }
 
-.fb-gear {
-  font-size: var(--fb-size-l);
+// Icon-only buttons (⚙, +, ×): explicit quadratic hit area derived from the
+// glyph size, way-bigger glyph for tapping. The border stays 2px at rest but
+// transparent — the rectangle only appears on hover/focus, following the
+// accent axis.
+.fb-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: calc(var(--fb-size-glance) + 2 * var(--fb-space-xs));
+  block-size: calc(var(--fb-size-glance) + 2 * var(--fb-space-xs));
+  background: transparent;
+  border: var(--fb-border-w) solid transparent;
+  color: var(--fb-clr-text);
+  font-size: var(--fb-size-glance);
   font-weight: 700;
+  line-height: 1;
+}
+
+.fb-btn-icon:hover {
+  border-color: var(--fb-clr-accent-border);
+}
+
+.fb-btn-icon:focus {
+  border-color: var(--fb-clr-accent);
 }
 
 .fb-member-chip.active,

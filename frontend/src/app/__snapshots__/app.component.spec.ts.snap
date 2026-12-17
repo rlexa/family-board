@@ -38,7 +38,7 @@ exports[`AppComponent > renders 1`] = `
           nam2 
         </button>
         <button
-          class="fb-member-chip add"
+          class="fb-btn-icon"
           data-testid="member-button-add"
         >
           +
@@ -46,7 +46,7 @@ exports[`AppComponent > renders 1`] = `
       </div>
       <button
         aria-label="Einstellungen"
-        class="fb-gear"
+        class="fb-btn-icon"
         data-testid="settings-button"
       >
          ⚙ 
@@ -106,7 +106,7 @@ exports[`AppComponent > when idle > renders 1`] = `
           nam2 
         </button>
         <button
-          class="fb-member-chip add"
+          class="fb-btn-icon"
           data-testid="member-button-add"
         >
           +
@@ -114,7 +114,7 @@ exports[`AppComponent > when idle > renders 1`] = `
       </div>
       <button
         aria-label="Einstellungen"
-        class="fb-gear"
+        class="fb-btn-icon"
         data-testid="settings-button"
       >
          ⚙ 
@@ -174,7 +174,7 @@ exports[`AppComponent > when idle > when nighttime > renders 1`] = `
           nam2 
         </button>
         <button
-          class="fb-member-chip add"
+          class="fb-btn-icon"
           data-testid="member-button-add"
         >
           +
@@ -182,7 +182,7 @@ exports[`AppComponent > when idle > when nighttime > renders 1`] = `
       </div>
       <button
         aria-label="Einstellungen"
-        class="fb-gear"
+        class="fb-btn-icon"
         data-testid="settings-button"
       >
          ⚙ 

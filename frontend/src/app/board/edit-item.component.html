@@ -67,7 +67,7 @@
           <div class="substep fb-bar-h fb-gap-sm">
             <input type="checkbox" [checked]="!!substep.done" (change)="toggleSubstep(substep)" />
             <span class="done" [class.done]="!!substep.done">{{ substep.title }}</span>
-            <button type="button" class="fb-chip" (click)="deleteSubstep(substep)">×</button>
+            <button type="button" class="fb-btn-icon" (click)="deleteSubstep(substep)">×</button>
           </div>
         }
         <input
