@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { Api } from 'generated-sources/family-board/api.js';
 import { sync } from 'generated-sources/family-board/fn/api/sync.js';
 import type { SyncOpDto } from 'generated-sources/family-board/models/sync-op-dto.js';
@@ -40,11 +40,16 @@ function deviceId() {
  * server is reachable. Reads come from `/api/state` through the di/ request
  * token (SSE-triggered, conditional ETag fetches) — no polling.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class SyncService {
-  @AutoDestroy() readonly pending$ = new BehaviorSubject<number>(0);
+  private readonly api = inject(Api);
+  private readonly reloadTrigger = inject(DiStateReloadTrigger);
+  private readonly stateRequest = inject(DiStateRequest);
+  private readonly store = inject(Store);
 
-  readonly online$ = merge(
+  @AutoDestroy() private readonly pending$ = new BehaviorSubject<number>(0);
+
+  private readonly online$ = merge(
     fromEvent(window, 'online').pipe(map(() => true)),
     fromEvent(window, 'offline').pipe(map(() => false)),
   ).pipe(startWith(navigator.onLine), distinctUntilChanged(), shareReplay({ refCount: true, bufferSize: 1 }));
@@ -55,18 +60,36 @@ export class SyncService {
     fromEvent(document, 'visibilitychange').pipe(filter(() => document.visibilityState === 'visible')),
   );
 
-  private readonly stateRequest = inject(DiStateRequest);
-  private readonly reloadTrigger = inject(DiStateReloadTrigger);
-
   @AutoDestroy() private hydrateSub?: Subscription;
   @AutoDestroy() private drainSub?: Subscription;
 
   private draining = false;
 
-  constructor(
-    private api: Api,
-    private store: Store,
-  ) {}
+  private async drain() {
+    if (this.draining || !navigator.onLine) {
+      return;
+    }
+    this.draining = true;
+    try {
+      const ops = await allOps();
+      if (!ops.length) {
+        this.pending$.next(0);
+        return;
+      }
+      const res = await firstValueFrom(this.api.invoke(sync, { body: { deviceId: deviceId(), ops } }));
+      await deleteOps(res.applied);
+      this.pending$.next(await queueSize());
+      if (res.rejected.length) {
+        this.store.toast(translations.sync.saveFailed);
+      }
+      // Server has new state — ask for a conditional refetch.
+      this.reloadTrigger.next();
+    } catch {
+      // Server unreachable — ops stay queued; retried on online/focus events.
+    } finally {
+      this.draining = false;
+    }
+  }
 
   start() {
     // Idempotent: tear down any prior subscriptions before re-subscribing.
@@ -98,29 +121,5 @@ export class SyncService {
     await enqueueOp(op);
     this.pending$.next(await queueSize());
     void this.drain();
-  }
-
-  private async drain() {
-    if (this.draining || !navigator.onLine) return;
-    this.draining = true;
-    try {
-      const ops = await allOps();
-      if (!ops.length) {
-        this.pending$.next(0);
-        return;
-      }
-      const res = await firstValueFrom(this.api.invoke(sync, { body: { deviceId: deviceId(), ops } }));
-      await deleteOps(res.applied);
-      this.pending$.next(await queueSize());
-      if (res.rejected.length) {
-        this.store.toast(translations.sync.saveFailed);
-      }
-      // Server has new state — ask for a conditional refetch.
-      this.reloadTrigger.next();
-    } catch {
-      // Server unreachable — ops stay queued; retried on online/focus events.
-    } finally {
-      this.draining = false;
-    }
   }
 }

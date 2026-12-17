@@ -1,4 +1,4 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, Service, signal } from '@angular/core';
 import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
 import type { ItemTagDto } from 'generated-sources/family-board/models/item-tag-dto';
 import type { MemberDto } from 'generated-sources/family-board/models/member-dto';
@@ -8,8 +8,11 @@ import type { TagDto } from 'generated-sources/family-board/models/tag-dto';
 
 const memberKey = 'fb.member';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Store {
+  /** Toast messages (id -> text), trimmed as they expire. */
+  private readonly toastMessages = new Map<string, string>();
+
   readonly members = signal<MemberDto[]>([]);
   readonly tags = signal<TagDto[]>([]);
   readonly items = signal<ItemDto[]>([]);
@@ -25,39 +28,6 @@ export class Store {
   readonly currentMember = signal<string | null>(localStorage.getItem(memberKey));
 
   readonly toasts = signal<string[]>([]);
-
-  hydrate(snapshot: SnapshotDto) {
-    this.members.set(snapshot.members);
-    this.tags.set(snapshot.tags);
-    this.items.set(snapshot.items);
-    this.substeps.set(snapshot.substeps);
-    this.itemTags.set(snapshot.itemTags);
-  }
-
-  setCurrentMember(id: string | null) {
-    this.currentMember.set(id);
-    if (id) localStorage.setItem(memberKey, id);
-    else localStorage.removeItem(memberKey);
-  }
-
-  /** Toast messages (id -> text), trimmed as they expire. */
-  private readonly toastMessages = new Map<string, string>();
-
-  toast(message: string) {
-    const id = crypto.randomUUID();
-    this.toastMessages.set(id, message);
-    this.toasts.update((list) => [...list, id]);
-    setTimeout(() => {
-      this.toasts.update((list) => list.filter((entry) => entry !== id));
-      this.toastMessages.delete(id);
-    }, 5000);
-  }
-
-  toastText(id: string) {
-    return this.toastMessages.get(id) ?? '';
-  }
-
-  // ---- selectors ----
 
   readonly activeItems = computed(() => this.items().filter((item) => !item.deleted));
 
@@ -80,6 +50,34 @@ export class Store {
     }
     return map;
   });
+
+  hydrate(snapshot: SnapshotDto) {
+    this.members.set(snapshot.members);
+    this.tags.set(snapshot.tags);
+    this.items.set(snapshot.items);
+    this.substeps.set(snapshot.substeps);
+    this.itemTags.set(snapshot.itemTags);
+  }
+
+  setCurrentMember(id: string | null) {
+    this.currentMember.set(id);
+    if (id) localStorage.setItem(memberKey, id);
+    else localStorage.removeItem(memberKey);
+  }
+
+  toast(message: string) {
+    const id = crypto.randomUUID();
+    this.toastMessages.set(id, message);
+    this.toasts.update((list) => [...list, id]);
+    setTimeout(() => {
+      this.toasts.update((list) => list.filter((entry) => entry !== id));
+      this.toastMessages.delete(id);
+    }, 5000);
+  }
+
+  toastText(id: string) {
+    return this.toastMessages.get(id) ?? '';
+  }
 
   memberById(id: string | null) {
     return id ? this.members().find((member) => member.id === id) : undefined;

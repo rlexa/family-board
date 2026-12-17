@@ -180,7 +180,7 @@ Unions keep their semantic order (e.g. the frequency ladder of
 `Recurrence['freq']`) — only _members_ of object types and literals are sorted.
 
 Exception: decorator metadata objects (`@Component({...})`,
-`@Injectable({...})`) keep the section-3 order, not alphabetical.
+`@Service({...})`) keep the section-3 order, not alphabetical.
 
 ```ts
 export interface Tag {
