@@ -123,7 +123,8 @@ Members inside a component class are grouped into buckets, in this order:
 8. `constructor`
 9. lifecycle: `ngOnDestroy`, then `ngOnInit`, then other ng lifecycle methods
 10. methods — private first, then protected (arrow-function members count
-    as methods)
+    as methods; public-facing methods stay regular methods — arrows are only
+    for private members)
 
 Within each bucket keep a natural, semantic order — only the inject group is
 alphabetized.

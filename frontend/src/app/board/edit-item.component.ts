@@ -78,7 +78,7 @@ export class EditItemComponent {
       name: name.trim(),
     };
     this.store.upsertTagLocal(tag);
-    void this.syncService.enqueue('tag.upsert', { color: tag.color, id: tag.id, name: tag.name });
+    this.syncService.enqueue('tag.upsert', { color: tag.color, id: tag.id, name: tag.name });
     this.tagIds.update((ids) => [...ids, tag.id]);
   }
 
@@ -97,7 +97,7 @@ export class EditItemComponent {
       updated_at: new Date().toISOString(),
     };
     this.store.upsertSubstepLocal(substep);
-    void this.syncService.enqueue('substep.upsert', {
+    this.syncService.enqueue('substep.upsert', {
       done: 0,
       id: substep.id,
       itemId: id,
@@ -110,7 +110,7 @@ export class EditItemComponent {
   protected toggleSubstep(substep: { done: 0 | 1; id: string; item_id: string; position: number; title: string }) {
     const done = substep.done ? 0 : 1;
     this.store.upsertSubstepLocal({ ...substep, done, updated_at: new Date().toISOString() });
-    void this.syncService.enqueue('substep.upsert', {
+    this.syncService.enqueue('substep.upsert', {
       done,
       id: substep.id,
       itemId: substep.item_id,
@@ -121,14 +121,14 @@ export class EditItemComponent {
 
   protected deleteSubstep(substep: { id: string }) {
     this.store.removeSubstepLocal(substep.id);
-    void this.syncService.enqueue('substep.delete', { id: substep.id });
+    this.syncService.enqueue('substep.delete', { id: substep.id });
   }
 
   protected delete() {
     const it = this.item();
     if (!it) return;
     this.store.markDeletedLocal(it.id);
-    void this.syncService.enqueue('item.delete', { id: it.id });
+    this.syncService.enqueue('item.delete', { id: it.id });
     this.saved.emit();
   }
 
@@ -155,7 +155,7 @@ export class EditItemComponent {
     };
     this.store.upsertItemLocal(item);
     this.store.setItemTagsLocal(id, this.tagIds());
-    void this.syncService.enqueue('item.upsert', {
+    this.syncService.enqueue('item.upsert', {
       due_at: item.due_at,
       id,
       notes: item.notes,

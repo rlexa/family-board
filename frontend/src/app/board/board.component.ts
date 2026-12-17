@@ -98,6 +98,6 @@ export class BoardComponent {
   protected toggleComplete(item: ItemDto) {
     const completedAt = item.completed_at ? null : new Date().toISOString();
     this.store.setCompletedLocal(item.id, completedAt);
-    void this.syncService.enqueue('item.complete', { completedAt, id: item.id });
+    this.syncService.enqueue('item.complete', { completedAt, id: item.id });
   }
 }

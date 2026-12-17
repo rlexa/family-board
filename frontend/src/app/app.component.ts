@@ -49,7 +49,7 @@ export class AppComponent {
       name: name.trim(),
     };
     this.store.upsertMemberLocal(member);
-    void this.syncService.enqueue('member.upsert', {
+    this.syncService.enqueue('member.upsert', {
       color: member.color,
       id: member.id,
       name: member.name,

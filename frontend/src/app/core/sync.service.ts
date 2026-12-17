@@ -1,20 +1,24 @@
 import { inject, Service } from '@angular/core';
 import { Api } from 'generated-sources/family-board/api.js';
 import { sync } from 'generated-sources/family-board/fn/api/sync.js';
-import type { SyncOpDto } from 'generated-sources/family-board/models/sync-op-dto.js';
 import type { SyncOpKind } from 'generated-sources/family-board/models/sync-op-kind.js';
 import {
-  BehaviorSubject,
+  catchError,
+  concatMap,
   distinctUntilChanged,
   filter,
-  firstValueFrom,
   fromEvent,
   map,
   merge,
+  Observable,
+  of,
   shareReplay,
   skip,
   startWith,
+  Subject,
   Subscription,
+  switchMap,
+  tap,
 } from 'rxjs';
 import { translations } from '../../loca/index.js';
 import { DiDeviceId } from '../di/device-id.di.js';
@@ -22,7 +26,8 @@ import { DiStateReloadTrigger } from '../di/state-reload.di.js';
 import { DiStateRequest } from '../di/state-request.di.js';
 import { notNullUndefined } from '../shared/common.js';
 import { AutoDestroy } from '../shared/rxjs/auto-destroy.decorator.js';
-import { allOps, deleteOps, enqueueOp, queueSize } from './idb.js';
+import { stableStream } from '../shared/rxjs/rxjs-stable-stream.js';
+import { allOps$, deleteOps$, enqueueOp$, queueSize$ } from './idb.js';
 import { Store } from './store.js';
 
 /**
@@ -38,7 +43,20 @@ export class SyncService {
   private readonly stateRequest = inject(DiStateRequest);
   private readonly store = inject(Store);
 
-  @AutoDestroy() private readonly pending$ = new BehaviorSubject<number>(0);
+  /** Emitted after every queue mutation (enqueue or drain-delete). */
+  @AutoDestroy() private readonly queueMutated$ = new Subject<void>();
+
+  /** Enqueues join the serialized drain stream here. */
+  @AutoDestroy() private readonly drainRequest$ = new Subject<void>();
+
+  /** Caller requests; consumed by init(), which writes them to IDB. */
+  @AutoDestroy() private readonly enqueue$ = new Subject<{ kind: SyncOpKind; payload: Record<string, unknown> }>();
+
+  /** Badge count — re-read from the queue after every mutation. */
+  private readonly pending$ = stableStream({ trigger$: this.queueMutated$, apiCall: queueSize$ }).pipe(
+    filter((body) => !body.busy && !('error' in body)),
+    map((body) => body.body ?? 0),
+  );
 
   private readonly online$ = merge(
     fromEvent(window, 'online').pipe(map(() => true)),
@@ -53,40 +71,42 @@ export class SyncService {
 
   @AutoDestroy() private hydrateSub?: Subscription;
   @AutoDestroy() private drainSub?: Subscription;
+  @AutoDestroy() private pendingSub?: Subscription;
 
-  private draining = false;
+  constructor() {
+    this.init();
+  }
 
-  private async drain() {
-    if (this.draining || !navigator.onLine) {
-      return;
-    }
-    this.draining = true;
-    try {
-      const ops = await allOps();
-      if (!ops.length) {
-        this.pending$.next(0);
-        return;
-      }
-      const deviceId = await firstValueFrom(this.deviceId);
-      const res = await firstValueFrom(this.api.invoke(sync, { body: { deviceId, ops } }));
-      await deleteOps(res.applied);
-      this.pending$.next(await queueSize());
-      if (res.rejected.length) {
-        this.store.toast(translations.sync.saveFailed);
-      }
-      // Server has new state — ask for a conditional refetch.
-      this.reloadTrigger.next();
-    } catch {
+  /** Serialized drain pipeline: read queue → POST → delete applied ops. */
+  private drainOnce$(): Observable<void> {
+    return this.deviceId.pipe(
+      switchMap((deviceId) => allOps$().pipe(map((ops) => ({ deviceId, ops })))),
+      switchMap(({ deviceId, ops }) => (ops.length ? this.api.invoke(sync, { body: { deviceId, ops } }) : of(null))),
+      switchMap((res) => {
+        if (!res) {
+          return of(undefined);
+        }
+        return deleteOps$(res.applied).pipe(
+          tap(() => {
+            if (res.rejected.length) {
+              this.store.toast(translations.sync.saveFailed);
+            }
+            this.queueMutated$.next();
+            // Server has new state — ask for a conditional refetch.
+            this.reloadTrigger.next();
+          }),
+        );
+      }),
       // Server unreachable — ops stay queued; retried on online/focus events.
-    } finally {
-      this.draining = false;
-    }
+      catchError(() => of(undefined)),
+    );
   }
 
   start() {
     // Idempotent: tear down any prior subscriptions before re-subscribing.
     this.hydrateSub?.unsubscribe();
     this.drainSub?.unsubscribe();
+    this.pendingSub?.unsubscribe();
 
     // Real bodies only: 304s and transient errors keep the last hydrated state.
     this.hydrateSub = this.stateRequest
@@ -97,21 +117,48 @@ export class SyncService {
       )
       .subscribe((snapshot) => this.store.hydrate(snapshot));
 
-    // Drain whenever connectivity returns or the window wakes (skip startWith).
-    this.drainSub = merge(this.online$.pipe(skip(1)), this.wake$).subscribe(() => void this.drain());
-    void this.drain();
+    // Keep the badge stream warm so the count stays current without a UI reader.
+    this.pendingSub = this.pending$.subscribe();
+
+    // Drain whenever connectivity returns, the window wakes, or an op is
+    // enqueued; concatMap serializes so concurrent drains can't interleave
+    // (the old `draining` flag). Offline wakes are filtered out.
+    this.drainSub = merge(this.online$.pipe(skip(1)), this.wake$, this.drainRequest$)
+      .pipe(
+        filter(() => navigator.onLine),
+        concatMap(() => this.drainOnce$()),
+      )
+      .subscribe();
+    // Initial drain, serialized through the same stream.
+    this.drainRequest$.next();
   }
 
-  /** Append an op to the queue, update the badge, and try to drain. */
-  async enqueue(kind: SyncOpKind, payload: Record<string, unknown>) {
-    const op: SyncOpDto = {
-      clientTs: new Date().toISOString(),
-      kind,
-      opId: crypto.randomUUID(),
-      payload,
-    };
-    await enqueueOp(op);
-    this.pending$.next(await queueSize());
-    void this.drain();
+  /** Append an op to the queue, refresh the badge, and try to drain. */
+  enqueue(kind: SyncOpKind, payload: Record<string, unknown>): void {
+    this.enqueue$.next({ kind, payload });
+  }
+
+  /**
+   * Consumes enqueue requests: writes the op to IDB, then pings the badge
+   * and drain streams. catchError per item so one failed write can't
+   * terminate the stream and silently drop later enqueues.
+   */
+  private init(): void {
+    this.enqueue$
+      .pipe(
+        switchMap(({ kind, payload }) =>
+          enqueueOp$({ clientTs: new Date().toISOString(), kind, opId: crypto.randomUUID(), payload }).pipe(
+            tap(() => {
+              this.queueMutated$.next();
+              this.drainRequest$.next();
+            }),
+            catchError(() => {
+              this.store.toast(translations.sync.saveFailed);
+              return of(undefined);
+            }),
+          ),
+        ),
+      )
+      .subscribe();
   }
 }
