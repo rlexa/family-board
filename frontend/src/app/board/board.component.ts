@@ -79,9 +79,7 @@ export class BoardComponent {
       : occurrence.at.toLocaleDateString(this.locale, { month: 'short', day: 'numeric' });
   }
 
-  protected toggleTag(tagId: string) {
-    this.store.filterTag.set(this.store.filterTag() === tagId ? null : tagId);
-  }
+  protected toggleTag = (tagId: string) => this.store.filterTag.set(this.store.filterTag() === tagId ? null : tagId);
 
   protected openEdit(item: ItemDto | null) {
     this.editing.set(item);

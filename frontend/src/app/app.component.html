@@ -1,5 +1,6 @@
 @let isIdle = isIdle$ | async;
 @let isNightTime = isNightTime$ | async;
+@let memberId = memberId$ | async;
 @let time = time$ | async;
 
 <header class="fb-topbar">
@@ -10,8 +11,8 @@
       <button
         class="fb-member-chip"
         data-testId="member-button"
-        [class.active]="store.currentMember() === member.id"
-        (click)="store.setCurrentMember(member.id)"
+        [class.active]="memberId === member.id"
+        (click)="setMemberId(member.id)"
       >
         <span class="fb-dot" [style.background]="member.color"></span>{{ member.name }}
       </button>

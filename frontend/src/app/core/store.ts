@@ -6,8 +6,6 @@ import type { SnapshotDto } from 'generated-sources/family-board/models/snapshot
 import type { SubstepDto } from 'generated-sources/family-board/models/substep-dto';
 import type { TagDto } from 'generated-sources/family-board/models/tag-dto';
 
-const memberKey = 'fb.member';
-
 @Service()
 export class Store {
   /** Toast messages (id -> text), trimmed as they expire. */
@@ -23,9 +21,6 @@ export class Store {
   readonly filterMember = signal<string | null>(null);
   /** Selected tag filter (null = no tag filter). */
   readonly filterTag = signal<string | null>(null);
-
-  /** Who "is using" this screen — persisted per device. */
-  readonly currentMember = signal<string | null>(localStorage.getItem(memberKey));
 
   readonly toasts = signal<string[]>([]);
 
@@ -59,12 +54,6 @@ export class Store {
     this.itemTags.set(snapshot.itemTags);
   }
 
-  setCurrentMember(id: string | null) {
-    this.currentMember.set(id);
-    if (id) localStorage.setItem(memberKey, id);
-    else localStorage.removeItem(memberKey);
-  }
-
   toast(message: string) {
     const id = crypto.randomUUID();
     this.toastMessages.set(id, message);
@@ -75,17 +64,11 @@ export class Store {
     }, 5000);
   }
 
-  toastText(id: string) {
-    return this.toastMessages.get(id) ?? '';
-  }
+  toastText = (id: string) => this.toastMessages.get(id) ?? '';
 
-  memberById(id: string | null) {
-    return id ? this.members().find((member) => member.id === id) : undefined;
-  }
+  memberById = (id: string | null) => (id ? this.members().find((member) => member.id === id) : undefined);
 
-  tagById(id: string) {
-    return this.tags().find((tag) => tag.id === id);
-  }
+  tagById = (id: string) => this.tags().find((tag) => tag.id === id);
 
   passesFilters(item: ItemDto) {
     if (this.filterMember() && item.person_id !== this.filterMember()) return false;

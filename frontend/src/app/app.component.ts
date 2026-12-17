@@ -6,6 +6,7 @@ import { Store } from './core/store.js';
 import { SyncService } from './core/sync.service.js';
 import { DiIsIdle } from './di/is-idle.di.js';
 import { DiIsNightTime } from './di/is-night-time.di.js';
+import { DiMemberId } from './di/member-id.di.js';
 import { DiTime } from './di/time.di.js';
 import { FbAppWatchDirective } from './fb-app-watch.directive.js';
 import { WindowService } from './shared/service/window/window.service.js';
@@ -22,6 +23,7 @@ export class AppComponent {
   private readonly sync = inject(SyncService);
   protected readonly isIdle$ = inject(DiIsIdle);
   protected readonly isNightTime$ = inject(DiIsNightTime);
+  protected readonly memberId$ = inject(DiMemberId);
   protected readonly store = inject(Store);
   protected readonly time$ = inject(DiTime);
   protected readonly window = inject(WindowService);
@@ -52,4 +54,6 @@ export class AppComponent {
       name: member.name,
     });
   }
+
+  protected setMemberId = (id: string) => this.memberId$.next(id);
 }

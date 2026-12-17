@@ -10,6 +10,7 @@ import { Store } from './core/store.js';
 import { SyncService } from './core/sync.service.js';
 import { DiIsIdle } from './di/is-idle.di.js';
 import { DiIsNightTime } from './di/is-night-time.di.js';
+import { DiMemberId } from './di/member-id.di.js';
 import { DiTime } from './di/time.di.js';
 import { WindowService } from './shared/service/window/window.service.js';
 import { MockedComponentFixtureWithSignalInputs, mockRenderWithSignalInputs } from './unit-test-util/index.js';
@@ -19,13 +20,13 @@ describe('AppComponent', () => {
 
   const isIdle$ = new BehaviorSubject(false);
   const isNightTime$ = new BehaviorSubject(false);
+  const memberId$ = new BehaviorSubject<string | null>('m2');
   const prompt = vi.fn();
 
   beforeEach(async () => {
     await MockBuilder(AppComponent)
       .mock(DatePipe, (val: any, format: any) => `${val}#date#${format}`)
       .mock(Store, {
-        currentMember: signal('m2'),
         members: signal([
           { id: 'm1', color: 'clr1', name: 'nam1' },
           { id: 'm2', color: 'clr2', name: 'nam2' },
@@ -37,10 +38,12 @@ describe('AppComponent', () => {
       .mock(WindowService, { prompt })
       .mock(DiIsIdle, isIdle$)
       .mock(DiIsNightTime, isNightTime$)
+      .mock(DiMemberId, memberId$)
       .mock(DiTime, of('time' as any));
 
     isIdle$.next(false);
     isNightTime$.next(false);
+    memberId$.next('m2');
     fixture = mockRenderWithSignalInputs(AppComponent, {});
     fixture.detectChanges();
   });
@@ -56,7 +59,7 @@ describe('AppComponent', () => {
       fixture.debugElement.queryAll(By.css('button[data-testId="member-button"]'))[0].triggerEventHandler('click', {});
     });
 
-    it(`sets as active`, () => expect(ngMocks.findInstance(Store).setCurrentMember).toHaveBeenLastCalledWith('m1'));
+    it(`sets as active`, () => expect(memberId$.value).toBe('m1'));
   });
 
   describe(`add member `, () => {

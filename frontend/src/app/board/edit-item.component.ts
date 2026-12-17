@@ -59,9 +59,7 @@ export class EditItemComponent {
     }
   }
 
-  protected personChanged(value: string) {
-    this.personId.set(value || null);
-  }
+  protected personChanged = (value: string) => this.personId.set(value || null);
 
   protected toggleTag(tagId: string) {
     const cur = this.tagIds();
