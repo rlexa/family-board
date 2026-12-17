@@ -1,7 +1,4 @@
 .night-clock {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   height: 80vh;
   font-size: 4rem;
   color: var(--fb-clr-text-dim);
@@ -11,9 +8,6 @@
   position: fixed;
   bottom: 1rem;
   right: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
 
   .toast {
     background: var(--fb-clr-alert-bg);

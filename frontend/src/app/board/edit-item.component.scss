@@ -2,9 +2,6 @@
   position: fixed;
   inset: 0;
   background: var(--fb-clr-backdrop);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   z-index: 10;
 }
 
@@ -12,11 +9,7 @@
   background: var(--fb-clr-surface-2);
   border: 1px solid var(--fb-clr-border-strong);
   border-radius: var(--fb-radius-m);
-  padding: 1.2rem;
   width: min(480px, 92vw);
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
 
   h2 {
     margin: 0;
@@ -24,9 +17,6 @@
   }
 
   label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
     font-size: 0.85rem;
     color: var(--fb-clr-text-muted);
   }
@@ -43,36 +33,19 @@
   }
 
   .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    align-items: center;
     font-size: 0.85rem;
     color: var(--fb-clr-text-muted);
   }
 
   .substeps {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
     font-size: 0.85rem;
     color: var(--fb-clr-text-muted);
 
     .substep {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-
       .done.done {
         text-decoration: line-through;
         color: var(--fb-clr-text-dim);
       }
     }
-  }
-
-  .actions {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0.4rem;
   }
 }

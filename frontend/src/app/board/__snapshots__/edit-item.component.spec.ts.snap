@@ -4,21 +4,25 @@ exports[`EditItemComponent > renders 1`] = `
 <mock-render>
   <fb-edit-item>
     <div
-      class="backdrop"
+      class="backdrop fb-center"
     >
       <form
-        class="dialog"
+        class="dialog fb-list-v fb-gap-m fb-pad-xl"
       >
         <h2>
           Neuer Eintrag
         </h2>
-        <label>
+        <label
+          class="fb-list-v fb-gap-xs"
+        >
            Titel 
           <input
             required=""
           />
         </label>
-        <label>
+        <label
+          class="fb-list-v fb-gap-xs"
+        >
            Typ 
           <select>
             <option
@@ -33,7 +37,9 @@ exports[`EditItemComponent > renders 1`] = `
             </option>
           </select>
         </label>
-        <label>
+        <label
+          class="fb-list-v fb-gap-xs"
+        >
            Person 
           <select>
             <option
@@ -43,13 +49,17 @@ exports[`EditItemComponent > renders 1`] = `
             </option>
           </select>
         </label>
-        <label>
+        <label
+          class="fb-list-v fb-gap-xs"
+        >
            Fällig am/Uhrzeit 
           <input
             type="datetime-local"
           />
         </label>
-        <label>
+        <label
+          class="fb-list-v fb-gap-xs"
+        >
            Wiederholung 
           <select>
             <option
@@ -79,14 +89,16 @@ exports[`EditItemComponent > renders 1`] = `
             </option>
           </select>
         </label>
-        <label>
+        <label
+          class="fb-list-v fb-gap-xs"
+        >
            Notizen 
           <textarea
             rows="3"
           />
         </label>
         <div
-          class="tags"
+          class="tags fb-bar-h fb-wrap fb-gap-s"
         >
           <span>
             Tags:
@@ -100,7 +112,7 @@ exports[`EditItemComponent > renders 1`] = `
           </button>
         </div>
         <div
-          class="actions"
+          class="actions fb-bar-h fb-gap-sm fb-marg-t-s"
         >
           <button
             class="fb-chip active"

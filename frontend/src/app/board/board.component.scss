@@ -1,10 +1,3 @@
-.board-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
 .columns {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -12,13 +5,8 @@
 }
 
 .occ {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.5rem 0.6rem;
   border-radius: var(--fb-radius-s);
   background: var(--fb-clr-surface-2);
-  margin-bottom: 0.4rem;
   cursor: pointer;
 
   &:hover {
@@ -29,10 +17,6 @@
     color: var(--fb-clr-text-muted);
     font-size: 0.85rem;
     min-width: 5.5rem;
-  }
-
-  .title {
-    flex: 1;
   }
 
   .tag {

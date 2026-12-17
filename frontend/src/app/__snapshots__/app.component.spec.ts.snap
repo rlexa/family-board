@@ -49,7 +49,7 @@ exports[`AppComponent > renders 1`] = `
       <fb-board />
     </main>
     <div
-      class="toasts"
+      class="toasts fb-list-v fb-gap-sm"
     >
       <div
         class="toast"
@@ -110,7 +110,7 @@ exports[`AppComponent > when idle > renders 1`] = `
       <fb-slideshow />
     </main>
     <div
-      class="toasts"
+      class="toasts fb-list-v fb-gap-sm"
     >
       <div
         class="toast"
@@ -169,7 +169,7 @@ exports[`AppComponent > when idle > when nighttime > renders 1`] = `
     </header>
     <main>
       <div
-        class="night-clock"
+        class="night-clock fb-center"
       >
         <span>
           time#date#shortTime
@@ -177,7 +177,7 @@ exports[`AppComponent > when idle > when nighttime > renders 1`] = `
       </div>
     </main>
     <div
-      class="toasts"
+      class="toasts fb-list-v fb-gap-sm"
     >
       <div
         class="toast"

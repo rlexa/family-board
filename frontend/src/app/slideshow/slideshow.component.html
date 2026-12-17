@@ -1,4 +1,4 @@
-<div class="slideshow">
+<div class="slideshow fb-center">
   @if (current$ | async; as photo) {
     <img [src]="photo.name | fbApply: photoUrl" [alt]="photo.name" />
   } @else {

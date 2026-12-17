@@ -1,52 +1,125 @@
 // Declarative layout utilities. Use these in templates instead of writing
-// flex/gap/pad rules inside components. All global layout classes are fb-*.
+// flex/gap/pad/margin rules inside components. All global layout classes
+// are fb-*.
+//
+// Flex primitives live as placeholders (%…) so global rules in styles.scss
+// can @extend them instead of re-declaring the same declarations. The
+// utility classes below extend the placeholders — one source of truth.
 
 // Flex direction & alignment
-.fb-bar-h {
+%bar-h {
   display: flex;
   align-items: center;
 }
 
-.fb-col {
+%bar-v {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+%list-h {
+  display: flex;
+}
+
+%list-v {
   display: flex;
   flex-direction: column;
 }
 
-.fb-center {
+%center {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.fb-grow {
+%grow {
   flex: 1;
 }
 
-.fb-wrap {
+%wrap {
   flex-wrap: wrap;
 }
 
-// Spacing (values come from tokens)
-.fb-gap-s {
-  gap: var(--fb-gap-s);
+.fb-bar-h {
+  @extend %bar-h;
 }
 
-.fb-gap-m {
-  gap: var(--fb-gap-m);
+.fb-bar-v {
+  @extend %bar-v;
 }
 
-.fb-gap-l {
-  gap: var(--fb-gap-l);
+.fb-list-h {
+  @extend %list-h;
 }
 
-.fb-pad-s {
-  padding: var(--fb-pad-s);
+.fb-list-v {
+  @extend %list-v;
 }
 
-.fb-pad-m {
-  padding: var(--fb-pad-m);
+.fb-center {
+  @extend %center;
 }
 
-.fb-pad-l {
-  padding: var(--fb-pad-l);
+.fb-grow {
+  @extend %grow;
+}
+
+.fb-wrap {
+  @extend %wrap;
+}
+
+// Spacing utilities (values come from the --fb-space-* tokens).
+// Generated per step so gap/padding/margin stay on one granular scale.
+//
+// Naming note: `.fb-pad-l` / `.fb-marg-l` are the all-four-sides "large"
+// classes; directional variants carry the side first: `.fb-pad-l-md` is
+// padding-left at the medium step. No selector collisions, but keep the
+// distinction in mind when reading templates.
+$fb-space-steps: xs, s, sm, md, m, l, xl;
+
+@each $step in $fb-space-steps {
+  .fb-gap-#{$step} {
+    gap: var(--fb-space-#{$step});
+  }
+
+  .fb-pad-#{$step} {
+    padding: var(--fb-space-#{$step});
+  }
+
+  .fb-marg-#{$step} {
+    margin: var(--fb-space-#{$step});
+  }
+
+  .fb-pad-t-#{$step} {
+    padding-top: var(--fb-space-#{$step});
+  }
+
+  .fb-pad-b-#{$step} {
+    padding-bottom: var(--fb-space-#{$step});
+  }
+
+  .fb-pad-l-#{$step} {
+    padding-left: var(--fb-space-#{$step});
+  }
+
+  .fb-pad-r-#{$step} {
+    padding-right: var(--fb-space-#{$step});
+  }
+
+  .fb-marg-t-#{$step} {
+    margin-top: var(--fb-space-#{$step});
+  }
+
+  .fb-marg-b-#{$step} {
+    margin-bottom: var(--fb-space-#{$step});
+  }
+
+  .fb-marg-l-#{$step} {
+    margin-left: var(--fb-space-#{$step});
+  }
+
+  .fb-marg-r-#{$step} {
+    margin-right: var(--fb-space-#{$step});
+  }
 }

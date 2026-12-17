@@ -1,13 +1,13 @@
-<div class="backdrop" (click)="cancelled.emit()">
-  <form class="dialog" (ngSubmit)="save()" (click)="$event.stopPropagation()">
+<div class="backdrop fb-center" (click)="cancelled.emit()">
+  <form class="dialog fb-list-v fb-gap-m fb-pad-xl" (ngSubmit)="save()" (click)="$event.stopPropagation()">
     <h2>{{ item() ? labels.headingEdit : labels.headingNew }}</h2>
 
-    <label>
+    <label class="fb-list-v fb-gap-xs">
       {{ labels.fieldTitle }}
       <input required [value]="title()" (input)="title.set($any($event.target).value)" />
     </label>
 
-    <label>
+    <label class="fb-list-v fb-gap-xs">
       {{ labels.fieldType }}
       <select [value]="type()" (change)="type.set($any($event.target).value)">
         <option value="todo">{{ labels.typeTodo }}</option>
@@ -15,7 +15,7 @@
       </select>
     </label>
 
-    <label>
+    <label class="fb-list-v fb-gap-xs">
       {{ labels.fieldPerson }}
       <select [value]="personId() ?? ''" (change)="personChanged($any($event.target).value)">
         <option value="">{{ labels.personNobody }}</option>
@@ -25,12 +25,12 @@
       </select>
     </label>
 
-    <label>
+    <label class="fb-list-v fb-gap-xs">
       {{ labels.fieldDue }}
       <input type="datetime-local" [value]="dueLocal()" (input)="dueLocal.set($any($event.target).value)" />
     </label>
 
-    <label>
+    <label class="fb-list-v fb-gap-xs">
       {{ labels.fieldRepeats }}
       <select [value]="freq()" (change)="freq.set($any($event.target).value)">
         <option value="">{{ labels.repeatNever }}</option>
@@ -41,12 +41,12 @@
       </select>
     </label>
 
-    <label>
+    <label class="fb-list-v fb-gap-xs">
       {{ labels.fieldNotes }}
       <textarea rows="3" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
     </label>
 
-    <div class="tags">
+    <div class="tags fb-bar-h fb-wrap fb-gap-s">
       <span>{{ labels.fieldTags }}</span>
       @for (choice of tagChoices(); track choice.id) {
         <button type="button" class="fb-chip" [class.active]="choice.active" (click)="toggleTag(choice.id)">
@@ -61,10 +61,10 @@
     </div>
 
     @if (item()) {
-      <div class="substeps">
+      <div class="substeps fb-list-v fb-gap-s">
         <span>{{ labels.fieldSubsteps }}</span>
         @for (substep of substeps(); track substep.id) {
-          <div class="substep">
+          <div class="substep fb-bar-h fb-gap-sm">
             <input type="checkbox" [checked]="!!substep.done" (change)="toggleSubstep(substep)" />
             <span class="done" [class.done]="!!substep.done">{{ substep.title }}</span>
             <button type="button" class="fb-chip" (click)="deleteSubstep(substep)">×</button>
@@ -79,7 +79,7 @@
       </div>
     }
 
-    <div class="actions">
+    <div class="actions fb-bar-h fb-gap-sm fb-marg-t-s">
       <button type="submit" class="fb-chip active">{{ labels.action.save }}</button>
       @if (item()) {
         <button type="button" class="fb-chip" (click)="delete()">{{ labels.action.delete }}</button>

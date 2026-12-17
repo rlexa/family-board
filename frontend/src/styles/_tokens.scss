@@ -34,13 +34,15 @@
   // Overlays
   --fb-clr-backdrop: rgba(0, 0, 0, 0.6);
 
-  // Spacing scale (theme-independent)
-  --fb-gap-s: 0.4rem;
-  --fb-gap-m: 0.75rem;
-  --fb-gap-l: 1rem;
-  --fb-pad-s: 0.4rem;
-  --fb-pad-m: 0.75rem;
-  --fb-pad-l: 1rem;
+  // Spacing scale (theme-independent) — single source for the gap/pad/marg
+  // layout utilities. One scale shared by gap, padding, and margin.
+  --fb-space-xs: 0.3rem;
+  --fb-space-s: 0.4rem;
+  --fb-space-sm: 0.5rem;
+  --fb-space-md: 0.6rem;
+  --fb-space-m: 0.7rem;
+  --fb-space-l: 1rem;
+  --fb-space-xl: 1.2rem;
 
   // Radii (theme-independent)
   --fb-radius-s: 8px;

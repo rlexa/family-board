@@ -1,5 +1,5 @@
 <section class="board">
-  <div class="board-controls">
+  <div class="board-controls fb-bar-h fb-wrap fb-gap-sm fb-marg-b-l">
     <button class="fb-chip" [class.active]="!store.filterMember()" (click)="store.filterMember.set(null)">
       {{ labels.filterEveryone }}
     </button>
@@ -21,10 +21,13 @@
   </div>
 
   <div class="columns">
-    <div class="col">
+    <div class="fb-list-v">
       <h2>{{ labels.schedule.today }}</h2>
       @for (row of today(); track row.key) {
-        <div class="occ" [class.done]="!!row.occurrence.item.completed_at">
+        <div
+          class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
+          [class.done]="!!row.occurrence.item.completed_at"
+        >
           @if (row.occurrence.item.type === 'todo') {
             <input
               type="checkbox"
@@ -34,7 +37,7 @@
           }
           <span class="time">{{ row.time }}</span>
           <span class="fb-dot" [style.background]="row.memberColor"></span>
-          <span class="title">{{ row.occurrence.item.title }}</span>
+          <span class="title fb-grow">{{ row.occurrence.item.title }}</span>
           @for (tag of row.tags; track tag.id) {
             <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
           }
@@ -44,13 +47,16 @@
       }
     </div>
 
-    <div class="col">
+    <div class="fb-list-v">
       <h2>{{ labels.schedule.next7Days }}</h2>
       @for (row of upcoming(); track row.key) {
-        <div class="occ" [class.done]="!!row.occurrence.item.completed_at">
+        <div
+          class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
+          [class.done]="!!row.occurrence.item.completed_at"
+        >
           <span class="time">{{ row.time }}</span>
           <span class="fb-dot" [style.background]="row.memberColor"></span>
-          <span class="title">{{ row.occurrence.item.title }}</span>
+          <span class="title fb-grow">{{ row.occurrence.item.title }}</span>
           @for (tag of row.tags; track tag.id) {
             <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
           }

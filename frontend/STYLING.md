@@ -51,7 +51,7 @@ literal hex/rgb value outside that file; reference tokens via `var(--fb-…)`.
 | `--fb-clr-on-accent`                         | text on accent/tag fills |
 | `--fb-clr-backdrop`                          | modal overlay            |
 
-Spacing and radii are also tokens (`--fb-gap-s/m/l`, `--fb-pad-s/m/l`,
+Spacing and radii are also tokens (`--fb-space-xs…xl`,
 `--fb-radius-s/m/pill`) and are theme-independent.
 
 Dynamic colors that come from **data** (member/tag `color` fields, bound via
@@ -74,17 +74,30 @@ When a theme UI is added, it only needs to set/clear `data-theme` on `<html>`
 ## 5. Declarative layout
 
 Layout is expressed in the template with `fb-*` utility classes from
-`_layout.scss`, not by writing flex/gap/pad rules inside components.
+`_layout.scss`, not by writing flex/gap/pad/margin rules inside components.
 
-| Class                     | Effect                        |
-| ------------------------- | ----------------------------- |
-| `.fb-bar-h`               | flex row, vertically centered |
-| `.fb-col`                 | flex column                   |
-| `.fb-center`              | flex, centered on both axes   |
-| `.fb-grow`                | `flex: 1`                     |
-| `.fb-wrap`                | `flex-wrap: wrap`             |
-| `.fb-gap-s` / `-m` / `-l` | gap from spacing tokens       |
-| `.fb-pad-s` / `-m` / `-l` | padding from spacing tokens   |
+| Class                     | Effect                             |
+| ------------------------- | ---------------------------------- |
+| `.fb-bar-h`               | flex row, vertically centered      |
+| `.fb-bar-v`               | flex column, horizontally centered |
+| `.fb-list-h`              | flex row, default stretch          |
+| `.fb-list-v`              | flex column, default stretch       |
+| `.fb-center`              | flex, centered on both axes        |
+| `.fb-grow`                | `flex: 1`                          |
+| `.fb-wrap`                | `flex-wrap: wrap`                  |
+| `.fb-gap-{step}`          | gap from spacing tokens            |
+| `.fb-pad-{step}`          | padding on all four sides          |
+| `.fb-pad-t/b/l/r-{step}`  | padding on one side                |
+| `.fb-marg-{step}`         | margin on all four sides           |
+| `.fb-marg-t/b/l/r-{step}` | margin on one side                 |
+
+Steps are `xs` (0.3rem), `s` (0.4), `sm` (0.5), `md` (0.6), `m` (0.7), `l` (1),
+`xl` (1.2) — all defined as `--fb-space-*` tokens in `_tokens.scss`. One scale
+feeds gap, padding, and margin, so they stay mutually consistent.
+
+Naming note: `.fb-pad-l` / `.fb-marg-l` are the all-four-sides "large" classes;
+directional variants put the side first (`.fb-pad-l-md` = padding-left at the
+medium step). No selector collisions, but keep the distinction in mind.
 
 Example:
 
@@ -97,7 +110,15 @@ Example:
 
 Use these instead of duplicating `display: flex; align-items: center; gap: …`
 in component SCSS. Component SCSS should then only carry visual styling
-(colors, borders, radii, typography) that utilities can't express.
+(colors, borders, radii, typography), heights/positions that utilities can't
+express, and element-internal padding whose values are off the spacing scale.
+
+Global rules that need flex layout `@extend` the placeholders from
+`_layout.scss` (`%bar-h`, `%bar-v`, `%list-h`, `%list-v`, `%center`, `%grow`,
+`%wrap`) instead of
+re-declaring the same declarations — e.g. `.fb-topbar` extends `%bar-h` and
+`%wrap`. The utility classes themselves extend the placeholders, so each
+primitive is declared exactly once.
 
 ## 6. Nesting mirrors the template
 
@@ -137,6 +158,7 @@ Two things stay flat:
 - [ ] Styles in a `.component.scss` via `styleUrl`, not inline.
 - [ ] Global classes prefixed `fb-`; component classes unprefixed.
 - [ ] Colors via `var(--fb-clr-…)`; no hex literals outside `_tokens.scss`.
-- [ ] Layout via `fb-*` utility classes in the template.
+- [ ] Layout via `fb-*` utility classes in the template; global rules `@extend`
+      the `%…` placeholders — no flex/gap/pad/margin rules in component SCSS.
 - [ ] Theme handled only by tokens + `data-theme`; no per-component theme logic.
 - [ ] Component SCSS nested under the ancestor its selector is scoped to (section 6).

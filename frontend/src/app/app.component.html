@@ -23,7 +23,7 @@
 
 <main>
   @if (isNightTime && isIdle) {
-    <div class="night-clock">
+    <div class="night-clock fb-center">
       <span>{{ time | date: 'shortTime' }}</span>
     </div>
   } @else if (isIdle) {
@@ -33,7 +33,7 @@
   }
 </main>
 
-<div class="toasts">
+<div class="toasts fb-list-v fb-gap-sm">
   @for (toast of toasts(); track toast.id) {
     <div class="toast">{{ toast.text }}</div>
   }

@@ -6,13 +6,12 @@
 // ---- Global component-ish styles (fb- prefix) ----
 
 .fb-topbar {
-  display: flex;
-  align-items: center;
-  gap: var(--fb-gap-l);
-  padding: var(--fb-pad-m) var(--fb-pad-l);
+  @extend %bar-h;
+  @extend %wrap;
+  gap: var(--fb-space-l);
+  padding: var(--fb-space-m) var(--fb-space-l);
   background: var(--fb-clr-surface);
   border-bottom: 1px solid var(--fb-clr-border);
-  flex-wrap: wrap;
 }
 
 .fb-clock {
@@ -28,17 +27,17 @@
 }
 
 .fb-members {
+  @extend %bar-h;
+  @extend %wrap;
   margin-left: auto;
-  display: flex;
-  gap: var(--fb-gap-s);
-  flex-wrap: wrap;
+  gap: var(--fb-space-s);
 }
 
 .fb-member-chip,
 .fb-chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--fb-gap-s);
+  gap: var(--fb-space-s);
   background: var(--fb-clr-surface-2);
   border: 1px solid var(--fb-clr-border-strong);
   color: var(--fb-clr-text);
