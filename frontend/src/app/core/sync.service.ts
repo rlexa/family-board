@@ -1,14 +1,12 @@
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import { Injectable, OnDestroy } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Api } from 'generated-sources/family-board/api.js';
-import { getEvents } from 'generated-sources/family-board/fn/api/get-events.js';
-import { getState } from 'generated-sources/family-board/fn/api/get-state.js';
 import { sync } from 'generated-sources/family-board/fn/api/sync.js';
 import type { SyncOpDto } from 'generated-sources/family-board/models/sync-op-dto.js';
 import type { SyncOpKind } from 'generated-sources/family-board/models/sync-op-kind.js';
 import {
   BehaviorSubject,
   distinctUntilChanged,
+  filter,
   firstValueFrom,
   fromEvent,
   map,
@@ -16,13 +14,16 @@ import {
   shareReplay,
   skip,
   startWith,
+  Subscription,
 } from 'rxjs';
 import { translations } from '../../loca/index.js';
+import { DiStateReloadTrigger } from '../di/state-reload.di.js';
+import { DiStateRequest } from '../di/state-request.di.js';
+import { notNullUndefined } from '../shared/common.js';
 import { AutoDestroy } from '../shared/rxjs/auto-destroy.decorator.js';
 import { allOps, deleteOps, enqueueOp, queueSize } from './idb.js';
 import { Store } from './store.js';
 
-const etagKey = 'fb.etag';
 const deviceKey = 'fb.device';
 
 function deviceId() {
@@ -36,11 +37,11 @@ function deviceId() {
 
 /**
  * Offline-first sync: writes are queued in IndexedDB and drained when the
- * server is reachable. Reads come from /api/state over SSE-triggered,
- * conditional (ETag) fetches — no polling.
+ * server is reachable. Reads come from `/api/state` through the di/ request
+ * token (SSE-triggered, conditional ETag fetches) — no polling.
  */
 @Injectable({ providedIn: 'root' })
-export class SyncService implements OnDestroy {
+export class SyncService {
   @AutoDestroy() readonly pending$ = new BehaviorSubject<number>(0);
 
   readonly online$ = merge(
@@ -48,8 +49,18 @@ export class SyncService implements OnDestroy {
     fromEvent(window, 'offline').pipe(map(() => false)),
   ).pipe(startWith(navigator.onLine), distinctUntilChanged(), shareReplay({ refCount: true, bufferSize: 1 }));
 
-  private es: EventSource | null = null;
-  private esBackoff = 2000;
+  /** Window wake events that retry queued ops. */
+  private readonly wake$ = merge(
+    fromEvent(window, 'focus'),
+    fromEvent(document, 'visibilitychange').pipe(filter(() => document.visibilityState === 'visible')),
+  );
+
+  private readonly stateRequest = inject(DiStateRequest);
+  private readonly reloadTrigger = inject(DiStateReloadTrigger);
+
+  @AutoDestroy() private hydrateSub?: Subscription;
+  @AutoDestroy() private drainSub?: Subscription;
+
   private draining = false;
 
   constructor(
@@ -57,25 +68,22 @@ export class SyncService implements OnDestroy {
     private store: Store,
   ) {}
 
-  ngOnDestroy() {
-    this.es?.close();
-  }
-
   start() {
-    // Drain whenever connectivity returns (skip the startWith value).
-    this.online$.pipe(skip(1)).subscribe(() => void this.drain());
-    window.addEventListener('focus', () => {
-      void this.refreshState();
-      void this.drain();
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        void this.refreshState();
-        void this.drain();
-      }
-    });
-    this.connectSse();
-    void this.refreshState();
+    // Idempotent: tear down any prior subscriptions before re-subscribing.
+    this.hydrateSub?.unsubscribe();
+    this.drainSub?.unsubscribe();
+
+    // Real bodies only: 304s and transient errors keep the last hydrated state.
+    this.hydrateSub = this.stateRequest
+      .pipe(
+        filter((value) => 'body' in value),
+        map((value) => value.body),
+        filter(notNullUndefined),
+      )
+      .subscribe((snapshot) => this.store.hydrate(snapshot));
+
+    // Drain whenever connectivity returns or the window wakes (skip startWith).
+    this.drainSub = merge(this.online$.pipe(skip(1)), this.wake$).subscribe(() => void this.drain());
     void this.drain();
   }
 
@@ -107,42 +115,12 @@ export class SyncService implements OnDestroy {
       if (res.rejected.length) {
         this.store.toast(translations.sync.saveFailed);
       }
-      await this.refreshState();
+      // Server has new state — ask for a conditional refetch.
+      this.reloadTrigger.next();
     } catch {
       // Server unreachable — ops stay queued; retried on online/focus events.
     } finally {
       this.draining = false;
-    }
-  }
-
-  private connectSse() {
-    this.es = new EventSource(getEvents.PATH);
-    this.es.addEventListener('changed', () => {
-      this.esBackoff = 2000;
-      void this.refreshState();
-    });
-    this.es.onerror = () => {
-      this.es?.close();
-      this.es = null;
-      // Reconnect with capped backoff; only when the connection actually dropped.
-      setTimeout(() => this.connectSse(), this.esBackoff);
-      this.esBackoff = Math.min(this.esBackoff * 2, 30000);
-    };
-  }
-
-  /** Conditional fetch of the full snapshot; 304s are cheap. */
-  async refreshState() {
-    const etag = localStorage.getItem(etagKey);
-    try {
-      const res = await firstValueFrom(
-        this.api.invoke$Response(getState, etag ? { 'If-None-Match': etag } : undefined),
-      );
-      this.store.hydrate(res.body);
-      const newEtag = res.headers.get('ETag');
-      if (newEtag) localStorage.setItem(etagKey, newEtag);
-    } catch (err) {
-      // 304: unchanged. Offline or server error: the store keeps its last hydrated state.
-      if (err instanceof HttpErrorResponse && err.status === HttpStatusCode.NotModified) return;
     }
   }
 }

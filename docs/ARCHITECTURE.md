@@ -43,8 +43,11 @@ also keeps SSE streaming unbuffered.
 - State lives in a signals-based store (`core/store.ts`) hydrated from
   `/api/state`. **All writes go through the IndexedDB change queue**
   (`core/sync.service.ts`) — components never mutate via REST directly.
-- Refresh triggers only: SSE `changed` event, app focus/visibility, and user
-  interaction (wake/touch). No timers polling `/api/state`.
+- The read path lives in `di/` tokens: `DiServerEvents` (SSE lifecycle),
+  `DiStateReload` (when to refetch), `DiStateRequest` (conditional ETag
+  fetch). Refresh triggers: SSE `changed` event, app focus/visibility, user
+  interaction (wake/touch), and a ~10-minute safety-net refresh while SSE is
+  down. No aggressive polling of `/api/state`.
 
 ## Wall display (`kiosk/`)
 

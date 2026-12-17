@@ -15,8 +15,6 @@ export class Store {
   readonly items = signal<ItemDto[]>([]);
   readonly substeps = signal<SubstepDto[]>([]);
   readonly itemTags = signal<ItemTagDto[]>([]);
-  readonly stateVersion = signal(0);
-  readonly hydrated = signal(false);
 
   /** Selected person filter on the board (null = everyone). */
   readonly filterMember = signal<string | null>(null);
@@ -34,8 +32,6 @@ export class Store {
     this.items.set(snapshot.items);
     this.substeps.set(snapshot.substeps);
     this.itemTags.set(snapshot.itemTags);
-    this.stateVersion.set(snapshot.stateVersion);
-    this.hydrated.set(true);
   }
 
   setCurrentMember(id: string | null) {
