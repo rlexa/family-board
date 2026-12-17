@@ -51,8 +51,19 @@ literal hex/rgb value outside that file; reference tokens via `var(--fb-…)`.
 | `--fb-clr-on-accent`                         | text on accent/tag fills |
 | `--fb-clr-backdrop`                          | modal overlay            |
 
-Spacing and radii are also tokens (`--fb-space-xs…xl`,
-`--fb-radius-s/m/pill`) and are theme-independent.
+Spacing and radii are also tokens (`--fb-space-xs…xl`, `--fb-radius-s/m`) and
+are theme-independent. Radii are sharp (brutalist): `--fb-radius-s: 2px`,
+`--fb-radius-m: 4px` — no pill.
+
+Borders are thick by design: `--fb-border-w: 2px` everywhere. Cheap wall
+panels wash out 1px hairlines, so every bordered element uses this token.
+
+Typography is tokenized too: font stacks `--fb-font-mono` / `--fb-font-sans`
+(system fonts only — DejaVu Sans Mono ships with Raspberry Pi OS), and a type
+scale `--fb-size-s/m/l/xl/glance`. The glance sizes (`xl`, `glance`) are for
+wall-display legibility at 1.5–2 m on a 10"+ 1080p panel (~218 PPI). Headings
+and data/labels (times, chips, tags, field labels) use the mono stack;
+readable body text uses the sans stack. No font weights below 400.
 
 Dynamic colors that come from **data** (member/tag `color` fields, bound via
 `[style.background]`) are not theme tokens — they stay as-is.
@@ -68,8 +79,16 @@ for switching yet**, but the styling fully supports it: toggling the attribute o
 <html lang="en" data-theme="light"></html>
 ```
 
-When a theme UI is added, it only needs to set/clear `data-theme` on `<html>`
-(and persist the choice). Do not branch component styles on theme.
+A second, orthogonal axis picks the accent: `data-accent="blue"` (default),
+`"green"`, or `"amber"`, defined under `html[data-accent="…"]`. It overrides
+only the accent tokens (`--fb-clr-accent`, `--fb-clr-accent-border`,
+`--fb-clr-on-accent`) and composes with either theme. Bright accents survive
+cheap panels' oversaturation; `--fb-clr-on-accent` stays dark on green/amber so
+filled chips remain readable.
+
+When a theme UI is added, it only needs to set/clear `data-theme` and
+`data-accent` on `<html>` (and persist the choice). Do not branch component
+styles on theme.
 
 ## 5. Declarative layout
 

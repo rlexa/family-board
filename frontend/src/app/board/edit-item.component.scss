@@ -7,17 +7,18 @@
 
 .dialog {
   background: var(--fb-clr-surface-2);
-  border: 1px solid var(--fb-clr-border-strong);
+  border: var(--fb-border-w) solid var(--fb-clr-border-strong);
   border-radius: var(--fb-radius-m);
   width: min(480px, 92vw);
 
   h2 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: var(--fb-size-xl);
   }
 
   label {
-    font-size: 0.85rem;
+    font-family: var(--fb-font-mono);
+    font-size: var(--fb-size-s);
     color: var(--fb-clr-text-muted);
   }
 
@@ -26,19 +27,19 @@
   textarea {
     background: var(--fb-clr-bg);
     color: var(--fb-clr-text);
-    border: 1px solid var(--fb-clr-border-strong);
-    border-radius: 6px;
+    border: var(--fb-border-w) solid var(--fb-clr-border-strong);
+    border-radius: var(--fb-radius-s);
     padding: 0.45rem 0.6rem;
     font: inherit;
   }
 
   .tags {
-    font-size: 0.85rem;
+    font-size: var(--fb-size-s);
     color: var(--fb-clr-text-muted);
   }
 
   .substeps {
-    font-size: 0.85rem;
+    font-size: var(--fb-size-s);
     color: var(--fb-clr-text-muted);
 
     .substep {

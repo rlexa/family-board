@@ -4,16 +4,25 @@
   box-sizing: border-box;
 }
 
+// Larger base size so rem-based type stays legible on the wall panel.
+html {
+  font-size: 18px;
+}
+
 body {
   margin: 0;
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    sans-serif;
+  font-family: var(--fb-font-sans);
   background: var(--fb-clr-bg);
   color: var(--fb-clr-text);
   min-height: 100vh;
+}
+
+// Terminal vibe: headings are monospace and bold (weights 700, never light).
+h1,
+h2,
+h3 {
+  font-family: var(--fb-font-mono);
+  font-weight: 700;
 }
 
 button {

@@ -5,6 +5,7 @@
 }
 
 .occ {
+  border: var(--fb-border-w) solid var(--fb-clr-border);
   border-radius: var(--fb-radius-s);
   background: var(--fb-clr-surface-2);
   cursor: pointer;
@@ -15,14 +16,21 @@
 
   .time {
     color: var(--fb-clr-text-muted);
-    font-size: 0.85rem;
+    font-family: var(--fb-font-mono);
+    font-size: var(--fb-size-s);
     min-width: 5.5rem;
   }
 
+  .title {
+    font-size: var(--fb-size-l);
+    font-weight: 600;
+  }
+
   .tag {
-    font-size: 0.75rem;
+    font-family: var(--fb-font-mono);
+    font-size: var(--fb-size-s);
     padding: 0.1rem 0.5rem;
-    border-radius: var(--fb-radius-pill);
+    border-radius: var(--fb-radius-s);
     color: var(--fb-clr-on-accent);
   }
 

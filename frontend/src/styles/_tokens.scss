@@ -1,8 +1,15 @@
 // Design tokens. All colors live here as semantic CSS custom properties;
 // nothing else in the app should hardcode a hex value.
 //
-// Dark is the default theme (:root). Light is available by setting
-// data-theme="light" on <html> — no UI for it yet, but the styling supports it.
+// Two orthogonal theme axes, both set as attributes on <html>:
+//   data-theme="dark" (default) | "light"  — surface/text palette
+//   data-accent="blue" (default) | "green" | "amber" — accent palette
+// A future settings UI only sets/clears these attributes; components never
+// branch on theme.
+//
+// Brutalist/terminal tuning for cheap wall panels: high-contrast text levels,
+// thick 2px borders, sharp radii, large type scale (glance sizes for the
+// wall display). No light font weights anywhere.
 
 :root {
   color-scheme: dark;
@@ -13,26 +20,39 @@
   --fb-clr-surface-2: #1f2937;
   --fb-clr-surface-hover: #273449;
 
-  // Borders
-  --fb-clr-border: #1f2937;
-  --fb-clr-border-strong: #374151;
+  // Borders — visible structure, not hairlines (cheap panels wash out 1px)
+  --fb-clr-border: #4b5563;
+  --fb-clr-border-strong: #6b7280;
+  --fb-border-w: 2px;
 
-  // Text
-  --fb-clr-text: #e5e7eb;
-  --fb-clr-text-muted: #9ca3af;
-  --fb-clr-text-dim: #6b7280;
+  // Text — three emphasis levels, all >= ~7:1 contrast on the dark bg
+  --fb-clr-text: #f9fafb;
+  --fb-clr-text-muted: #d1d5db;
+  --fb-clr-text-dim: #9ca3af;
 
-  // Accent / semantic
+  // Accent / semantic (blue is the default accent)
   --fb-clr-accent: #2563eb;
   --fb-clr-accent-border: #3b82f6;
+  --fb-clr-on-accent: #ffffff;
   --fb-clr-success: #16a34a;
   --fb-clr-success-bg: #14532d;
   --fb-clr-alert-bg: #7c2d12;
   --fb-clr-alert-text: #fed7aa;
-  --fb-clr-on-accent: #ffffff;
 
   // Overlays
   --fb-clr-backdrop: rgba(0, 0, 0, 0.6);
+
+  // Typography — system stacks only (DejaVu Sans Mono ships with Raspberry Pi OS)
+  --fb-font-mono: ui-monospace, 'DejaVu Sans Mono', Consolas, 'Liberation Mono', monospace;
+  --fb-font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  // Type scale (theme-independent). Glance sizes are for the wall display:
+  // readable at 1.5–2 m on a 10"+ 1080p panel (~218 PPI).
+  --fb-size-s: 0.8rem;
+  --fb-size-m: 1rem;
+  --fb-size-l: 1.25rem;
+  --fb-size-xl: 1.6rem;
+  --fb-size-glance: 3rem;
 
   // Spacing scale (theme-independent) — single source for the gap/pad/marg
   // layout utilities. One scale shared by gap, padding, and margin.
@@ -44,10 +64,23 @@
   --fb-space-l: 1rem;
   --fb-space-xl: 1.2rem;
 
-  // Radii (theme-independent)
-  --fb-radius-s: 8px;
-  --fb-radius-m: 12px;
-  --fb-radius-pill: 999px;
+  // Radii (theme-independent) — sharp corners, brutalist
+  --fb-radius-s: 2px;
+  --fb-radius-m: 4px;
+}
+
+// Accent axis — orthogonal to the theme axis. Bright accents survive cheap
+// panels' oversaturation; on-accent stays dark so filled chips stay readable.
+html[data-accent='green'] {
+  --fb-clr-accent: #4ade80;
+  --fb-clr-accent-border: #86efac;
+  --fb-clr-on-accent: #052e16;
+}
+
+html[data-accent='amber'] {
+  --fb-clr-accent: #fbbf24;
+  --fb-clr-accent-border: #fcd34d;
+  --fb-clr-on-accent: #451a03;
 }
 
 html[data-theme='light'] {
@@ -58,20 +91,20 @@ html[data-theme='light'] {
   --fb-clr-surface-2: #f1f5f9;
   --fb-clr-surface-hover: #e2e8f0;
 
-  --fb-clr-border: #e2e8f0;
-  --fb-clr-border-strong: #cbd5e1;
+  --fb-clr-border: #cbd5e1;
+  --fb-clr-border-strong: #64748b;
 
   --fb-clr-text: #0f172a;
-  --fb-clr-text-muted: #475569;
-  --fb-clr-text-dim: #94a3b8;
+  --fb-clr-text-muted: #334155;
+  --fb-clr-text-dim: #475569;
 
   --fb-clr-accent: #2563eb;
   --fb-clr-accent-border: #3b82f6;
+  --fb-clr-on-accent: #ffffff;
   --fb-clr-success: #16a34a;
   --fb-clr-success-bg: #dcfce7;
   --fb-clr-alert-bg: #fee2e2;
   --fb-clr-alert-text: #991b1b;
-  --fb-clr-on-accent: #ffffff;
 
   --fb-clr-backdrop: rgba(15, 23, 42, 0.5);
 }

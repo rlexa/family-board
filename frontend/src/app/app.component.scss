@@ -1,6 +1,8 @@
 .night-clock {
   height: 80vh;
-  font-size: 4rem;
+  font-family: var(--fb-font-mono);
+  font-size: var(--fb-size-glance);
+  font-weight: 700;
   color: var(--fb-clr-text-dim);
 }
 
@@ -13,7 +15,9 @@
     background: var(--fb-clr-alert-bg);
     color: var(--fb-clr-alert-text);
     padding: 0.6rem 1rem;
+    border: var(--fb-border-w) solid var(--fb-clr-alert-bg);
     border-radius: var(--fb-radius-s);
-    font-size: 0.9rem;
+    font-family: var(--fb-font-mono);
+    font-size: var(--fb-size-m);
   }
 }

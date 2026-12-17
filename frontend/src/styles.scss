@@ -11,18 +11,19 @@
   gap: var(--fb-space-l);
   padding: var(--fb-space-m) var(--fb-space-l);
   background: var(--fb-clr-surface);
-  border-bottom: 1px solid var(--fb-clr-border);
+  border-bottom: var(--fb-border-w) solid var(--fb-clr-border);
+  font-family: var(--fb-font-mono);
 }
 
 .fb-clock {
-  font-size: 1.3rem;
-  font-weight: 600;
+  font-size: var(--fb-size-xl);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .fb-brand {
   color: var(--fb-clr-text-muted);
-  font-size: 0.9rem;
+  font-size: var(--fb-size-s);
   letter-spacing: 0.04em;
 }
 
@@ -39,11 +40,11 @@
   align-items: center;
   gap: var(--fb-space-s);
   background: var(--fb-clr-surface-2);
-  border: 1px solid var(--fb-clr-border-strong);
+  border: var(--fb-border-w) solid var(--fb-clr-border-strong);
   color: var(--fb-clr-text);
-  border-radius: var(--fb-radius-pill);
+  border-radius: var(--fb-radius-s);
   padding: 0.35rem 0.8rem;
-  font-size: 0.9rem;
+  font-size: var(--fb-size-m);
 }
 
 .fb-member-chip.active,
