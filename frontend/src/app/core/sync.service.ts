@@ -25,6 +25,7 @@ import { DiDeviceId } from '../di/device-id.di.js';
 import { DiStateReloadTrigger } from '../di/state-reload.di.js';
 import { DiStateRequest } from '../di/state-request.di.js';
 import { notNullUndefined } from '../shared/common.js';
+import { dateToIso } from '../shared/date/stringify.js';
 import { AutoDestroy } from '../shared/rxjs/auto-destroy.decorator.js';
 import { stableStream } from '../shared/rxjs/rxjs-stable-stream.js';
 import { allOps$, deleteOps$, enqueueOp$, queueSize$ } from './idb.js';
@@ -147,7 +148,7 @@ export class SyncService {
     this.enqueue$
       .pipe(
         switchMap(({ kind, payload }) =>
-          enqueueOp$({ clientTs: new Date().toISOString(), kind, opId: crypto.randomUUID(), payload }).pipe(
+          enqueueOp$({ clientTs: dateToIso(new Date()), kind, opId: crypto.randomUUID(), payload }).pipe(
             tap(() => {
               this.queueMutated$.next();
               this.drainRequest$.next();

@@ -3,10 +3,25 @@ import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
 import type { TagDto } from 'generated-sources/family-board/models/tag-dto';
 import { translations } from '../../loca/index.js';
 import type { Occurrence } from '../core/recurrence.js';
-import { endOfDay, occurrencesInRange, startOfDay } from '../core/recurrence.js';
+import { occurrencesInRange } from '../core/recurrence.js';
 import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';
+import { arrayFilterNotEmpty, arraySort } from '../shared/array/index.js';
+import {
+  addLocalDays,
+  addLocalWeeks,
+  dateCompare,
+  dateMoveToEndOfLocalDay,
+  dateMoveToStartOfLocalDay,
+  dateToIso,
+} from '../shared/date/index.js';
+import { coalesce, compose } from '../shared/fp/index.js';
+import { strIncludes } from '../shared/str/index.js';
 import { EditItemComponent } from './edit-item.component.js';
+
+/** Upcoming-window endpoints: tomorrow morning through next week evening. */
+const tomorrowMorning = compose(addLocalDays(1), dateMoveToStartOfLocalDay);
+const nextWeekEvening = compose(addLocalWeeks(1), dateMoveToEndOfLocalDay);
 
 /** A board row: one occurrence plus its precomputed display data. */
 interface BoardRow {
@@ -36,13 +51,10 @@ export class BoardComponent {
   protected readonly members = this.store.members;
   protected readonly tags = this.store.tags;
 
-  protected readonly today = computed(() => this.rows(startOfDay(new Date()), endOfDay(new Date())));
-  protected readonly upcoming = computed(() =>
-    this.rows(
-      new Date(startOfDay(new Date()).getTime() + 86_400_000),
-      new Date(endOfDay(new Date()).getTime() + 7 * 86_400_000),
-    ),
+  protected readonly today = computed(() =>
+    this.rows(dateMoveToStartOfLocalDay(new Date()), dateMoveToEndOfLocalDay(new Date())),
   );
+  protected readonly upcoming = computed(() => this.rows(tomorrowMorning(new Date()), nextWeekEvening(new Date())));
 
   /**
    * Occurrences in the range, each bundled with its display data. Template
@@ -51,27 +63,28 @@ export class BoardComponent {
    * the template.
    */
   private rows(start: Date, end: Date): BoardRow[] {
-    return this.store
-      .activeItems()
-      .filter((item) => this.store.passesFilters(item))
-      .flatMap((item) =>
-        occurrencesInRange(item, start, end).map((occurrence) => ({
-          key: occurrence.item.id + occurrence.at.toISOString(),
-          memberColor: this.store.memberById(occurrence.item.person_id)?.color ?? '#4b5563',
-          occurrence,
-          tags: (this.store.tagsForItem().get(item.id) ?? [])
-            .map((tagId) => this.store.tagById(tagId))
-            .filter((tag) => tag !== undefined),
-          time: this.timeLabel(occurrence),
-        })),
-      )
-      .sort((left, right) => left.occurrence.at.getTime() - right.occurrence.at.getTime());
+    return arraySort((left: BoardRow, right: BoardRow) => dateCompare(left.occurrence.at)(right.occurrence.at))(
+      this.store
+        .activeItems()
+        .filter((item) => this.store.passesFilters(item))
+        .flatMap((item) =>
+          occurrencesInRange(item, start, end).map((occurrence) => ({
+            key: occurrence.item.id + dateToIso(occurrence.at),
+            memberColor: coalesce('#4b5563')(this.store.memberById(occurrence.item.person_id)?.color),
+            occurrence,
+            tags: arrayFilterNotEmpty(
+              (this.store.tagsForItem().get(item.id) ?? []).map((tagId) => this.store.tagById(tagId)),
+            ),
+            time: this.timeLabel(occurrence),
+          })),
+        ),
+    );
   }
 
   private timeLabel(occurrence: Occurrence) {
     const hasTime =
       occurrence.item.due_at &&
-      occurrence.item.due_at.includes('T') &&
+      strIncludes('T')(occurrence.item.due_at) &&
       !occurrence.item.due_at.endsWith('T00:00:00.000Z');
     return hasTime
       ? occurrence.at.toLocaleString(this.locale, {
@@ -96,7 +109,7 @@ export class BoardComponent {
   }
 
   protected toggleComplete(item: ItemDto) {
-    const completedAt = item.completed_at ? null : new Date().toISOString();
+    const completedAt = item.completed_at ? null : dateToIso(new Date());
     this.store.setCompletedLocal(item.id, completedAt);
     this.syncService.enqueue('item.complete', { completedAt, id: item.id });
   }

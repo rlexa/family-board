@@ -1,5 +1,7 @@
 import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
 import type { RecurrenceDto } from 'generated-sources/family-board/models/recurrence-dto';
+import { dateToLocalDayDate, dateToLocalWeekday } from '../shared/date/day.js';
+import { addLocalDays, addLocalMonths, addLocalWeeks } from '../shared/date/mutate.js';
 
 /** Client-only: an item expanded into an occurrence within a visible range. */
 export interface Occurrence {
@@ -23,21 +25,9 @@ export function serializeRecurrence(freq: RecurrenceDto['freq'] | null, interval
   return JSON.stringify({ freq, interval });
 }
 
-function addDays(date: Date, days: number) {
-  const next = new Date(date);
-  next.setDate(next.getDate() + days);
-  return next;
-}
-
-function addMonths(date: Date, months: number) {
-  const next = new Date(date);
-  next.setMonth(next.getMonth() + months);
-  return next;
-}
-
 function matches(date: Date, rec: RecurrenceDto) {
-  if (rec.freq === 'weekly' && rec.byDow !== undefined) return date.getDay() === rec.byDow;
-  if (rec.freq === 'monthly' && rec.byDom !== undefined) return date.getDate() === rec.byDom;
+  if (rec.freq === 'weekly' && rec.byDow !== undefined) return dateToLocalWeekday(date) === rec.byDow;
+  if (rec.freq === 'monthly' && rec.byDom !== undefined) return dateToLocalDayDate(date) === rec.byDom;
   return true;
 }
 
@@ -45,13 +35,14 @@ function advance(date: Date, rec: RecurrenceDto) {
   const interval = rec.interval ?? 1;
   switch (rec.freq) {
     case 'daily':
-      return addDays(date, interval);
+      return addLocalDays(interval)(date);
     case 'weekly':
-      return addDays(date, 7 * interval);
+      return addLocalWeeks(interval)(date);
     case 'monthly':
-      return addMonths(date, interval);
+      return addLocalMonths(interval)(date);
+    // 12×months keeps the historical setMonth rollover behavior (e.g. Feb 29 → Mar 1).
     case 'yearly':
-      return addMonths(date, 12 * interval);
+      return addLocalMonths(12 * interval)(date);
   }
 }
 
@@ -79,16 +70,4 @@ export function occurrencesInRange(item: ItemDto, start: Date, end: Date) {
     cur = advance(cur, rec);
   }
   return out;
-}
-
-export function startOfDay(date: Date) {
-  const day = new Date(date);
-  day.setHours(0, 0, 0, 0);
-  return day;
-}
-
-export function endOfDay(date: Date) {
-  const day = new Date(date);
-  day.setHours(23, 59, 59, 999);
-  return day;
 }

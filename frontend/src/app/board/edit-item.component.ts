@@ -1,11 +1,23 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
+import type { RecurrenceDto } from 'generated-sources/family-board/models/recurrence-dto';
 import { translations } from '../../loca/index.js';
-import { parseRecurrence } from '../core/recurrence.js';
+import { parseRecurrence, serializeRecurrence } from '../core/recurrence.js';
 import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';
+import { arrayJoin } from '../shared/array/index.js';
+import { asDateNonNull, asIso, dateToIso, dateToLocalDatePart, dateToLocalHhMmPart } from '../shared/date/index.js';
+import { compose } from '../shared/fp/index.js';
 import { WindowService } from '../shared/service/window/window.service.js';
+import { strNonNull, strTrim } from '../shared/str/index.js';
+
+const asTrimmedString = compose(strTrim, strNonNull);
+
+const asLocalDateTimeParts = (date: Date): readonly string[] => [dateToLocalDatePart(date), dateToLocalHhMmPart(date)];
+
+/** Convert an ISO timestamp to the value format datetime-local expects. */
+const toLocalInput = compose(arrayJoin('T'), asLocalDateTimeParts, asDateNonNull);
 
 @Component({
   selector: 'fb-edit-item',
@@ -29,7 +41,7 @@ export class EditItemComponent {
   protected readonly personId = signal<string | null>(null);
   protected readonly dueLocal = signal('');
   protected readonly notes = signal('');
-  protected readonly freq = signal<string>('');
+  protected readonly freq = signal<RecurrenceDto['freq'] | ''>('');
   protected readonly tagIds = signal<string[]>([]);
   protected readonly newSubstep = signal('');
   protected readonly members = this.store.members;
@@ -69,13 +81,13 @@ export class EditItemComponent {
   }
 
   protected addTag() {
-    const name = this.windowService.prompt(translations.edit.promptTagName);
-    if (!name || !name.trim()) return;
+    const name = asTrimmedString(this.windowService.prompt(translations.edit.promptTagName));
+    if (!name) return;
     const tag = {
       color: '#2f855a',
-      created_at: new Date().toISOString(),
+      created_at: dateToIso(new Date()),
       id: crypto.randomUUID(),
-      name: name.trim(),
+      name,
     };
     this.store.upsertTagLocal(tag);
     this.syncService.enqueue('tag.upsert', { color: tag.color, id: tag.id, name: tag.name });
@@ -83,7 +95,7 @@ export class EditItemComponent {
   }
 
   protected addSubstep() {
-    const title = this.newSubstep().trim();
+    const title = strTrim(this.newSubstep());
     if (!title) return;
     const id = this.item()?.id;
     if (!id) return;
@@ -94,7 +106,7 @@ export class EditItemComponent {
       item_id: id,
       position: existing.length,
       title,
-      updated_at: new Date().toISOString(),
+      updated_at: dateToIso(new Date()),
     };
     this.store.upsertSubstepLocal(substep);
     this.syncService.enqueue('substep.upsert', {
@@ -109,7 +121,7 @@ export class EditItemComponent {
 
   protected toggleSubstep(substep: { done: 0 | 1; id: string; item_id: string; position: number; title: string }) {
     const done = substep.done ? 0 : 1;
-    this.store.upsertSubstepLocal({ ...substep, done, updated_at: new Date().toISOString() });
+    this.store.upsertSubstepLocal({ ...substep, done, updated_at: dateToIso(new Date()) });
     this.syncService.enqueue('substep.upsert', {
       done,
       id: substep.id,
@@ -133,12 +145,12 @@ export class EditItemComponent {
   }
 
   protected save() {
-    const title = this.title().trim();
+    const title = strTrim(this.title());
     if (!title) return;
-    const dueAt = this.dueLocal() ? new Date(this.dueLocal()).toISOString() : null;
-    const recurrence = this.freq() ? JSON.stringify({ freq: this.freq(), interval: 1 }) : null;
+    const dueAt = this.dueLocal() ? asIso(this.dueLocal()) : null;
+    const recurrence = serializeRecurrence(this.freq() || null);
     const id = this.item()?.id ?? crypto.randomUUID();
-    const now = new Date().toISOString();
+    const now = dateToIso(new Date());
 
     const item: ItemDto = {
       completed_at: this.item()?.completed_at ?? null,
@@ -167,11 +179,4 @@ export class EditItemComponent {
     });
     this.saved.emit();
   }
-}
-
-/** Convert an ISO timestamp to the value format datetime-local expects. */
-function toLocalInput(iso: string) {
-  const date = new Date(iso);
-  const pad = (num: number) => String(num).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }

@@ -9,8 +9,13 @@ import { DiIsNightTime } from './di/is-night-time.di.js';
 import { DiMemberId } from './di/member-id.di.js';
 import { DiTime } from './di/time.di.js';
 import { FbAppWatchDirective } from './fb-app-watch.directive.js';
+import { dateToIso } from './shared/date/stringify.js';
+import { compose } from './shared/fp/compose.js';
 import { WindowService } from './shared/service/window/window.service.js';
+import { strNonNull, strTrim } from './shared/str/index.js';
 import { SlideshowComponent } from './slideshow/slideshow.component.js';
+
+const asTrimmedString = compose(strTrim, strNonNull);
 
 @Component({
   selector: 'fb-app',
@@ -39,14 +44,14 @@ export class AppComponent {
   }
 
   protected addMember() {
-    const name = this.windowService.prompt(translations.app.addMember);
-    if (!name || !name.trim()) return;
+    const name = asTrimmedString(this.windowService.prompt(translations.app.addMember));
+    if (!name) return;
     const member = {
       avatar: null,
       color: '#4b6cb7',
-      created_at: new Date().toISOString(),
+      created_at: dateToIso(new Date()),
       id: crypto.randomUUID(),
-      name: name.trim(),
+      name,
     };
     this.store.upsertMemberLocal(member);
     this.syncService.enqueue('member.upsert', {

@@ -5,6 +5,8 @@ import type { MemberDto } from 'generated-sources/family-board/models/member-dto
 import type { SnapshotDto } from 'generated-sources/family-board/models/snapshot-dto';
 import type { SubstepDto } from 'generated-sources/family-board/models/substep-dto';
 import type { TagDto } from 'generated-sources/family-board/models/tag-dto';
+import { arrayFind, arrayIncludes } from '../shared/array/index.js';
+import { dateToIso } from '../shared/date/index.js';
 
 @Service()
 export class Store {
@@ -66,16 +68,17 @@ export class Store {
 
   toastText = (id: string) => this.toastMessages.get(id) ?? '';
 
-  memberById = (id: string | null) => (id ? this.members().find((member) => member.id === id) : undefined);
+  memberById = (id: string | null) =>
+    id ? arrayFind((member: MemberDto) => member.id === id)(this.members()) : undefined;
 
-  tagById = (id: string) => this.tags().find((tag) => tag.id === id);
+  tagById = (id: string) => arrayFind((tag: TagDto) => tag.id === id)(this.tags());
 
   passesFilters(item: ItemDto) {
     if (this.filterMember() && item.person_id !== this.filterMember()) return false;
     const tag = this.filterTag();
     if (tag) {
       const ids = this.tagsForItem().get(item.id) ?? [];
-      if (!ids.includes(tag)) return false;
+      if (!arrayIncludes(tag)(ids)) return false;
     }
     return true;
   }
@@ -94,14 +97,14 @@ export class Store {
 
   markDeletedLocal(id: string) {
     this.items.update((list) =>
-      list.map((item) => (item.id === id ? { ...item, deleted: 1, updated_at: new Date().toISOString() } : item)),
+      list.map((item) => (item.id === id ? { ...item, deleted: 1, updated_at: dateToIso(new Date()) } : item)),
     );
   }
 
   setCompletedLocal(id: string, completedAt: string | null) {
     this.items.update((list) =>
       list.map((item) =>
-        item.id === id ? { ...item, completed_at: completedAt, updated_at: new Date().toISOString() } : item,
+        item.id === id ? { ...item, completed_at: completedAt, updated_at: dateToIso(new Date()) } : item,
       ),
     );
   }
