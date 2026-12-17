@@ -1,0 +1,22 @@
+<div class="backdrop fb-center" (click)="cancel()">
+  <form class="dialog fb-list-v fb-gap-m fb-pad-xl" (click)="$event.stopPropagation()">
+    <h2>{{ labels.headingSettings }}</h2>
+
+    <label class="fb-list-v fb-gap-xs">
+      {{ labels.labelTheme }}
+      <select [value]="theme$ | async" (change)="setTheme($any($event.target).value)">
+        <option value="dark">{{ labels.themeDark }}</option>
+        <option value="light">{{ labels.themeLight }}</option>
+      </select>
+    </label>
+
+    <label class="fb-list-v fb-gap-xs">
+      {{ labels.labelAccent }}
+      <select [value]="accent$ | async" (change)="setAccent($any($event.target).value)">
+        <option value="blue">{{ labels.accentBlue }}</option>
+        <option value="green">{{ labels.accentGreen }}</option>
+        <option value="amber">{{ labels.accentAmber }}</option>
+      </select>
+    </label>
+  </form>
+</div>

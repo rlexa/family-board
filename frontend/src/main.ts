@@ -17,7 +17,7 @@ bootstrapApplication(AppComponent, {
     // Same-origin API; generated fns prefix their contract paths with this root URL.
     provideApiConfiguration(''),
     provideDiTokens(),
-    provideStorage({ localStorageCacheKey: 'fb-cache', localStorageCacheVersion: 1 }),
+    provideStorage({ localStorageCacheKey: 'fb-cache', localStorageCacheVersion: 2 }),
   ],
 }).catch((err) => console.error(err));
 

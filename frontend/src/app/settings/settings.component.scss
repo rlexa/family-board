@@ -1,0 +1,33 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--fb-clr-backdrop);
+  z-index: 10;
+}
+
+.dialog {
+  background: var(--fb-clr-surface-2);
+  border: var(--fb-border-w) solid var(--fb-clr-border-strong);
+  border-radius: var(--fb-radius-m);
+  width: min(480px, 92vw);
+
+  h2 {
+    margin: 0;
+    font-size: var(--fb-size-xl);
+  }
+
+  label {
+    font-family: var(--fb-font-mono);
+    font-size: var(--fb-size-s);
+    color: var(--fb-clr-text-muted);
+  }
+
+  select {
+    background: var(--fb-clr-bg);
+    color: var(--fb-clr-text);
+    border: var(--fb-border-w) solid var(--fb-clr-border-strong);
+    border-radius: var(--fb-radius-s);
+    padding: 0.45rem 0.6rem;
+    font: inherit;
+  }
+}

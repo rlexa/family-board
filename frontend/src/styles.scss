@@ -35,7 +35,8 @@
 }
 
 .fb-member-chip,
-.fb-chip {
+.fb-chip,
+.fb-gear {
   display: inline-flex;
   align-items: center;
   gap: var(--fb-space-s);
@@ -45,6 +46,11 @@
   border-radius: var(--fb-radius-s);
   padding: 0.35rem 0.8rem;
   font-size: var(--fb-size-m);
+}
+
+.fb-gear {
+  font-size: var(--fb-size-l);
+  font-weight: 700;
 }
 
 .fb-member-chip.active,

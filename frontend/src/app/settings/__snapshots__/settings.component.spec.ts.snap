@@ -1,0 +1,58 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SettingsComponent > renders 1`] = `
+<mock-render>
+  <fb-settings>
+    <div
+      class="backdrop fb-center"
+    >
+      <form
+        class="dialog fb-list-v fb-gap-m fb-pad-xl"
+      >
+        <h2>
+          Einstellungen
+        </h2>
+        <label
+          class="fb-list-v fb-gap-xs"
+        >
+           Theme 
+          <select>
+            <option
+              value="dark"
+            >
+              Dunkel
+            </option>
+            <option
+              value="light"
+            >
+              Hell
+            </option>
+          </select>
+        </label>
+        <label
+          class="fb-list-v fb-gap-xs"
+        >
+           Akzentfarbe 
+          <select>
+            <option
+              value="blue"
+            >
+              Blau
+            </option>
+            <option
+              value="green"
+            >
+              Grün
+            </option>
+            <option
+              value="amber"
+            >
+              Amber
+            </option>
+          </select>
+        </label>
+      </form>
+    </div>
+  </fb-settings>
+</mock-render>
+`;

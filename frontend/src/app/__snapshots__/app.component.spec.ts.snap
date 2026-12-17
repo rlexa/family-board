@@ -44,6 +44,13 @@ exports[`AppComponent > renders 1`] = `
           +
         </button>
       </div>
+      <button
+        aria-label="Einstellungen"
+        class="fb-gear"
+        data-testid="settings-button"
+      >
+         ⚙ 
+      </button>
     </header>
     <main>
       <fb-board />
@@ -105,6 +112,13 @@ exports[`AppComponent > when idle > renders 1`] = `
           +
         </button>
       </div>
+      <button
+        aria-label="Einstellungen"
+        class="fb-gear"
+        data-testid="settings-button"
+      >
+         ⚙ 
+      </button>
     </header>
     <main>
       <fb-slideshow />
@@ -166,6 +180,13 @@ exports[`AppComponent > when idle > when nighttime > renders 1`] = `
           +
         </button>
       </div>
+      <button
+        aria-label="Einstellungen"
+        class="fb-gear"
+        data-testid="settings-button"
+      >
+         ⚙ 
+      </button>
     </header>
     <main>
       <div

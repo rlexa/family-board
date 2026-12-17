@@ -19,6 +19,9 @@
     }
     <button class="fb-member-chip add" data-testId="member-button-add" (click)="addMember()">+</button>
   </div>
+  <button class="fb-gear" data-testId="settings-button" aria-label="{{ labels.settings }}" (click)="openSettings()">
+    ⚙
+  </button>
 </header>
 
 <main>
@@ -38,3 +41,7 @@
     <div class="toast">{{ toast.text }}</div>
   }
 </div>
+
+@if (isSettingsOpen()) {
+  <fb-settings (closed)="closeSettings()" />
+}
