@@ -19,7 +19,13 @@
     }
     <button class="fb-btn-icon" data-testId="member-button-add" (click)="addMember()">+</button>
   </div>
-  <button class="fb-btn-icon" data-testId="settings-button" aria-label="{{ labels.settings }}" (click)="openSettings()">
+  <button
+    class="fb-btn-icon"
+    data-testId="settings-button"
+    aria-label="{{ labels.settings }}"
+    [class.selected]="isSettingsOpen()"
+    (click)="openSettings()"
+  >
     ⚙
   </button>
 </header>

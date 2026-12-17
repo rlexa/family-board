@@ -21,7 +21,7 @@ export class SettingsComponent {
   }
 
   protected setTheme(value: string) {
-    if (value === 'dark' || value === 'light') {
+    if (value === 'dark' || value === 'dark-green' || value === 'dark-amber' || value === 'light') {
       this.theme$.next(value);
     }
   }

@@ -4,7 +4,7 @@ import { CacheValue } from 'app/shared/storage/cache.service.js';
 import { LocalStorageCacheName } from 'app/shared/storage/local-storage-cache.service.js';
 import { BehaviorSubject } from 'rxjs';
 
-export type ThemeName = 'dark' | 'light';
+export type ThemeName = 'dark' | 'dark-green' | 'dark-amber' | 'light';
 
 /** Light/dark surface axis — mirrored onto `<html data-theme>` by the factory subscription. */
 export const DiTheme = new InjectionToken<BehaviorSubject<ThemeName>>('Theme name.', {
@@ -34,7 +34,7 @@ export class CachedTheme implements CacheValue<ThemeName> {
 
   set(value: ThemeName, _: string, __: number) {
     // Cached values come from JSON — a corrupted cache must not poison the token.
-    if (value !== 'dark' && value !== 'light') {
+    if (value !== 'dark' && value !== 'dark-green' && value !== 'dark-amber' && value !== 'light') {
       return;
     }
     this.value$.next(value);

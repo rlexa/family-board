@@ -6,6 +6,8 @@
       {{ labels.labelTheme }}
       <select [value]="theme$ | async" (change)="setTheme($any($event.target).value)">
         <option value="dark">{{ labels.themeDark }}</option>
+        <option value="dark-green">{{ labels.themeDarkGreen }}</option>
+        <option value="dark-amber">{{ labels.themeDarkAmber }}</option>
         <option value="light">{{ labels.themeLight }}</option>
       </select>
     </label>

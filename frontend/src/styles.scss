@@ -34,22 +34,59 @@
   gap: var(--fb-space-s);
 }
 
+// Text buttons render terminal-style: the label wrapped in dim brackets,
+// e.g. "[ Anna ]" / "[ OK ]". Transparent at rest, no background fills, no
+// special colors, and no accent hover tint for now — selection (.active) is
+// expressed by bold weight and brighter brackets; hover only brightens the
+// brackets one step (neutral).
 .fb-member-chip,
 .fb-chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--fb-space-s);
-  background: var(--fb-clr-surface-2);
-  border: var(--fb-border-w) solid var(--fb-clr-border-strong);
+  gap: var(--fb-space-xs);
+  background: transparent;
+  border: none;
   color: var(--fb-clr-text);
-  border-radius: var(--fb-radius-s);
-  padding: 0.35rem 0.8rem;
+  font-family: var(--fb-font-mono);
   font-size: var(--fb-size-m);
+  padding: 0.35rem 0.25rem;
+
+  &::before,
+  &::after {
+    color: var(--fb-clr-text-dim);
+  }
+
+  &::before {
+    content: '[';
+  }
+
+  &::after {
+    content: ']';
+  }
+
+  &:hover {
+    &::before,
+    &::after {
+      color: var(--fb-clr-text-muted);
+    }
+  }
+
+  &.active {
+    font-weight: 700;
+
+    &::before,
+    &::after {
+      color: var(--fb-clr-text-muted);
+    }
+  }
 }
 
 // Icon-only buttons (⚙, +, ×): explicit quadratic hit area derived from the
 // glyph size, way-bigger glyph for tapping. The border stays 2px at rest but
-// transparent — the rectangle only appears on hover/focus in the accent color.
+// transparent — the rectangle only appears on hover/focus in a neutral
+// border color (no accent tint for now). `.selected` inverts the button
+// (filled block) while its panel is open, e.g. the gear while the settings
+// dialog is up.
 .fb-btn-icon {
   display: inline-flex;
   align-items: center;
@@ -62,25 +99,17 @@
   font-size: var(--fb-size-glance);
   font-weight: 700;
   line-height: 1;
-}
 
-.fb-btn-icon:hover {
-  border-color: var(--fb-clr-accent-border);
-}
+  &:hover,
+  &:focus {
+    border-color: var(--fb-clr-border-strong);
+  }
 
-.fb-btn-icon:focus {
-  border-color: var(--fb-clr-accent);
-}
-
-.fb-member-chip.active,
-.fb-chip.active {
-  background: var(--fb-clr-accent);
-  border-color: var(--fb-clr-accent-border);
-}
-
-.fb-chip.add {
-  background: var(--fb-clr-success-bg);
-  border-color: var(--fb-clr-success);
+  &.selected {
+    background: var(--fb-clr-text);
+    border-color: var(--fb-clr-text);
+    color: var(--fb-clr-bg);
+  }
 }
 
 .fb-dot {

@@ -27,10 +27,19 @@ Every **global** class is prefixed `fb-` (`.fb-topbar`, `.fb-chip`, `.fb-btn-ico
 `.fb-dot`, `.fb-bar-h`, …). This keeps the global namespace unambiguous and avoids
 collisions with component styles.
 
+Text buttons (`.fb-chip`, `.fb-member-chip`) render terminal-style: transparent
+at rest, no background fills and no special colors for now — the label is
+wrapped in dim brackets, `[ label ]`, via `::before`/`::after`. Selection
+(`.active`) is expressed by bold weight and brighter brackets; hover only
+brightens the brackets one neutral step — no accent tint for now.
+
 Icon-only buttons (⚙, +, ×) use `.fb-btn-icon`: an explicit quadratic hit area
 (`calc(--fb-size-glance + 2 * --fb-space-xs)` — a square, never skewed by glyph
 advance) with a way-bigger bold glyph. The 2px border is transparent at rest —
-the rectangle only appears on hover/focus, tinted toward the accent color.
+the rectangle only appears on hover/focus in a neutral border color.
+`.selected` inverts the button (filled `--fb-clr-text` block, glyph in the
+background color) while its panel is open — e.g. the gear while the settings
+dialog is up.
 
 Component-level classes stay **unprefixed** (`.occ`, `.dialog`, `.toast`) —
 Angular scopes them per component, so the prefix would be noise.
@@ -51,7 +60,6 @@ literal hex/rgb value outside that file; reference tokens via `var(--fb-…)`.
 | `--fb-clr-border` / `--fb-clr-border-strong` | muted / strong borders   |
 | `--fb-clr-text` / `-muted` / `-dim`          | text emphasis levels     |
 | `--fb-clr-accent` / `-accent-border`         | primary accent           |
-| `--fb-clr-success` / `-success-bg`           | success / add actions    |
 | `--fb-clr-alert-bg` / `-alert-text`          | toasts / alerts          |
 | `--fb-clr-on-accent`                         | text on accent/tag fills |
 | `--fb-clr-backdrop`                          | modal overlay            |
@@ -75,8 +83,10 @@ Dynamic colors that come from **data** (member/tag `color` fields, bound via
 
 ## 4. Theme switching
 
-Dark is the default (`:root`). A light theme is defined under
-`html[data-theme="light"]` and overrides the same token names.
+Dark is the default (`:root`). Three more palettes are defined under
+`html[data-theme="dark-green"]` (green phosphor terminal look),
+`html[data-theme="dark-amber"]` (amber phosphor terminal look), and
+`html[data-theme="light"]`, each overriding the same token names.
 
 ```html
 <html lang="de" data-theme="light"></html>
@@ -167,9 +177,8 @@ Two things stay flat:
 
 - Component root/container selectors (`.backdrop`, `.dialog`, `.occ`,
   `.columns`) — the outermost styled element of the component.
-- Modifier classes used across more than one context (`.fb-chip.add`,
-  `.fb-chip.active`) — they decorate several different elements, so no single
-  ancestor exists to nest them under.
+- Modifier classes used across more than one context — they decorate several
+  different elements, so no single ancestor exists to nest them under.
 
 ## Checklist for new code
 

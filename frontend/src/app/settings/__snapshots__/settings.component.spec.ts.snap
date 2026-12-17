@@ -23,6 +23,16 @@ exports[`SettingsComponent > renders 1`] = `
               Dunkel
             </option>
             <option
+              value="dark-green"
+            >
+              Dunkelgrün
+            </option>
+            <option
+              value="dark-amber"
+            >
+              Dunkelamber
+            </option>
+            <option
               value="light"
             >
               Hell
