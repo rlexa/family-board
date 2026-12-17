@@ -1,0 +1,48 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SlideshowComponent > renders the hint without photos 1`] = `
+<mock-render>
+  <fb-slideshow>
+    <div
+      class="slideshow fb-center"
+    >
+      <p
+        class="hint"
+      >
+        Keine Fotos gefunden — lege PHOTO_DIR auf deinen NAS-Fotoordner.
+      </p>
+    </div>
+  </fb-slideshow>
+</mock-render>
+`;
+
+exports[`SlideshowComponent > when photos are available  > renders after the first rotation 1`] = `
+<mock-render>
+  <fb-slideshow>
+    <div
+      class="slideshow fb-center"
+    >
+      <img
+        alt="nam2"
+        src="/api/photos/nam2"
+      />
+    </div>
+  </fb-slideshow>
+</mock-render>
+`;
+
+exports[`SlideshowComponent > when photos are available  > shows the hint again when the photo list turns empty 1`] = `
+<mock-render>
+  <fb-slideshow>
+    <div
+      class="slideshow fb-center"
+    >
+      <p
+        class="hint"
+      >
+        Keine Fotos gefunden — lege PHOTO_DIR auf deinen NAS-Fotoordner.
+      </p>
+    </div>
+  </fb-slideshow>
+</mock-render>
+`;

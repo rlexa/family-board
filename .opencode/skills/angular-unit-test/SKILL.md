@@ -53,6 +53,7 @@ describe("ComponentName", () => {
 ## Mocking rules
 
 - **Declare only what the unit actually uses** in each `.mock(...)`. No `as unknown as Store` casts, no full mock objects.
+- **Never mock deterministic project pipes** (`FbApplyPipe` and friends) — they are pure functions at the level of `AsyncPipe`, which ng-mocks doesn't mock either. MockBuilder replaces them with mocks that return `undefined` and silently blank bindings, so always `.keep(FbApplyPipe)` in the `MockBuilder` chain instead. Only non-deterministic pipes (e.g. `DatePipe`) get stubbed.
 - `ngMocks.autoSpy('vitest')` (in `frontend/src/app/unit-test-util/vitest-setup.ts`) turns every method on the prototype into a spy automatically — you do not need to list methods in the mock object. Only list them when you need custom behavior (e.g. `toastText: vi.fn((id) => ...)`).
 - **Signal-valued properties**: mock with real `signal(...)` from `@angular/core`. Plain values in a mock object will not work for signals.
 - **Store mock** — type-safe partial:
