@@ -275,12 +275,15 @@ Angular 22 default.
   escape the change-detection channels above. Instead:
   - If the computation is simple enough, calculate it as a template variable
     (`@let label = item.title;`) and bind the variable.
-  - Otherwise add a component method and apply it with the `fbApply` pipe
-    (`{{ item | fbApply: formatLabel }}`). The pipe is pure, so the result is
-    memoized against the input value. The method must compute from its argument
-    alone — Angular does not bind `this` when a method is passed as a pipe
-    argument. If the value also depends on store data, precompute it into a
-    `computed()` signal instead of piping it.
+  - Otherwise apply the function with the `fbApply` pipe (`{{ item | fbApply:
+formatName }}`). The pipe is pure, so the result is memoized against the
+    input value. Angular does not bind `this` when a function is passed as a
+    pipe argument, so a computation that needs no instance state belongs in a
+    sibling `<name>.ts` module next to the component (`slideshow.ts` beside
+    `slideshow.component.ts`), imported and exposed as a `protected readonly`
+    field. Keep it a component method only when it reads instance members. If
+    the value also depends on store data, precompute it into a `computed()`
+    signal instead of piping it.
   - If the functionality is needed in several different templates, extract it
     into a dedicated pipe in `frontend/src/app/shared/pipe/<name>/`
     (`fb`-prefixed name, e.g. `FbApplyPipe` → `fbApply`).
@@ -299,5 +302,6 @@ Angular 22 default.
 - [ ] Interface members and object-literal keys sorted alphabetically (section 8); spreads stay first; decorator metadata keeps section-3 order.
 - [ ] Variable names at least 2 characters, no shadowing (section 9).
 - [ ] No function calls in templates — use an `@let` variable, `fbApply` pipe,
-      or a dedicated pipe (section 11).
+      or a dedicated pipe; instance-free helpers live in a sibling `<name>.ts`
+      module bound as a `protected readonly` field (section 11).
 - [ ] Styles in `.component.scss` via `styleUrl` (see `STYLING.md`).

@@ -1,6 +1,6 @@
 <div class="slideshow fb-center">
   @if (current$ | async; as photo) {
-    <img [src]="photo.name | fbApply: photoUrl" [alt]="photo.name" />
+    <img [src]="photo.name | fbApply: photoNameToUrl" [alt]="photo.name" />
   } @else {
     <p class="hint">{{ labels.noPhotos }}</p>
   }
