@@ -4,6 +4,7 @@ import localeDeExtra from '@angular/common/locales/extra/de';
 import { LOCALE_ID } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { AppComponent } from 'app/app.component';
+import { provideDiTokens } from 'app/di/di-provider.js';
 import { provideStorage } from 'app/shared/storage/storage-provider.js';
 import { provideApiConfiguration } from 'generated-sources/family-board/api-configuration.js';
 
@@ -15,6 +16,7 @@ bootstrapApplication(AppComponent, {
     { provide: LOCALE_ID, useValue: 'de-DE' },
     // Same-origin API; generated fns prefix their contract paths with this root URL.
     provideApiConfiguration(''),
+    provideDiTokens(),
     provideStorage({ localStorageCacheKey: 'fb-cache', localStorageCacheVersion: 1 }),
   ],
 }).catch((err) => console.error(err));

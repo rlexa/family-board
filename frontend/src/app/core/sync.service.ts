@@ -17,23 +17,13 @@ import {
   Subscription,
 } from 'rxjs';
 import { translations } from '../../loca/index.js';
+import { DiDeviceId } from '../di/device-id.di.js';
 import { DiStateReloadTrigger } from '../di/state-reload.di.js';
 import { DiStateRequest } from '../di/state-request.di.js';
 import { notNullUndefined } from '../shared/common.js';
 import { AutoDestroy } from '../shared/rxjs/auto-destroy.decorator.js';
 import { allOps, deleteOps, enqueueOp, queueSize } from './idb.js';
 import { Store } from './store.js';
-
-const deviceKey = 'fb.device';
-
-function deviceId() {
-  let id = localStorage.getItem(deviceKey);
-  if (!id) {
-    id = crypto.randomUUID();
-    localStorage.setItem(deviceKey, id);
-  }
-  return id;
-}
 
 /**
  * Offline-first sync: writes are queued in IndexedDB and drained when the
@@ -43,6 +33,7 @@ function deviceId() {
 @Service()
 export class SyncService {
   private readonly api = inject(Api);
+  private readonly deviceId = inject(DiDeviceId);
   private readonly reloadTrigger = inject(DiStateReloadTrigger);
   private readonly stateRequest = inject(DiStateRequest);
   private readonly store = inject(Store);
@@ -76,7 +67,8 @@ export class SyncService {
         this.pending$.next(0);
         return;
       }
-      const res = await firstValueFrom(this.api.invoke(sync, { body: { deviceId: deviceId(), ops } }));
+      const deviceId = await firstValueFrom(this.deviceId);
+      const res = await firstValueFrom(this.api.invoke(sync, { body: { deviceId, ops } }));
       await deleteOps(res.applied);
       this.pending$.next(await queueSize());
       if (res.rejected.length) {
