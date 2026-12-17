@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { interval, map } from 'rxjs';
 import { translations } from '../../loca/index.js';
-import { DiPhotos } from '../di/fondsjahr-request.di.js';
+import { DiPhotos } from '../di/photos-request.di.js';
 import { combineLatestInObject } from '../shared/rxjs/combine-latest-in-object.js';
 
 const rotateMs = 15_000;
