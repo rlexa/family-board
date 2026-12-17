@@ -14,9 +14,9 @@ import { WindowService } from '../shared/service/window/window.service.js';
   imports: [FormsModule],
 })
 export class EditItemComponent {
-  private readonly sync = inject(SyncService);
+  private readonly syncService = inject(SyncService);
   protected readonly store = inject(Store);
-  protected readonly window = inject(WindowService);
+  protected readonly windowService = inject(WindowService);
 
   readonly item = input<ItemDto | null>(null);
 
@@ -67,7 +67,7 @@ export class EditItemComponent {
   }
 
   protected addTag() {
-    const name = this.window.prompt(translations.edit.promptTagName);
+    const name = this.windowService.prompt(translations.edit.promptTagName);
     if (!name || !name.trim()) return;
     const tag = {
       color: '#2f855a',
@@ -76,7 +76,7 @@ export class EditItemComponent {
       name: name.trim(),
     };
     this.store.upsertTagLocal(tag);
-    void this.sync.enqueue('tag.upsert', { color: tag.color, id: tag.id, name: tag.name });
+    void this.syncService.enqueue('tag.upsert', { color: tag.color, id: tag.id, name: tag.name });
     this.tagIds.update((ids) => [...ids, tag.id]);
   }
 
@@ -95,7 +95,7 @@ export class EditItemComponent {
       updated_at: new Date().toISOString(),
     };
     this.store.upsertSubstepLocal(substep);
-    void this.sync.enqueue('substep.upsert', {
+    void this.syncService.enqueue('substep.upsert', {
       done: 0,
       id: substep.id,
       itemId: id,
@@ -108,7 +108,7 @@ export class EditItemComponent {
   protected toggleSubstep(substep: { done: 0 | 1; id: string; item_id: string; position: number; title: string }) {
     const done = substep.done ? 0 : 1;
     this.store.upsertSubstepLocal({ ...substep, done, updated_at: new Date().toISOString() });
-    void this.sync.enqueue('substep.upsert', {
+    void this.syncService.enqueue('substep.upsert', {
       done,
       id: substep.id,
       itemId: substep.item_id,
@@ -119,14 +119,14 @@ export class EditItemComponent {
 
   protected deleteSubstep(substep: { id: string }) {
     this.store.removeSubstepLocal(substep.id);
-    void this.sync.enqueue('substep.delete', { id: substep.id });
+    void this.syncService.enqueue('substep.delete', { id: substep.id });
   }
 
   protected delete() {
     const it = this.item();
     if (!it) return;
     this.store.markDeletedLocal(it.id);
-    void this.sync.enqueue('item.delete', { id: it.id });
+    void this.syncService.enqueue('item.delete', { id: it.id });
     this.saved.emit();
   }
 
@@ -153,7 +153,7 @@ export class EditItemComponent {
     };
     this.store.upsertItemLocal(item);
     this.store.setItemTagsLocal(id, this.tagIds());
-    void this.sync.enqueue('item.upsert', {
+    void this.syncService.enqueue('item.upsert', {
       due_at: item.due_at,
       id,
       notes: item.notes,

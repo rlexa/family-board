@@ -30,9 +30,9 @@ export class LocalStorageCacheService implements CacheStorage {
     this.init();
   }
 
+  private readonly jsonLocalStorageService = inject(JsonLocalStorageService);
   private readonly localStorageKey = inject(LocalStorageCacheKey, { optional: true });
   private readonly localStorageName = inject(LocalStorageCacheName);
-  private readonly localStorageService = inject(JsonLocalStorageService);
   private readonly localStorageVersion = inject(LocalStorageCacheVersion, { optional: true });
 
   private readonly key = this.localStorageKey || defaultLocalStorageKey;
@@ -45,10 +45,10 @@ export class LocalStorageCacheService implements CacheStorage {
   name = () => this.localStorageName;
   version = () => this.ver;
 
-  load$ = () => of(this.localStorageService.get<CachedMapVersion>(this.key) ?? {});
+  load$ = () => of(this.jsonLocalStorageService.get<CachedMapVersion>(this.key) ?? {});
 
   save$(cache: CachedMapVersion) {
-    return of(this.localStorageService.set(this.key, cache));
+    return of(this.jsonLocalStorageService.set(this.key, cache));
   }
 
   private init() {

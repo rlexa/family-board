@@ -72,7 +72,7 @@ export class ExampleComponent {
   protected readonly title = signal(""); // template
   protected save() { ... } // template event handler
 
-  private readonly sync = inject(SyncService); // class-only
+  private readonly syncService = inject(SyncService); // class-only
   private tick() { ... } // class-only
 
   readonly item = input<Item | null>(null); // public API: bound by parent template
@@ -135,7 +135,7 @@ falls between the neighboring buckets).
 ```ts
 export class ExampleComponent {
   // 1. injects, sorted as whole lines (private first)
-  private readonly sync = inject(SyncService);
+  private readonly syncService = inject(SyncService);
   protected readonly isIdle$ = inject(DiIsIdle);
   protected readonly store = inject(Store);
 
@@ -213,6 +213,11 @@ anyway, so module-level consts use normal camelCase naming: `nightStart`,
 
 Flag variables (booleans) get an `is`/`has` prefix: `isNightTime`, `isIdle`,
 `isEditOpen` — not bare `night`, `idle`, `editOpen`.
+
+Injected services are named after the class they inject — `inject(SyncService)`
+goes into `syncService`, `inject(WindowService)` into `windowService` — never
+shortened aliases like `sync` or `window`. Injection tokens keep semantic names
+(`DiIsIdle` → `isIdle$`); only service classes mirror their own name.
 
 ## 10. RxJS over signals (new state)
 
@@ -301,6 +306,7 @@ formatName }}`). The pipe is pure, so the result is memoized against the
 - [ ] At least one blank line between adjacent member buckets.
 - [ ] Interface members and object-literal keys sorted alphabetically (section 8); spreads stay first; decorator metadata keeps section-3 order.
 - [ ] Variable names at least 2 characters, no shadowing (section 9).
+- [ ] Injected service fields mirror their class name (`SyncService` → `syncService`).
 - [ ] No function calls in templates — use an `@let` variable, `fbApply` pipe,
       or a dedicated pipe; instance-free helpers live in a sibling `<name>.ts`
       module bound as a `protected readonly` field (section 11).

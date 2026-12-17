@@ -20,13 +20,13 @@ import { SlideshowComponent } from './slideshow/slideshow.component.js';
   hostDirectives: [FbAppWatchDirective],
 })
 export class AppComponent {
-  private readonly sync = inject(SyncService);
+  private readonly syncService = inject(SyncService);
   protected readonly isIdle$ = inject(DiIsIdle);
   protected readonly isNightTime$ = inject(DiIsNightTime);
   protected readonly memberId$ = inject(DiMemberId);
   protected readonly store = inject(Store);
   protected readonly time$ = inject(DiTime);
-  protected readonly window = inject(WindowService);
+  protected readonly windowService = inject(WindowService);
 
   protected readonly labels = translations.app;
 
@@ -34,11 +34,11 @@ export class AppComponent {
   protected readonly toasts = computed(() => this.store.toasts().map((id) => ({ id, text: this.store.toastText(id) })));
 
   constructor() {
-    this.sync.start();
+    this.syncService.start();
   }
 
   protected addMember() {
-    const name = this.window.prompt(translations.app.addMember);
+    const name = this.windowService.prompt(translations.app.addMember);
     if (!name || !name.trim()) return;
     const member = {
       avatar: null,
@@ -48,7 +48,7 @@ export class AppComponent {
       name: name.trim(),
     };
     this.store.upsertMemberLocal(member);
-    void this.sync.enqueue('member.upsert', {
+    void this.syncService.enqueue('member.upsert', {
       color: member.color,
       id: member.id,
       name: member.name,

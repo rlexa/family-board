@@ -25,7 +25,7 @@ interface BoardRow {
 })
 export class BoardComponent {
   private readonly locale = inject(LOCALE_ID);
-  private readonly sync = inject(SyncService);
+  private readonly syncService = inject(SyncService);
   protected readonly store = inject(Store);
 
   protected readonly labels = translations.board;
@@ -94,6 +94,6 @@ export class BoardComponent {
   protected toggleComplete(item: ItemDto) {
     const completedAt = item.completed_at ? null : new Date().toISOString();
     this.store.setCompletedLocal(item.id, completedAt);
-    void this.sync.enqueue('item.complete', { completedAt, id: item.id });
+    void this.syncService.enqueue('item.complete', { completedAt, id: item.id });
   }
 }
