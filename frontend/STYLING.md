@@ -41,6 +41,10 @@ the rectangle only appears on hover/focus in a neutral border color.
 background color) while its panel is open — e.g. the gear while the settings
 dialog is up.
 
+Inline form errors use `.fb-form-error`: alert text with a thick rail on the
+inline-start edge (no background fill), mono type, seated inside the field
+label right beneath the input.
+
 Component-level classes stay **unprefixed** (`.occ`, `.dialog`, `.toast`) —
 Angular scopes them per component, so the prefix would be noise.
 

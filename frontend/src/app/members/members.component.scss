@@ -100,15 +100,6 @@
     color: var(--fb-clr-text-muted);
   }
 
-  // Inline duplicate-name feedback in the add modal.
-  .member-name-error {
-    background: var(--fb-clr-alert-bg);
-    color: var(--fb-clr-alert-text);
-    border-radius: var(--fb-radius-s);
-    padding: var(--fb-space-sm) var(--fb-space-md);
-    font-size: var(--fb-size-s);
-  }
-
   input {
     background: var(--fb-clr-bg);
     color: var(--fb-clr-text);

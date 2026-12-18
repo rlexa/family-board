@@ -119,3 +119,15 @@
   height: 10px;
   border-radius: 50%;
 }
+
+// Inline form-error feedback: alert text with a thick rail on the inline-start
+// edge — same brutalist border language as every bordered element, no
+// background fill. Mono type matches the field labels it sits under; templates
+// seat it inside the field label so it lands right beneath the input.
+.fb-form-error {
+  color: var(--fb-clr-alert-text);
+  border-inline-start: var(--fb-border-w) solid var(--fb-clr-alert-text);
+  padding-inline-start: var(--fb-space-sm);
+  font-family: var(--fb-font-mono);
+  font-size: var(--fb-size-s);
+}

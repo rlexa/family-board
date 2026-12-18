@@ -45,10 +45,10 @@
           [value]="newName()"
           (input)="setName($any($event.target).value)"
         />
+        @if (nameTaken()) {
+          <span class="fb-form-error" data-testId="member-error-name-taken" role="alert">{{ labels.nameTaken }}</span>
+        }
       </label>
-      @if (nameTaken()) {
-        <p class="member-name-error" data-testId="member-error-name-taken" role="alert">{{ labels.nameTaken }}</p>
-      }
       <div class="actions fb-bar-h fb-gap-sm fb-marg-t-s">
         <button type="submit" class="fb-chip active" data-testId="member-add-save">{{ actions.save }}</button>
         <button type="button" class="fb-chip" data-testId="member-add-cancel" (click)="closeAdd()">
