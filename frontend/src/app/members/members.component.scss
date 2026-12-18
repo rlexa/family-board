@@ -6,7 +6,6 @@
 }
 
 .member-tile {
-  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--fb-space-xs);
@@ -85,12 +84,9 @@
   mask-repeat: no-repeat;
 }
 
-// Trash affordance pinned to the tile's top-right corner; quiet at rest,
+// Trash affordance: a quiet icon button in the tile's flex row after the name;
 // brightens to full text on hover.
 .member-tile-trash {
-  position: absolute;
-  inset-block-start: var(--fb-space-xs);
-  inset-inline-end: var(--fb-space-xs);
   display: inline-flex;
   align-items: center;
   padding: 0;
