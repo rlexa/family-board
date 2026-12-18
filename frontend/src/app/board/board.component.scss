@@ -7,12 +7,6 @@
 .occ {
   border: var(--fb-border-w) solid var(--fb-clr-border);
   border-radius: var(--fb-radius-s);
-  background: var(--fb-clr-surface-2);
-  cursor: pointer;
-
-  &:hover {
-    background: var(--fb-clr-surface-hover);
-  }
 
   .time {
     color: var(--fb-clr-text-muted);
@@ -37,6 +31,23 @@
   &.done .title {
     text-decoration: line-through;
     color: var(--fb-clr-text-dim);
+  }
+}
+
+// Todo toggle: a fat lucide square/square-check glyph instead of the native
+// checkbox. Borderless and background-free — the row is not clickable, only
+// this button is.
+.occ-check {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--fb-clr-text-muted);
+
+  &:hover,
+  &:focus {
+    color: var(--fb-clr-text);
   }
 }
 

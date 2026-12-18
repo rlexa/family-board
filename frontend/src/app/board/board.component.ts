@@ -1,4 +1,5 @@
 import { Component, LOCALE_ID, computed, inject, signal } from '@angular/core';
+import { LucideSquare, LucideSquareCheck } from '@lucide/angular';
 import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
 import type { TagDto } from 'generated-sources/family-board/models/tag-dto';
 import { translations } from '../../loca/index.js';
@@ -36,7 +37,7 @@ interface BoardRow {
   selector: 'fb-board',
   templateUrl: './board.component.html',
   styleUrl: './board.component.scss',
-  imports: [EditItemComponent],
+  imports: [EditItemComponent, LucideSquare, LucideSquareCheck],
 })
 export class BoardComponent {
   private readonly locale = inject(LOCALE_ID);
@@ -52,17 +53,21 @@ export class BoardComponent {
   protected readonly tags = this.store.tags;
 
   protected readonly today = computed(() =>
-    this.rows(dateMoveToStartOfLocalDay(new Date()), dateMoveToEndOfLocalDay(new Date())),
+    this.rows(dateMoveToStartOfLocalDay(new Date()), dateMoveToEndOfLocalDay(new Date()), false),
   );
-  protected readonly upcoming = computed(() => this.rows(tomorrowMorning(new Date()), nextWeekEvening(new Date())));
+  protected readonly upcoming = computed(() =>
+    this.rows(tomorrowMorning(new Date()), nextWeekEvening(new Date()), true),
+  );
 
   /**
    * Occurrences in the range, each bundled with its display data. Template
    * functions are forbidden under OnPush, so member color, tags, and the time
    * label are resolved here against the store signals instead of computed in
-   * the template.
+   * the template. `dated` controls the time label: true for the upcoming
+   * column (date plus time), false for the today column (time only, empty for
+   * all-day items).
    */
-  private rows(start: Date, end: Date): BoardRow[] {
+  private rows(start: Date, end: Date, dated: boolean): BoardRow[] {
     return arraySort((left: BoardRow, right: BoardRow) => dateCompare(left.occurrence.at)(right.occurrence.at))(
       this.store
         .activeItems()
@@ -75,25 +80,25 @@ export class BoardComponent {
             tags: arrayFilterNotEmpty(
               (this.store.tagsForItem().get(item.id) ?? []).map((tagId) => this.store.tagById(tagId)),
             ),
-            time: this.timeLabel(occurrence),
+            time: this.timeLabel(occurrence, dated),
           })),
         ),
     );
   }
 
-  private timeLabel(occurrence: Occurrence) {
+  private timeLabel(occurrence: Occurrence, dated: boolean) {
     const hasTime =
       occurrence.item.due_at &&
       strIncludes('T')(occurrence.item.due_at) &&
       !occurrence.item.due_at.endsWith('T00:00:00.000Z');
-    return hasTime
-      ? occurrence.at.toLocaleString(this.locale, {
-          month: 'short',
-          day: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        })
-      : occurrence.at.toLocaleDateString(this.locale, { month: 'short', day: 'numeric' });
+    if (hasTime) {
+      return occurrence.at.toLocaleString(this.locale, {
+        ...(dated ? { month: 'short', day: 'numeric' } : {}),
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+    return dated ? occurrence.at.toLocaleDateString(this.locale, { month: 'short', day: 'numeric' }) : '';
   }
 
   protected toggleTag = (tagId: string) => this.store.filterTag.set(this.store.filterTag() === tagId ? null : tagId);

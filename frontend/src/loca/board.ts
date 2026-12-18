@@ -7,4 +7,5 @@ export const board = {
     nothingScheduled: 'Nichts geplant.',
     today: 'Heute',
   },
+  toggleComplete: 'Erledigt umschalten',
 };

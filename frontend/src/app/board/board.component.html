@@ -25,13 +25,23 @@
           [class.done]="!!row.occurrence.item.completed_at"
         >
           @if (row.occurrence.item.type === 'todo') {
-            <input
-              type="checkbox"
-              [checked]="!!row.occurrence.item.completed_at"
+            <button
+              class="occ-check"
+              data-testId="occ-check"
+              aria-label="{{ labels.toggleComplete }}"
+              [attr.aria-pressed]="!!row.occurrence.item.completed_at"
               (click)="toggleComplete(row.occurrence.item)"
-            />
+            >
+              @if (row.occurrence.item.completed_at) {
+                <svg lucideSquareCheck [size]="28"></svg>
+              } @else {
+                <svg lucideSquare [size]="28"></svg>
+              }
+            </button>
           }
-          <span class="time">{{ row.time }}</span>
+          @if (row.time) {
+            <span class="time">{{ row.time }}</span>
+          }
           <span class="fb-dot" [style.background]="row.memberColor"></span>
           <span class="title fb-grow">{{ row.occurrence.item.title }}</span>
           @for (tag of row.tags; track tag.id) {
