@@ -12,49 +12,121 @@ exports[`AppComponent > renders 1`] = `
         time#date#shortTime
       </span>
       <span
-        class="fb-brand"
+        class="fb-brand fb-grow"
       >
         Familienboard
       </span>
-      <div
-        class="fb-members"
-      >
-        <button
-          class="fb-member-chip"
-          data-testid="member-button"
-        >
-          <span
-            class="fb-dot"
-          />
-          nam1 
-        </button>
-        <button
-          class="fb-member-chip active"
-          data-testid="member-button"
-        >
-          <span
-            class="fb-dot"
-          />
-          nam2 
-        </button>
-        <button
-          class="fb-btn-icon"
-          data-testid="member-button-add"
-        >
-          +
-        </button>
-      </div>
       <button
         aria-label="Einstellungen"
         class="fb-btn-icon"
         data-testid="settings-button"
       >
-         ⚙ 
+        <svg
+          lucideSettings=""
+        />
       </button>
     </header>
-    <main>
-      <fb-board />
-    </main>
+    <div
+      class="fb-list-h fb-grow"
+    >
+      <nav
+        class="fb-sidenav"
+      >
+        <button
+          aria-label="Übersicht"
+          class="fb-btn-icon selected"
+          data-testid="nav-dashboard"
+        >
+          <svg
+            lucideHouse=""
+          />
+        </button>
+        <button
+          aria-label="Personen"
+          class="fb-btn-icon"
+          data-testid="nav-members"
+        >
+          <svg
+            lucideUsersRound=""
+          />
+        </button>
+      </nav>
+      <main
+        class="fb-grow"
+      >
+        <fb-board />
+      </main>
+    </div>
+    <div
+      class="toasts fb-list-v fb-gap-sm"
+    >
+      <div
+        class="toast"
+      >
+        toast#t1
+      </div>
+    </div>
+  </fb-app>
+</mock-render>
+`;
+
+exports[`AppComponent > switching to members  > renders 1`] = `
+<mock-render>
+  <fb-app>
+    <header
+      class="fb-topbar"
+    >
+      <span
+        class="fb-clock"
+      >
+        time#date#shortTime
+      </span>
+      <span
+        class="fb-brand fb-grow"
+      >
+        Familienboard
+      </span>
+      <button
+        aria-label="Einstellungen"
+        class="fb-btn-icon"
+        data-testid="settings-button"
+      >
+        <svg
+          lucideSettings=""
+        />
+      </button>
+    </header>
+    <div
+      class="fb-list-h fb-grow"
+    >
+      <nav
+        class="fb-sidenav"
+      >
+        <button
+          aria-label="Übersicht"
+          class="fb-btn-icon"
+          data-testid="nav-dashboard"
+        >
+          <svg
+            lucideHouse=""
+          />
+        </button>
+        <button
+          aria-label="Personen"
+          class="fb-btn-icon selected"
+          data-testid="nav-members"
+        >
+          <svg
+            lucideUsersRound=""
+          />
+        </button>
+      </nav>
+      <main
+        class="fb-grow"
+      >
+        <fb-members />
+      </main>
+    </div>
     <div
       class="toasts fb-list-v fb-gap-sm"
     >
@@ -71,58 +143,7 @@ exports[`AppComponent > renders 1`] = `
 exports[`AppComponent > when idle > renders 1`] = `
 <mock-render>
   <fb-app>
-    <header
-      class="fb-topbar"
-    >
-      <span
-        class="fb-clock"
-      >
-        time#date#shortTime
-      </span>
-      <span
-        class="fb-brand"
-      >
-        Familienboard
-      </span>
-      <div
-        class="fb-members"
-      >
-        <button
-          class="fb-member-chip"
-          data-testid="member-button"
-        >
-          <span
-            class="fb-dot"
-          />
-          nam1 
-        </button>
-        <button
-          class="fb-member-chip active"
-          data-testid="member-button"
-        >
-          <span
-            class="fb-dot"
-          />
-          nam2 
-        </button>
-        <button
-          class="fb-btn-icon"
-          data-testid="member-button-add"
-        >
-          +
-        </button>
-      </div>
-      <button
-        aria-label="Einstellungen"
-        class="fb-btn-icon"
-        data-testid="settings-button"
-      >
-         ⚙ 
-      </button>
-    </header>
-    <main>
-      <fb-slideshow />
-    </main>
+    <fb-slideshow />
     <div
       class="toasts fb-list-v fb-gap-sm"
     >
@@ -139,64 +160,13 @@ exports[`AppComponent > when idle > renders 1`] = `
 exports[`AppComponent > when idle > when nighttime > renders 1`] = `
 <mock-render>
   <fb-app>
-    <header
-      class="fb-topbar"
+    <div
+      class="night-clock fb-center"
     >
-      <span
-        class="fb-clock"
-      >
+      <span>
         time#date#shortTime
       </span>
-      <span
-        class="fb-brand"
-      >
-        Familienboard
-      </span>
-      <div
-        class="fb-members"
-      >
-        <button
-          class="fb-member-chip"
-          data-testid="member-button"
-        >
-          <span
-            class="fb-dot"
-          />
-          nam1 
-        </button>
-        <button
-          class="fb-member-chip active"
-          data-testid="member-button"
-        >
-          <span
-            class="fb-dot"
-          />
-          nam2 
-        </button>
-        <button
-          class="fb-btn-icon"
-          data-testid="member-button-add"
-        >
-          +
-        </button>
-      </div>
-      <button
-        aria-label="Einstellungen"
-        class="fb-btn-icon"
-        data-testid="settings-button"
-      >
-         ⚙ 
-      </button>
-    </header>
-    <main>
-      <div
-        class="night-clock fb-center"
-      >
-        <span>
-          time#date#shortTime
-        </span>
-      </div>
-    </main>
+    </div>
     <div
       class="toasts fb-list-v fb-gap-sm"
     >

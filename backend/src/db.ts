@@ -149,6 +149,20 @@ export function upsertMember(input: {
   return db.prepare("SELECT * FROM members WHERE id = ?").get(id) as MemberDto;
 }
 
+/**
+ * Hard delete: removes the member and every item owned by them. Owned items'
+ * substeps and tag links cascade with the item rows. Unassigned items
+ * (person_id IS NULL) and other members' data are untouched. Returns false
+ * when the member does not exist (callers treat that as a no-op for sync).
+ */
+export function deleteMember(id: string): boolean {
+  const existing = db.prepare("SELECT 1 FROM members WHERE id = ?").get(id);
+  if (!existing) return false;
+  db.prepare("DELETE FROM items WHERE person_id = ?").run(id);
+  db.prepare("DELETE FROM members WHERE id = ?").run(id);
+  return true;
+}
+
 // ---- tags ----
 
 export function upsertTag(input: { id?: string; name: string; color?: string }): TagDto {

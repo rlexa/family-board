@@ -15,6 +15,17 @@
   font-family: var(--fb-font-mono);
 }
 
+// Left nav rail — same surface treatment as the topbar, vertical instead of
+// horizontal. Icon buttons switch the main view (dashboard / members).
+.fb-sidenav {
+  @extend %bar-v;
+  gap: var(--fb-space-s);
+  padding: var(--fb-space-sm);
+  background: var(--fb-clr-surface);
+  border-right: var(--fb-border-w) solid var(--fb-clr-border);
+  font-family: var(--fb-font-mono);
+}
+
 .fb-clock {
   font-size: var(--fb-size-xl);
   font-weight: 700;
@@ -27,19 +38,11 @@
   letter-spacing: 0.04em;
 }
 
-.fb-members {
-  @extend %bar-h;
-  @extend %wrap;
-  margin-left: auto;
-  gap: var(--fb-space-s);
-}
-
 // Text buttons render terminal-style: the label wrapped in dim brackets,
 // e.g. "[ Anna ]" / "[ OK ]". Transparent at rest, no background fills, no
 // special colors, and no accent hover tint for now — selection (.active) is
 // expressed by bold weight and brighter brackets; hover only brightens the
 // brackets one step (neutral).
-.fb-member-chip,
 .fb-chip {
   display: inline-flex;
   align-items: center;

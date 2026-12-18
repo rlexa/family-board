@@ -1,46 +1,61 @@
 @let isIdle = isIdle$ | async;
 @let isNightTime = isNightTime$ | async;
-@let memberId = memberId$ | async;
 @let time = time$ | async;
 
-<header class="fb-topbar">
-  <span class="fb-clock">{{ time | date: 'shortTime' }}</span>
-  <span class="fb-brand">{{ labels.brand }}</span>
-  <div class="fb-members">
-    @for (member of members(); track member.id) {
-      <button
-        class="fb-member-chip"
-        data-testId="member-button"
-        [class.active]="memberId === member.id"
-        (click)="setMemberId(member.id)"
-      >
-        <span class="fb-dot" [style.background]="member.color"></span>{{ member.name }}
-      </button>
-    }
-    <button class="fb-btn-icon" data-testId="member-button-add" (click)="addMember()">+</button>
-  </div>
-  <button
-    class="fb-btn-icon"
-    data-testId="settings-button"
-    aria-label="{{ labels.settings }}"
-    [class.selected]="isSettingsOpen()"
-    (click)="openSettings()"
-  >
-    ⚙
-  </button>
-</header>
-
-<main>
-  @if (isNightTime && isIdle) {
+@if (isIdle) {
+  @if (isNightTime) {
     <div class="night-clock fb-center">
       <span>{{ time | date: 'shortTime' }}</span>
     </div>
-  } @else if (isIdle) {
-    <fb-slideshow />
   } @else {
-    <fb-board />
+    <fb-slideshow />
   }
-</main>
+} @else {
+  <header class="fb-topbar">
+    <span class="fb-clock">{{ time | date: 'shortTime' }}</span>
+    <span class="fb-brand fb-grow">{{ labels.brand }}</span>
+    <button
+      class="fb-btn-icon"
+      data-testId="settings-button"
+      aria-label="{{ labels.settings }}"
+      [class.selected]="isSettingsOpen()"
+      (click)="openSettings()"
+    >
+      <svg lucideSettings [size]="32"></svg>
+    </button>
+  </header>
+
+  <div class="fb-list-h fb-grow">
+    <nav class="fb-sidenav">
+      <button
+        class="fb-btn-icon"
+        data-testId="nav-dashboard"
+        aria-label="{{ labels.dashboard }}"
+        [class.selected]="view() === 'dashboard'"
+        (click)="setView('dashboard')"
+      >
+        <svg lucideHouse [size]="32"></svg>
+      </button>
+      <button
+        class="fb-btn-icon"
+        data-testId="nav-members"
+        aria-label="{{ labels.members }}"
+        [class.selected]="view() === 'members'"
+        (click)="setView('members')"
+      >
+        <svg lucideUsersRound [size]="32"></svg>
+      </button>
+    </nav>
+
+    <main class="fb-grow">
+      @if (view() === 'members') {
+        <fb-members />
+      } @else {
+        <fb-board />
+      }
+    </main>
+  </div>
+}
 
 <div class="toasts fb-list-v fb-gap-sm">
   @for (toast of toasts(); track toast.id) {

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import type { ItemDto, MemberDto, SubstepDto, SyncOpDto } from "../src/types.js";
 
 // Hermetic: temp DB before the app module reads config.
 const tmp = mkdtempSync(path.join(tmpdir(), "family-board-test-"));
@@ -98,6 +99,63 @@ test("invalid ops are rejected, not fatal", async () => {
   const body = await res.json();
   assert.equal(body.applied.length, 0);
   assert.equal(body.rejected.length, 1);
+});
+
+test("member.delete cascades owned items, spares others", async () => {
+  const memberId = "m-cascade";
+  const otherId = "m-other";
+  const sync = async (ops: SyncOpDto[]) => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/sync",
+      payload: { deviceId: "test-device", ops },
+    });
+    assert.equal(res.statusCode, 200);
+    return res.json();
+  };
+
+  await sync([
+    { kind: "member.upsert", opId: "op-c-m1", payload: { id: memberId, name: "Cascade" } },
+    { kind: "member.upsert", opId: "op-c-m2", payload: { id: otherId, name: "Other" } },
+    {
+      kind: "item.upsert",
+      opId: "op-c-i1",
+      payload: { id: "i-owned", type: "todo", title: "Owned", person_id: memberId },
+    },
+    { kind: "substep.upsert", opId: "op-c-s1", payload: { itemId: "i-owned", title: "Sub", position: 0 } },
+    {
+      kind: "item.upsert",
+      opId: "op-c-i2",
+      payload: { id: "i-unassigned", type: "todo", title: "Unassigned" },
+    },
+    {
+      kind: "item.upsert",
+      opId: "op-c-i3",
+      payload: { id: "i-other", type: "todo", title: "Other's", person_id: otherId },
+    },
+  ]);
+
+  const del = await sync([{ kind: "member.delete", opId: "op-c-del", payload: { id: memberId } }]);
+  assert.equal(del.applied.length, 1);
+  assert.equal(del.rejected.length, 0);
+
+  const state = await (await app.inject("/api/state")).json();
+  const memberIds = state.members.map((member: MemberDto) => member.id);
+  assert.ok(!memberIds.includes(memberId), "deleted member is gone");
+  assert.ok(memberIds.includes(otherId), "other member is untouched");
+
+  const itemIds = state.items.map((item: ItemDto) => item.id);
+  assert.ok(!itemIds.includes("i-owned"), "owned item cascade-deleted");
+  assert.ok(itemIds.includes("i-unassigned"), "unassigned item untouched");
+  assert.ok(itemIds.includes("i-other"), "other member's item untouched");
+
+  const substepItemIds = state.substeps.map((substep: SubstepDto) => substep.item_id);
+  assert.ok(!substepItemIds.includes("i-owned"), "substep cascaded with its item");
+
+  // A fresh op for the already-deleted member is a no-op, still marked applied.
+  const replay = await sync([{ kind: "member.delete", opId: "op-c-del-2", payload: { id: memberId } }]);
+  assert.equal(replay.applied.length, 1);
+  assert.equal(replay.rejected.length, 0);
 });
 
 test("state ETag returns 304 when unchanged", async () => {

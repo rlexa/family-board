@@ -140,6 +140,22 @@ export class Store {
     });
   }
 
+  removeMemberLocal(id: string) {
+    // Mirror the server cascade: hard-delete the member and every item they
+    // own (with their substeps and tag links). Unassigned items are untouched.
+    const ownedIds = new Set(
+      this.items()
+        .filter((item) => item.person_id === id)
+        .map((item) => item.id),
+    );
+    this.members.update((list) => list.filter((member) => member.id !== id));
+    this.items.update((list) => list.filter((item) => item.person_id !== id));
+    if (ownedIds.size > 0) {
+      this.substeps.update((list) => list.filter((substep) => !ownedIds.has(substep.item_id)));
+      this.itemTags.update((list) => list.filter((link) => !ownedIds.has(link.item_id)));
+    }
+  }
+
   upsertTagLocal(tag: TagDto) {
     this.tags.update((list) => {
       const idx = list.findIndex((candidate) => candidate.id === tag.id);

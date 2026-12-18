@@ -5,7 +5,9 @@
 The NAS must not be polled aggressively. Every client holds **one SSE
 connection** to `/api/events`. The server pushes `changed` pings after any
 mutation; the client then performs a single conditional fetch of `/api/state`
-(`ETag`/`If-None-Match` → `304` when unchanged). Additional refreshes happen
+(`ETag`/`If-None-Match` → `304` when unchanged). The ETag is **session-only** —
+never persisted across reloads, because a cold store cannot honour a 304;
+every fresh page load pays one full snapshot fetch. Additional refreshes happen
 only on app focus and on user wake/touch. Safety net: if SSE is down, one
 refresh per ~10 minutes max.
 
@@ -37,9 +39,21 @@ different items) this is acceptable.
 
 ### Deletes and tombstones
 
-Deletes set `items.deleted = 1` instead of removing the row, so other clients
-learn about the deletion through `/api/state`. Tombstones are kept forever
-(fine at family scale).
+Item deletes set `items.deleted = 1` instead of removing the row, so other
+clients learn about the deletion through `/api/state`. Tombstones are kept
+forever (fine at family scale).
+
+`member.delete` is different: it **hard-deletes** the member and every item
+they own (substeps and tag links cascade with the item rows). No tombstone is
+left for member-owned items — the client store mirrors the cascade locally, so
+the deleted items disappear from all views without a tombstone round-trip.
+Unassigned items (`person_id = NULL`) and other members' data are untouched.
+The op stays idempotent: replaying it for an unknown id is a no-op.
+
+Note on multi-member events: `items.person_id` is a single column (with
+`ON DELETE SET NULL` for item deletes), so an item can only ever have one
+owner. "Events shared between several members" cannot exist in this schema and
+is not a deletion concern.
 
 ## Recurrence
 

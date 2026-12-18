@@ -1,0 +1,38 @@
+@let target = deleteTarget();
+
+<section class="members fb-list-h fb-wrap fb-gap-md">
+  <button class="member-tile member-tile-add" data-testId="member-button-add" (click)="addMember()">
+    <svg lucidePlus [size]="32"></svg>
+  </button>
+  @for (member of members(); track member.id) {
+    <div class="member-tile" data-testId="member-tile">
+      <span class="fb-dot" [style.background]="member.color"></span>{{ member.name }}
+      <button
+        class="member-tile-trash"
+        data-testId="member-button-delete"
+        aria-label="{{ labels.deleteMember }}"
+        (click)="requestDelete(member)"
+      >
+        <svg lucideTrash [size]="20"></svg>
+      </button>
+    </div>
+  }
+</section>
+
+@if (target) {
+  <div class="backdrop fb-center" (click)="cancelDelete()">
+    <div class="dialog fb-list-v fb-gap-m fb-pad-xl" (click)="$event.stopPropagation()">
+      <h2>{{ labels.deleteMember }}</h2>
+      <p>{{ target.name }}</p>
+      <p>{{ labels.deleteMemberConfirm }}</p>
+      <div class="actions fb-bar-h fb-gap-sm fb-marg-t-s">
+        <button type="button" class="fb-chip" data-testId="member-delete-confirm" (click)="confirmDelete()">
+          {{ actions.delete }}
+        </button>
+        <button type="button" class="fb-chip" data-testId="member-delete-cancel" (click)="cancelDelete()">
+          {{ actions.cancel }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -9,9 +9,9 @@ import { DiStateReload } from './state-reload.di.js';
 
 /**
  * Conditional fetch of the full snapshot (`ETag`/`If-None-Match` → `304` when
- * unchanged). The ETag lives in the `DiStateEtag` token (persisted via the
- * cache service) and is only refreshed on a 200 response; a 304 keeps the
- * previous one.
+ * unchanged). The ETag is session-scoped (`DiStateEtag`, never persisted —
+ * see the token docs) and is only refreshed on a 200 response; a 304 keeps
+ * the previous one.
  */
 export const DiStateRequest = new InjectionToken<Observable<StableBusyErrorBody<SnapshotDto>>>('State request.', {
   providedIn: 'root',

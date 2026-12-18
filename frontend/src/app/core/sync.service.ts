@@ -18,6 +18,7 @@ import {
   Subject,
   Subscription,
   switchMap,
+  take,
   tap,
 } from 'rxjs';
 import { translations } from '../../loca/index.js';
@@ -80,7 +81,11 @@ export class SyncService {
 
   /** Serialized drain pipeline: read queue → POST → delete applied ops. */
   private drainOnce$(): Observable<void> {
+    // take(1): grab the current device id once so the source completes. A live
+    // BehaviorSubject never completes, which would pin concatMap's first drain
+    // forever and stop later enqueued ops from flushing while online.
     return this.deviceId.pipe(
+      take(1),
       switchMap((deviceId) => allOps$().pipe(map((ops) => ({ deviceId, ops })))),
       switchMap(({ deviceId, ops }) => (ops.length ? this.api.invoke(sync, { body: { deviceId, ops } }) : of(null))),
       switchMap((res) => {

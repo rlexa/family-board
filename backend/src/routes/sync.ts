@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import {
   completeItem,
   deleteItem,
+  deleteMember,
   deleteSubstep,
   markApplied,
   nowIso,
@@ -39,6 +40,13 @@ function applyOp(op: SyncOpDto): void {
         color: str(p.color),
         avatar: p.avatar === null ? null : str(p.avatar) ?? undefined,
       });
+      break;
+    }
+    case "member.delete": {
+      const id = str(p.id);
+      if (!id) throw new Error("member.delete requires payload.id");
+      // Idempotent: an unknown id is a no-op, still marked applied.
+      deleteMember(id);
       break;
     }
     case "tag.upsert": {

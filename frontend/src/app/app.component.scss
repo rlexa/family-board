@@ -1,3 +1,11 @@
+// App shell: the host is a full-viewport column so the content row (sidenav +
+// main) grabs all remaining space below the topbar.
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
 .night-clock {
   height: 80vh;
   font-family: var(--fb-font-mono);

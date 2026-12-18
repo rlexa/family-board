@@ -1,0 +1,56 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`MembersComponent > renders 1`] = `
+<mock-render>
+  <fb-members>
+    <section
+      class="members fb-list-h fb-wrap fb-gap-md"
+    >
+      <button
+        class="member-tile member-tile-add"
+        data-testid="member-button-add"
+      >
+        <svg
+          lucidePlus=""
+        />
+      </button>
+      <div
+        class="member-tile"
+        data-testid="member-tile"
+      >
+        <span
+          class="fb-dot"
+        />
+        nam1 
+        <button
+          aria-label="Person löschen"
+          class="member-tile-trash"
+          data-testid="member-button-delete"
+        >
+          <svg
+            lucideTrash=""
+          />
+        </button>
+      </div>
+      <div
+        class="member-tile"
+        data-testid="member-tile"
+      >
+        <span
+          class="fb-dot"
+        />
+        nam2 
+        <button
+          aria-label="Person löschen"
+          class="member-tile-trash"
+          data-testid="member-button-delete"
+        >
+          <svg
+            lucideTrash=""
+          />
+        </button>
+      </div>
+    </section>
+  </fb-members>
+</mock-render>
+`;

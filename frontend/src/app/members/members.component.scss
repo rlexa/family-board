@@ -1,0 +1,74 @@
+// Member tiles: one box per person, first tile is the add-member action.
+// Same brutalist treatment as the chips — surface-2 fill, thick border that
+// only strengthens on hover, mono type.
+.members {
+  align-content: flex-start;
+}
+
+.member-tile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fb-space-xs);
+  min-inline-size: 8rem;
+  padding: var(--fb-space-sm) var(--fb-space-md);
+  background: var(--fb-clr-surface-2);
+  border: var(--fb-border-w) solid var(--fb-clr-border);
+  border-radius: var(--fb-radius-s);
+  color: var(--fb-clr-text);
+  font-family: var(--fb-font-mono);
+  font-size: var(--fb-size-m);
+
+  &:hover {
+    border-color: var(--fb-clr-border-strong);
+  }
+}
+
+// Add tile is now a centered lucide plus icon, not text.
+.member-tile-add {
+  justify-content: center;
+}
+
+// Trash affordance pinned to the tile's top-right corner; quiet at rest,
+// brightens to full text on hover.
+.member-tile-trash {
+  position: absolute;
+  inset-block-start: var(--fb-space-xs);
+  inset-inline-end: var(--fb-space-xs);
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--fb-clr-text-dim);
+
+  &:hover {
+    color: var(--fb-clr-text);
+  }
+}
+
+// Delete-confirmation modal — same backdrop/dialog treatment as settings and
+// edit-item.
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--fb-clr-backdrop);
+  z-index: 10;
+}
+
+.dialog {
+  background: var(--fb-clr-surface-2);
+  border: var(--fb-border-w) solid var(--fb-clr-border-strong);
+  border-radius: var(--fb-radius-m);
+  width: min(420px, 92vw);
+
+  h2 {
+    margin: 0;
+    font-size: var(--fb-size-xl);
+  }
+
+  p {
+    margin: 0;
+    color: var(--fb-clr-text-muted);
+  }
+}

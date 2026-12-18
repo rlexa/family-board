@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { db, transaction, upsertMember } from "../db.js";
+import { db, deleteMember, transaction, upsertMember } from "../db.js";
 import { broadcastChanged } from "../sse.js";
 import type { MemberDto } from "../types.js";
 
@@ -42,8 +42,8 @@ export function registerMemberRoutes(app: FastifyInstance): void {
   });
 
   app.delete<{ Params: { id: string } }>("/api/members/:id", (req, reply) => {
-    const info = transaction(() => db.prepare("DELETE FROM members WHERE id = ?").run(req.params.id));
-    if (info.changes === 0) return reply.code(404).send({ error: "not found" });
+    const deleted = transaction(() => deleteMember(req.params.id));
+    if (!deleted) return reply.code(404).send({ error: "not found" });
     broadcastChanged({ source: "rest", route: "members.delete" });
     return { ok: true };
   });

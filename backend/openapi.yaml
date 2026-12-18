@@ -359,7 +359,9 @@ paths:
       tags: [api]
       operationId: deleteMember
       summary: Delete a member
-      description: Items referencing the member keep their row; person_id is set to null.
+      description: |-
+        Items owned by the member are cascade-deleted (their substeps and tag links go
+        with them). Unassigned items and other members' data are untouched.
       responses:
         "200":
           description: Deletion recorded.
@@ -759,6 +761,7 @@ components:
       type: string
       enum:
         - member.upsert
+        - member.delete
         - tag.upsert
         - item.upsert
         - item.patch
@@ -771,7 +774,7 @@ components:
       type: object
       description: |-
         A single client mutation. payload is kind-specific:
-        member.upsert {name, id?, color?, avatar?}; tag.upsert {name, id?, color?};
+        member.upsert {name, id?, color?, avatar?}; member.delete {id}; tag.upsert {name, id?, color?};
         item.upsert {title, id?, type?, notes?, person_id?, due_at?, recurrence?,
         completed_at?, tags? (tag ids)}; item.patch {id, ...partial item fields};
         item.delete {id}; item.complete {id, completedAt? (ISO or null)};
