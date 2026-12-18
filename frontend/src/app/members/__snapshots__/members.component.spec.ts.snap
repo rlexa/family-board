@@ -34,7 +34,7 @@ exports[`MembersComponent > renders 1`] = `
         nam1 
         <button
           aria-label="Person löschen"
-          class="member-tile-trash"
+          class="fb-btn-icon"
           data-testid="member-button-delete"
         >
           <svg
@@ -61,7 +61,7 @@ exports[`MembersComponent > renders 1`] = `
         nam2 
         <button
           aria-label="Person löschen"
-          class="member-tile-trash"
+          class="fb-btn-icon"
           data-testid="member-button-delete"
         >
           <svg

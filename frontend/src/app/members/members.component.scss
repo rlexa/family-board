@@ -84,21 +84,6 @@
   mask-repeat: no-repeat;
 }
 
-// Trash affordance: a quiet icon button in the tile's flex row after the name;
-// brightens to full text on hover.
-.member-tile-trash {
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  background: transparent;
-  border: none;
-  color: var(--fb-clr-text-dim);
-
-  &:hover {
-    color: var(--fb-clr-text);
-  }
-}
-
 // Avatar picker dialog: one circle per available avatar, the first being the
 // "none" option; the selected one gets the accent border.
 .avatar-option {

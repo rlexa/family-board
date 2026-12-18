@@ -35,12 +35,12 @@
         }</button
       >{{ member.name }}
       <button
-        class="member-tile-trash"
+        class="fb-btn-icon"
         data-testId="member-button-delete"
         aria-label="{{ labels.deleteMember }}"
         (click)="requestDelete(member)"
       >
-        <svg lucideTrash [size]="20"></svg>
+        <svg lucideTrash [size]="32"></svg>
       </button>
     </div>
   }
