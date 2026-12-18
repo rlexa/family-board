@@ -13,6 +13,9 @@ photos/
 *.db-wal
 *.db-shm
 
+# deploy artifacts
+deploy/
+
 # local config and misc
 .env
 .git

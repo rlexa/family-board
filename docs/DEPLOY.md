@@ -8,14 +8,19 @@ of RAM anyway.)
 
 ## Build (dev machine)
 
-```sh
-docker compose build
-docker save -o family-board.tar family-calendar-family-board:latest
+Run the top-level script — it builds the image and writes the tar into the
+gitignored `deploy/` folder:
+
+```powershell
+.\deploy.ps1
 ```
+
+(Equivalent manual steps: `docker build -t family-calendar-family-board:latest -f backend/Dockerfile .` then
+`docker save -o deploy/family-board.tar family-calendar-family-board:latest`.)
 
 ## Ship to the NAS
 
-In File Station, upload `family-board.tar` to `docker/family-board/`.
+In File Station, upload `deploy/family-board.tar` to `docker/family-board/`.
 
 ## First run (Container Manager, all GUI)
 
@@ -53,7 +58,7 @@ In File Station, upload `family-board.tar` to `docker/family-board/`.
 
 ## Updates (all GUI)
 
-1. Build + `docker save` on the dev machine; overwrite `family-board.tar`
+1. Run `.\deploy.ps1` on the dev machine; overwrite `family-board.tar`
    via File Station.
 2. Container Manager → Image → Action → **Import** — same tar; it replaces
    the `family-calendar-family-board:latest` tag.
