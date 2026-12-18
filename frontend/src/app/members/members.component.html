@@ -32,8 +32,8 @@
 </section>
 
 @if (addOpen()) {
-  <div class="backdrop fb-center" (click)="closeAdd()">
-    <form class="dialog fb-list-v fb-gap-m fb-pad-xl" (ngSubmit)="submitAdd()" (click)="$event.stopPropagation()">
+  <div class="backdrop fb-center">
+    <form class="dialog fb-list-v fb-gap-m fb-pad-xl" (ngSubmit)="submitAdd()">
       <h2>{{ labels.addMember }}</h2>
       <label class="fb-list-v fb-gap-xs">
         {{ labels.fieldName }}

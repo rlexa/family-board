@@ -1,5 +1,5 @@
-<div class="backdrop fb-center" (click)="cancelled.emit()">
-  <form class="dialog fb-list-v fb-gap-m fb-pad-xl" (ngSubmit)="save()" (click)="$event.stopPropagation()">
+<div class="backdrop fb-center">
+  <form class="dialog fb-list-v fb-gap-m fb-pad-xl" (ngSubmit)="save()">
     <h2>{{ item() ? labels.headingEdit : labels.headingNew }}</h2>
 
     <label class="fb-list-v fb-gap-xs">
