@@ -52,7 +52,7 @@ exports[`EditItemComponent > renders 1`] = `
         <label
           class="fb-list-v fb-gap-xs"
         >
-           Fällig am/Uhrzeit 
+           Fällig am/Uhrzeit (optional) 
           <input
             type="datetime-local"
           />

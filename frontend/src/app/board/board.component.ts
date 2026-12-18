@@ -17,7 +17,7 @@ import {
   dateToIso,
 } from '../shared/date/index.js';
 import { coalesce, compose } from '../shared/fp/index.js';
-import { strIncludes } from '../shared/str/index.js';
+import { strCompare, strIncludes } from '../shared/str/index.js';
 import { EditItemComponent } from './edit-item.component.js';
 
 /** Upcoming-window endpoints: tomorrow morning through next week evening. */
@@ -31,6 +31,14 @@ interface BoardRow {
   occurrence: Occurrence;
   tags: TagDto[];
   time: string;
+}
+
+/** A board row for an item without a due date — open-ended, no time to show. */
+interface UndatedRow {
+  item: ItemDto;
+  key: string;
+  memberColor: string;
+  tags: TagDto[];
 }
 
 @Component({
@@ -58,6 +66,20 @@ export class BoardComponent {
   protected readonly upcoming = computed(() =>
     this.rows(tomorrowMorning(new Date()), nextWeekEvening(new Date()), true),
   );
+  /** Open-ended items without a due date (simple todos), alphabetical by title. */
+  protected readonly undated = computed(() =>
+    arraySort((left: UndatedRow, right: UndatedRow) => strCompare(left.item.title, right.item.title))(
+      this.store
+        .activeItems()
+        .filter((item) => item.due_at === null && this.store.passesFilters(item))
+        .map((item) => ({
+          item,
+          key: item.id,
+          memberColor: this.colorFor(item.person_id),
+          tags: this.tagsFor(item),
+        })),
+    ),
+  );
 
   /**
    * Occurrences in the range, each bundled with its display data. Template
@@ -75,15 +97,21 @@ export class BoardComponent {
         .flatMap((item) =>
           occurrencesInRange(item, start, end).map((occurrence) => ({
             key: occurrence.item.id + dateToIso(occurrence.at),
-            memberColor: coalesce('#4b5563')(this.store.memberById(occurrence.item.person_id)?.color),
+            memberColor: this.colorFor(occurrence.item.person_id),
             occurrence,
-            tags: arrayFilterNotEmpty(
-              (this.store.tagsForItem().get(item.id) ?? []).map((tagId) => this.store.tagById(tagId)),
-            ),
+            tags: this.tagsFor(item),
             time: this.timeLabel(occurrence, dated),
           })),
         ),
     );
+  }
+
+  private colorFor(personId: string | null): string {
+    return coalesce('#4b5563')(this.store.memberById(personId)?.color);
+  }
+
+  private tagsFor(item: ItemDto): TagDto[] {
+    return arrayFilterNotEmpty((this.store.tagsForItem().get(item.id) ?? []).map((tagId) => this.store.tagById(tagId)));
   }
 
   private timeLabel(occurrence: Occurrence, dated: boolean) {

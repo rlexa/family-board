@@ -71,6 +71,39 @@
         <p class="empty">{{ labels.schedule.nothingComingUp }}</p>
       }
     </div>
+
+    <div class="fb-list-v">
+      <h2>{{ labels.schedule.undated }}</h2>
+      @for (row of undated(); track row.key) {
+        <div
+          class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
+          [class.done]="!!row.item.completed_at"
+        >
+          @if (row.item.type === 'todo') {
+            <button
+              class="occ-check"
+              data-testId="occ-check-undated"
+              aria-label="{{ labels.toggleComplete }}"
+              [attr.aria-pressed]="!!row.item.completed_at"
+              (click)="toggleComplete(row.item)"
+            >
+              @if (row.item.completed_at) {
+                <svg lucideSquareCheck [size]="28"></svg>
+              } @else {
+                <svg lucideSquare [size]="28"></svg>
+              }
+            </button>
+          }
+          <span class="fb-dot" [style.background]="row.memberColor"></span>
+          <span class="title fb-grow">{{ row.item.title }}</span>
+          @for (tag of row.tags; track tag.id) {
+            <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
+          }
+        </div>
+      } @empty {
+        <p class="empty">{{ labels.schedule.nothingUndated }}</p>
+      }
+    </div>
   </div>
 </section>
 
