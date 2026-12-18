@@ -6,16 +6,15 @@ exports[`AppComponent > renders 1`] = `
     <header
       class="fb-topbar"
     >
-      <span
+      <button
         class="fb-clock"
+        data-testid="clock"
       >
         time#date#shortTime
-      </span>
-      <span
-        class="fb-brand fb-grow"
-      >
-        Familienboard
-      </span>
+      </button>
+      <div
+        class="fb-grow"
+      />
       <button
         aria-label="Einstellungen"
         class="fb-btn-icon"
@@ -76,16 +75,15 @@ exports[`AppComponent > switching to members  > renders 1`] = `
     <header
       class="fb-topbar"
     >
-      <span
+      <button
         class="fb-clock"
+        data-testid="clock"
       >
         time#date#shortTime
-      </span>
-      <span
-        class="fb-brand fb-grow"
-      >
-        Familienboard
-      </span>
+      </button>
+      <div
+        class="fb-grow"
+      />
       <button
         aria-label="Einstellungen"
         class="fb-btn-icon"

@@ -5,7 +5,7 @@ import { translations } from '../loca/index.js';
 import { BoardComponent } from './board/board.component.js';
 import { Store } from './core/store.js';
 import { SyncService } from './core/sync.service.js';
-import { DiIsIdle } from './di/is-idle.di.js';
+import { DiIsIdle, DiTriggerIdle } from './di/is-idle.di.js';
 import { DiIsNightTime } from './di/is-night-time.di.js';
 import { DiTime } from './di/time.di.js';
 import { FbAppWatchDirective } from './fb-app-watch.directive.js';
@@ -32,6 +32,7 @@ import { SlideshowComponent } from './slideshow/slideshow.component.js';
 export class AppComponent {
   private readonly store = inject(Store);
   private readonly syncService = inject(SyncService);
+  private readonly triggerIdle$ = inject(DiTriggerIdle);
   protected readonly isIdle$ = inject(DiIsIdle);
   protected readonly isNightTime$ = inject(DiIsNightTime);
   protected readonly time$ = inject(DiTime);
@@ -58,5 +59,9 @@ export class AppComponent {
 
   protected closeSettings() {
     this.isSettingsOpen.set(false);
+  }
+
+  protected enterIdle() {
+    this.triggerIdle$.next();
   }
 }

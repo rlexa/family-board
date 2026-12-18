@@ -2,11 +2,11 @@ import { DatePipe } from '@angular/common';
 import { signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { MockBuilder, ngMocks } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { AppComponent } from './app.component.js';
 import { Store } from './core/store.js';
 import { SyncService } from './core/sync.service.js';
-import { DiIsIdle } from './di/is-idle.di.js';
+import { DiIsIdle, DiTriggerIdle } from './di/is-idle.di.js';
 import { DiIsNightTime } from './di/is-night-time.di.js';
 import { DiTime } from './di/time.di.js';
 import { MockedComponentFixtureWithSignalInputs, mockRenderWithSignalInputs } from './unit-test-util/index.js';
@@ -16,6 +16,7 @@ describe('AppComponent', () => {
 
   const isIdle$ = new BehaviorSubject(false);
   const isNightTime$ = new BehaviorSubject(false);
+  const triggerIdle$ = new Subject<void>();
 
   beforeEach(async () => {
     await MockBuilder(AppComponent)
@@ -26,6 +27,7 @@ describe('AppComponent', () => {
       })
       .mock(SyncService)
       .mock(DiIsIdle, isIdle$)
+      .mock(DiTriggerIdle, triggerIdle$)
       .mock(DiIsNightTime, isNightTime$)
       .mock(DiTime, of('time' as any));
 
@@ -40,6 +42,15 @@ describe('AppComponent', () => {
   it(`renders`, () => expect(fixture).toMatchSnapshot());
 
   it(`starts sync`, () => expect(ngMocks.findInstance(SyncService).start).toHaveBeenCalled());
+
+  describe(`clicking the clock `, () => {
+    beforeEach(() => {
+      vi.spyOn(triggerIdle$, 'next');
+      fixture.debugElement.query(By.css('button[data-testId="clock"]')).triggerEventHandler('click', {});
+    });
+
+    it(`triggers idle`, () => expect(triggerIdle$.next).toHaveBeenCalled());
+  });
 
   describe(`switching to members `, () => {
     beforeEach(() => {

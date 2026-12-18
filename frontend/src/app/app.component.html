@@ -12,8 +12,8 @@
   }
 } @else {
   <header class="fb-topbar">
-    <span class="fb-clock">{{ time | date: 'shortTime' }}</span>
-    <span class="fb-brand fb-grow">{{ labels.brand }}</span>
+    <button class="fb-clock" data-testId="clock" (click)="enterIdle()">{{ time | date: 'shortTime' }}</button>
+    <div class="fb-grow"></div>
     <button
       class="fb-btn-icon"
       data-testId="settings-button"

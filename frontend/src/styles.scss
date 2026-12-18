@@ -27,15 +27,13 @@
 }
 
 .fb-clock {
+  background: transparent;
+  border: none;
+  color: inherit;
   font-size: var(--fb-size-xl);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-.fb-brand {
-  color: var(--fb-clr-text-muted);
-  font-size: var(--fb-size-s);
-  letter-spacing: 0.04em;
+  text-align: left;
 }
 
 // Text buttons render terminal-style: the label wrapped in dim brackets,
