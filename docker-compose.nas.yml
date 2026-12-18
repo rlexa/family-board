@@ -4,7 +4,7 @@
 # so the memory cap is honored by plain Compose and Container Manager.
 services:
   family-board:
-    image: family-calendar-family-board:latest
+    image: family-board:latest
     ports:
       - "${PORT:-8080}:8080"
     environment:
@@ -20,4 +20,15 @@ services:
       # Point this at your NAS photo folder (read-only):
       - ${PHOTO_DIR:-./photos}:/photos:ro
     mem_limit: 300m
+    restart: unless-stopped
+  # TLS front so phones can install the app as a PWA (Chrome requires HTTPS).
+  # Needs deploy/certs/ + Caddyfile uploaded first - see docs/DEPLOY.md.
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "${HTTPS_PORT:-8443}:8443"
+    volumes:
+      - ./certs:/certs:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    mem_limit: 64m
     restart: unless-stopped
