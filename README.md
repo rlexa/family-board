@@ -32,6 +32,9 @@ npm start            # http://localhost:4200 (loads .env; proxies /api to API_PO
 docker compose up -d --build
 ```
 
+On the NAS the image is built on the dev machine, shipped via File Station,
+and imported/run through Container Manager's GUI — see `docs/DEPLOY.md`.
+
 Environment (docker-compose.yml / .env):
 
 | Var | Default | Meaning |

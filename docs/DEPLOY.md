@@ -1,57 +1,69 @@
 # Deploying to the NAS
 
-The runtime container is tiny (idle RSS ~40 MB, heap capped at 256 MB via
-`NODE_OPTIONS`), so it runs comfortably on a 1 GB Synology. **Do not build
-the image on the NAS**: the frontend build stage (`npm ci` + `ng build`)
-spikes well past 1 GB and would OOM a small box. Build on a dev machine or
-CI, then transfer the image.
+The image is built on the dev machine and shipped to the NAS as a tar via
+File Station. On the NAS, Container Manager imports the tar and runs it as a
+project — no SSH, no registry, no scheduled tasks. (Container Manager has no
+Dockerfile build feature, and the frontend build stage would spike past 1 GB
+of RAM anyway.)
 
 ## Build (dev machine)
 
 ```sh
-docker compose build          # or: docker build -f backend/Dockerfile -t family-board .
+docker compose build
+docker save -o family-board.tar family-calendar-family-board:latest
 ```
 
-The runtime stage prunes devDependencies (`npm prune --omit=dev`), so the
-image carries only `dist/` + production deps (~44 MB of app code). Total
-image size is ~380 MB — most of that is the `node:22-bookworm-slim` base,
-which is fine on disk; only runtime RAM matters on a small box. (If disk
-ever gets tight, an Alpine base would cut it roughly in half, but bookworm
-is the safer choice for the better-sqlite3 native binding.)
+## Ship to the NAS
 
-## Transfer to the NAS
+In File Station, upload `family-board.tar` to `docker/family-board/`.
 
-Option A — save/load over SSH:
+## First run (Container Manager, all GUI)
 
-```sh
-docker save family-calendar-family-board:latest | ssh user@nas docker load
-```
+1. **Image** tab → Action → **Import** → Add from file → pick
+   `/volume1/docker/family-board/family-board.tar` (on the NAS). Import via
+   the *Image* tab — importing through the *Container* tab fails with
+   "No command specified".
+2. **Project** tab → **Create**:
+   - Name: `family-board`, Path: `/volume1/docker/family-board`
+   - Source — paste (absolute paths, so no `.env` is needed):
 
-Option B — push to a registry the NAS can pull from, then
-`docker compose up -d` with an `image:` instead of `build:`.
+   ```yaml
+   services:
+     family-board:
+       image: family-calendar-family-board:latest
+       container_name: family-board
+       ports:
+         - "8080:8080"          # change the host side if 8080 is taken
+       environment:
+         PORT: "8080"
+         DB_PATH: /data/family-board.db
+         PHOTO_DIR: /photos
+         STATIC_DIR: /app/static
+         NODE_OPTIONS: "--max-old-space-size=256"
+       volumes:
+         - ./data:/data
+         - /volume1/photos/carousel:/photos:ro   # your photo folder
+       mem_limit: 300m
+       restart: unless-stopped
+   ```
 
-On the NAS, start with:
+3. Finish the wizard, start the project. The app answers at
+   `http://<nas>:8080`. The `data/` folder (SQLite) is created inside the
+   project directory and survives restarts.
 
-```sh
-docker compose up -d          # no --build
-```
+## Updates (all GUI)
 
-Point `PHOTO_DIR` at the NAS photo folder (read-only mount) and keep
-`./data` for the SQLite database.
+1. Build + `docker save` on the dev machine; overwrite `family-board.tar`
+   via File Station.
+2. Container Manager → Image → Action → **Import** — same tar; it replaces
+   the `family-calendar-family-board:latest` tag.
+3. Project → `family-board` → Details → **YAML Configurations** → deploy.
+   Compose detects the new image and recreates the container; the SQLite DB
+   and photos survive in the mounted volumes.
 
 ## Resource guardrails
 
-`docker-compose.yml` sets:
-
 - `NODE_OPTIONS: --max-old-space-size=256` — caps the V8 heap so Node never
-  tries to grab a large one on a small machine.
-- `deploy.resources.limits.memory: 300M` — a runaway process can't take the
-  NAS down. If your DSM's Compose version rejects `deploy` outside swarm
-  mode, use the legacy `mem_limit: 300m` instead.
-
-## Update flow
-
-1. Bump the tag (or reuse `latest`) and rebuild off-NAS.
-2. Transfer the image again (`docker save | ssh ... docker load`).
-3. `docker compose up -d` on the NAS recreates the container; the SQLite
-   DB and photos survive in the mounted volumes.
+  grabs a large one on a small machine.
+- `mem_limit: 300m` — legacy key, honored by plain Compose and Container
+  Manager (`deploy.resources` is Swarm-only syntax and ignored otherwise).

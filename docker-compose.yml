@@ -17,8 +17,7 @@ services:
       - ./data:/data
       # Point this at your NAS photo folder (read-only):
       - ${PHOTO_DIR:-./photos}:/photos:ro
-    deploy:
-      resources:
-        limits:
-          memory: 300M
+    # Legacy key — honored by plain Compose and Container Manager; the
+    # Swarm-only `deploy.resources` equivalent is ignored outside swarm.
+    mem_limit: 300m
     restart: unless-stopped

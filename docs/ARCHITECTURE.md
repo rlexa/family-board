@@ -57,6 +57,8 @@ Idle/night behavior is implemented in the PWA itself (no motion sensor).
 
 ## Deployment
 
-`docker compose up -d --build` on the Synology (Container Manager can use the
-same compose file). Volumes: `./data` for SQLite, a NAS photo folder mounted
-read-only at `/photos`.
+The image is built on the dev machine, shipped to the NAS as a tar via File
+Station, and imported + run through Container Manager's GUI (Image → Import,
+Project with a compose YAML — no builds or scheduled tasks on the NAS).
+Volumes: `./data` for SQLite, a NAS photo folder mounted read-only at
+`/photos`. See `docs/DEPLOY.md`.

@@ -1,0 +1,23 @@
+# NAS variant: runs an image built on the dev machine and dropped here
+# (see docs/DEPLOY.md). `image:` instead of `build:` so nothing is compiled
+# on the NAS, and `mem_limit` instead of `deploy.resources` (Swarm-only)
+# so the memory cap is honored by plain Compose and Container Manager.
+services:
+  family-board:
+    image: family-calendar-family-board:latest
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: "8080"
+      DB_PATH: /data/family-board.db
+      PHOTO_DIR: /photos
+      STATIC_DIR: /app/static
+      # Small machines (e.g. 1 GB NAS): cap the V8 heap so Node never
+      # tries to grab a large one. Idle RSS is ~40 MB; 256 MB is plenty.
+      NODE_OPTIONS: "--max-old-space-size=256"
+    volumes:
+      - ./data:/data
+      # Point this at your NAS photo folder (read-only):
+      - ${PHOTO_DIR:-./photos}:/photos:ro
+    mem_limit: 300m
+    restart: unless-stopped
