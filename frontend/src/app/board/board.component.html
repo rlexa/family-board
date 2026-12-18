@@ -142,10 +142,10 @@
   <div class="backdrop fb-center" (click)="cancelDelete()">
     <div class="dialog fb-list-v fb-gap-m fb-pad-xl" (click)="$event.stopPropagation()">
       <h2>{{ labels.deleteItem }}</h2>
-      <p>{{ target.title }}</p>
+      <p class="title">{{ target.title }}</p>
       <p>{{ labels.deleteItemConfirm }}</p>
       <div class="actions fb-bar-h fb-gap-sm fb-marg-t-s">
-        <button type="button" class="fb-chip" data-testId="occ-delete-confirm" (click)="confirmDelete()">
+        <button #deleteConfirm type="button" class="fb-chip" data-testId="occ-delete-confirm" (click)="confirmDelete()">
           {{ actions.delete }}
         </button>
         <button type="button" class="fb-chip" data-testId="occ-delete-cancel" (click)="cancelDelete()">

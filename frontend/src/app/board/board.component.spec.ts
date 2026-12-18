@@ -59,6 +59,13 @@ describe('BoardComponent', () => {
       expect(fixture.debugElement.query(By.css('[data-testId="occ-delete-confirm"]'))).toBeTruthy();
     });
 
+    it(`focuses the delete-confirm button when the modal opens`, () => {
+      clickTrash();
+      fixture.detectChanges();
+      const button = fixture.debugElement.query(By.css('[data-testId="occ-delete-confirm"]'));
+      expect(button.nativeElement).toBe(document.activeElement);
+    });
+
     it(`confirming tombstones locally and enqueues item.delete`, () => {
       clickTrash();
       fixture.detectChanges();

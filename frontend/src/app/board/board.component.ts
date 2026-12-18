@@ -1,4 +1,4 @@
-import { Component, LOCALE_ID, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, LOCALE_ID, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { LucideSquare, LucideSquareCheck, LucideTrash } from '@lucide/angular';
 import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
 import type { TagDto } from 'generated-sources/family-board/models/tag-dto';
@@ -52,6 +52,8 @@ export class BoardComponent {
   private readonly store = inject(Store);
   private readonly syncService = inject(SyncService);
 
+  private readonly deleteConfirm = viewChild<ElementRef<HTMLButtonElement>>('deleteConfirm');
+
   protected readonly labels = translations.board;
   protected readonly actions = translations.edit.action;
   protected readonly editing = signal<ItemDto | null>(null);
@@ -84,6 +86,17 @@ export class BoardComponent {
         })),
     ),
   );
+
+  constructor() {
+    // Focus the delete-confirm button once the confirmation dialog has rendered.
+    effect(() => {
+      if (!this.deleteTarget()) return;
+      const button = this.deleteConfirm();
+      if (button) {
+        button.nativeElement.focus();
+      }
+    });
+  }
 
   /**
    * Occurrences in the range, each bundled with its display data. Template

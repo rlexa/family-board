@@ -1,7 +1,32 @@
 .columns {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  // minmax(0, 1fr): plain 1fr tracks take their auto min (min-content), so a
+  // long title widens its column and squeezes the others. This keeps the
+  // tracks at the available width and forces the title to ellipsis instead.
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  // Grid items default to min-width: auto (min-content) and would overflow
+  // the fixed tracks; clamp them so ellipsis kicks in at the track width.
+  > * {
+    min-width: 0;
+  }
   gap: 1.5rem;
+}
+
+@media (max-width: 700px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Item titles are single-line with an ellipsis wherever they appear —
+// occurrence rows and the delete-confirmation dialog. Used in more than one
+// context, so the rule stays flat (STYLING §6); row-specific typography is
+// nested under .occ below. In the rows, overflow: hidden also zeroes the
+// flex item's automatic minimum size so it shrinks below its content width.
+.title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .occ {
@@ -94,11 +119,5 @@
   p {
     margin: 0;
     color: var(--fb-clr-text-muted);
-  }
-}
-
-@media (max-width: 700px) {
-  .columns {
-    grid-template-columns: 1fr;
   }
 }
