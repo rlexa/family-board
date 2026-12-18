@@ -7,7 +7,7 @@ import { DiPhotos } from '../di/photos-request.di.js';
 import { FbApplyPipe } from '../shared/pipe/apply/apply.pipe.js';
 import { MockedComponentFixtureWithSignalInputs, mockRenderWithSignalInputs } from '../unit-test-util/index.js';
 import { SlideshowComponent } from './slideshow.component.js';
-import { photoNameToUrl } from './slideshow.js';
+import { photoIndex$, photoNameToUrl } from './slideshow.js';
 
 const rotateMs = 15_000;
 
@@ -27,6 +27,7 @@ describe('SlideshowComponent', () => {
     await MockBuilder(SlideshowComponent).mock(DiPhotos, photos$).keep(FbApplyPipe);
 
     photos$.next(null);
+    photoIndex$.next(0);
     fixture = mockRenderWithSignalInputs(SlideshowComponent, {});
     fixture.detectChanges();
   });
@@ -53,6 +54,21 @@ describe('SlideshowComponent', () => {
 
     it(`rotates through the photos`, () => {
       vi.advanceTimersByTime(rotateMs);
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('img')).attributes['src']).toBe(photoNameToUrl('nam2'));
+
+      vi.advanceTimersByTime(rotateMs);
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('img')).attributes['src']).toBe(photoNameToUrl('nam1'));
+    });
+
+    it(`keeps the last photo when the slideshow restarts`, () => {
+      vi.advanceTimersByTime(rotateMs);
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('img')).attributes['src']).toBe(photoNameToUrl('nam2'));
+
+      fixture.destroy();
+      fixture = mockRenderWithSignalInputs(SlideshowComponent, {});
       fixture.detectChanges();
       expect(fixture.debugElement.query(By.css('img')).attributes['src']).toBe(photoNameToUrl('nam2'));
 

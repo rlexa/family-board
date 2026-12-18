@@ -1,18 +1,19 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FbApplyPipe } from 'app/shared/pipe/apply/apply.pipe.js';
-import { interval, map, startWith } from 'rxjs';
+import { interval, map, scan, startWith, tap } from 'rxjs';
 import { translations } from '../../loca/index.js';
 import { DiPhotos } from '../di/photos-request.di.js';
 import { combineLatestInObject } from '../shared/rxjs/combine-latest-in-object.js';
-import { photoNameToUrl } from './slideshow.js';
+import { photoIndex$, photoNameToUrl } from './slideshow.js';
 
 const rotateMs = 15_000;
 
 /**
  * Idle photo slideshow: pulls the NAS photo list once, then rotates
  * through the cached images. No network requests while idle beyond the
- * occasional list refresh when the board is touched again.
+ * occasional list refresh when the board is touched again. Restarts keep
+ * the last photo within one page session (see `photoIndex$`).
  */
 @Component({
   selector: 'fb-slideshow',
@@ -24,8 +25,9 @@ export class SlideshowComponent {
   private readonly photos$ = inject(DiPhotos);
 
   private readonly index$ = interval(rotateMs).pipe(
-    map((next) => next + 1),
-    startWith(0),
+    startWith(photoIndex$.value),
+    scan((index) => index + 1),
+    tap((index) => photoIndex$.next(index)),
   );
 
   protected readonly current$ = combineLatestInObject({
