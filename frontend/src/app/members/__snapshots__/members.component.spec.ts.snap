@@ -7,6 +7,7 @@ exports[`MembersComponent > renders 1`] = `
       class="members fb-list-h fb-wrap fb-gap-md"
     >
       <button
+        aria-label="Neue Person"
         class="member-tile member-tile-add"
         data-testid="member-button-add"
       >
@@ -18,8 +19,11 @@ exports[`MembersComponent > renders 1`] = `
         class="member-tile"
         data-testid="member-tile"
       >
-        <span
-          class="fb-dot"
+        <input
+          aria-label="Farbe"
+          class="member-tile-color"
+          data-testid="member-color"
+          type="color"
         />
         nam1 
         <button
@@ -36,8 +40,11 @@ exports[`MembersComponent > renders 1`] = `
         class="member-tile"
         data-testid="member-tile"
       >
-        <span
-          class="fb-dot"
+        <input
+          aria-label="Farbe"
+          class="member-tile-color"
+          data-testid="member-color"
+          type="color"
         />
         nam2 
         <button

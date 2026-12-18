@@ -29,6 +29,33 @@
   justify-content: center;
 }
 
+// Fat color dot: a native color input dressed as a round swatch. Tapping it
+// opens the browser's picker; committing re-enqueues member.upsert.
+.member-tile-color {
+  appearance: none;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  padding: 0;
+  border: var(--fb-border-w) solid var(--fb-clr-border-strong);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  &::-webkit-color-swatch {
+    border: none;
+    border-radius: 50%;
+  }
+
+  &::-moz-color-swatch {
+    border: none;
+    border-radius: 50%;
+  }
+}
+
 // Trash affordance pinned to the tile's top-right corner; quiet at rest,
 // brightens to full text on hover.
 .member-tile-trash {
@@ -65,6 +92,21 @@
   h2 {
     margin: 0;
     font-size: var(--fb-size-xl);
+  }
+
+  label {
+    font-family: var(--fb-font-mono);
+    font-size: var(--fb-size-s);
+    color: var(--fb-clr-text-muted);
+  }
+
+  input {
+    background: var(--fb-clr-bg);
+    color: var(--fb-clr-text);
+    border: var(--fb-border-w) solid var(--fb-clr-border-strong);
+    border-radius: var(--fb-radius-s);
+    padding: 0.45rem 0.6rem;
+    font: inherit;
   }
 
   p {

@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { LucidePlus, LucideTrash } from '@lucide/angular';
 import type { MemberDto } from 'generated-sources/family-board/models/member-dto';
 import { translations } from '../../loca/index.js';
@@ -6,45 +7,76 @@ import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';
 import { dateToIso } from '../shared/date/stringify.js';
 import { compose } from '../shared/fp/compose.js';
-import { WindowService } from '../shared/service/window/window.service.js';
 import { strNonNull, strTrim } from '../shared/str/index.js';
 
 const asTrimmedString = compose(strTrim, strNonNull);
+
+/** Mirrors the backend default applied to members created without a color. */
+const DEFAULT_MEMBER_COLOR = '#4b6cb7';
 
 @Component({
   selector: 'fb-members',
   templateUrl: './members.component.html',
   styleUrl: './members.component.scss',
-  imports: [LucidePlus, LucideTrash],
+  imports: [FormsModule, LucidePlus, LucideTrash],
 })
 export class MembersComponent {
   private readonly store = inject(Store);
   private readonly syncService = inject(SyncService);
-  private readonly windowService = inject(WindowService);
+
+  private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
 
   protected readonly members = this.store.members;
   protected readonly labels = translations.app;
   protected readonly actions = translations.edit.action;
 
+  /** Add-member modal open state + pending name input. */
+  protected readonly addOpen = signal(false);
+  protected readonly newName = signal('');
+
   /** Member awaiting delete confirmation (null = modal closed). */
   protected readonly deleteTarget = signal<MemberDto | null>(null);
 
-  protected addMember() {
-    const name = asTrimmedString(this.windowService.prompt(translations.app.addMember));
+  constructor() {
+    // Focus the name field once the add modal has rendered.
+    effect(() => {
+      if (!this.addOpen()) return;
+      const input = this.nameInput();
+      if (input) {
+        input.nativeElement.focus();
+      }
+    });
+  }
+
+  protected openAdd() {
+    this.addOpen.set(true);
+  }
+
+  protected closeAdd() {
+    this.addOpen.set(false);
+    this.newName.set('');
+  }
+
+  protected submitAdd() {
+    const name = asTrimmedString(this.newName());
     if (!name) return;
     const member = {
       avatar: null,
-      color: '#4b6cb7',
+      color: DEFAULT_MEMBER_COLOR,
       created_at: dateToIso(new Date()),
       id: crypto.randomUUID(),
       name,
     };
     this.store.upsertMemberLocal(member);
-    this.syncService.enqueue('member.upsert', {
-      color: member.color,
-      id: member.id,
-      name: member.name,
-    });
+    // Color stays unset on the wire — the backend applies its own default.
+    this.syncService.enqueue('member.upsert', { id: member.id, name: member.name });
+    this.closeAdd();
+  }
+
+  /** Color dot committed — optimistic local update + sync enqueue. */
+  protected setColor(member: MemberDto, color: string) {
+    this.store.upsertMemberLocal({ ...member, color });
+    this.syncService.enqueue('member.upsert', { color, id: member.id, name: member.name });
   }
 
   protected requestDelete(member: MemberDto) {

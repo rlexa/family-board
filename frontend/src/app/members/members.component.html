@@ -1,12 +1,24 @@
 @let target = deleteTarget();
 
 <section class="members fb-list-h fb-wrap fb-gap-md">
-  <button class="member-tile member-tile-add" data-testId="member-button-add" (click)="addMember()">
+  <button
+    class="member-tile member-tile-add"
+    data-testId="member-button-add"
+    aria-label="{{ labels.addMember }}"
+    (click)="openAdd()"
+  >
     <svg lucidePlus [size]="32"></svg>
   </button>
   @for (member of members(); track member.id) {
     <div class="member-tile" data-testId="member-tile">
-      <span class="fb-dot" [style.background]="member.color"></span>{{ member.name }}
+      <input
+        type="color"
+        class="member-tile-color"
+        data-testId="member-color"
+        aria-label="{{ labels.colorMember }}"
+        [value]="member.color"
+        (change)="setColor(member, $any($event.target).value)"
+      />{{ member.name }}
       <button
         class="member-tile-trash"
         data-testId="member-button-delete"
@@ -18,6 +30,31 @@
     </div>
   }
 </section>
+
+@if (addOpen()) {
+  <div class="backdrop fb-center" (click)="closeAdd()">
+    <form class="dialog fb-list-v fb-gap-m fb-pad-xl" (ngSubmit)="submitAdd()" (click)="$event.stopPropagation()">
+      <h2>{{ labels.addMember }}</h2>
+      <label class="fb-list-v fb-gap-xs">
+        {{ labels.fieldName }}
+        <input
+          #nameInput
+          required
+          maxlength="10"
+          data-testId="member-input-name"
+          [value]="newName()"
+          (input)="newName.set($any($event.target).value)"
+        />
+      </label>
+      <div class="actions fb-bar-h fb-gap-sm fb-marg-t-s">
+        <button type="submit" class="fb-chip active" data-testId="member-add-save">{{ actions.save }}</button>
+        <button type="button" class="fb-chip" data-testId="member-add-cancel" (click)="closeAdd()">
+          {{ actions.cancel }}
+        </button>
+      </div>
+    </form>
+  </div>
+}
 
 @if (target) {
   <div class="backdrop fb-center" (click)="cancelDelete()">
