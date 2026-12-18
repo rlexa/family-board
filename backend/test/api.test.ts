@@ -101,6 +101,46 @@ test("invalid ops are rejected, not fatal", async () => {
   assert.equal(body.rejected.length, 1);
 });
 
+test("member names are unique case-insensitively", async () => {
+  const sync = async (ops: SyncOpDto[]) => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/sync",
+      payload: { deviceId: "test-device", ops },
+    });
+    assert.equal(res.statusCode, 200);
+    return res.json();
+  };
+
+  const created = await sync([{ kind: "member.upsert", opId: "op-u-1", payload: { id: "m-u", name: "Unique" } }]);
+  assert.equal(created.applied.length, 1);
+
+  // Another member claiming the same name in a different case is rejected.
+  const dup = await sync([{ kind: "member.upsert", opId: "op-u-2", payload: { id: "m-u2", name: "unique" } }]);
+  assert.equal(dup.applied.length, 0);
+  assert.equal(dup.rejected.length, 1);
+  assert.equal(dup.rejected[0].reason, "member.upsert: name already taken");
+
+  // Re-upserting the same member with its own (differently cased) name stays legal.
+  const own = await sync([{ kind: "member.upsert", opId: "op-u-3", payload: { id: "m-u", name: "UNIQUE" } }]);
+  assert.equal(own.applied.length, 1);
+
+  // REST create refuses the collision with 409.
+  const rest = await app.inject({ method: "POST", url: "/api/members", payload: { name: "UnIque" } });
+  assert.equal(rest.statusCode, 409);
+
+  // A second member exists so a rename can collide with someone else's name.
+  const second = await sync([{ kind: "member.upsert", opId: "op-u-4", payload: { id: "m-u3", name: "Bob" } }]);
+  assert.equal(second.applied.length, 1);
+
+  // REST patch refuses renaming onto another member's name...
+  const patchDup = await app.inject({ method: "PATCH", url: "/api/members/m-u", payload: { name: "Bob" } });
+  assert.equal(patchDup.statusCode, 409);
+  // ...but re-asserting its own name (any casing) stays legal.
+  const patchOwn = await app.inject({ method: "PATCH", url: "/api/members/m-u", payload: { name: "unique" } });
+  assert.equal(patchOwn.statusCode, 200);
+});
+
 test("member.delete cascades owned items, spares others", async () => {
   const memberId = "m-cascade";
   const otherId = "m-other";

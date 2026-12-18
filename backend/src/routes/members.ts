@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { db, deleteMember, transaction, upsertMember } from "../db.js";
+import { db, deleteMember, memberNameTaken, transaction, upsertMember } from "../db.js";
 import { broadcastChanged } from "../sse.js";
 import type { MemberDto } from "../types.js";
 
@@ -12,6 +12,7 @@ export function registerMemberRoutes(app: FastifyInstance): void {
     const body = req.body as Record<string, unknown>;
     const name = typeof body.name === "string" ? body.name.trim() : undefined;
     if (!name) return reply.code(400).send({ error: "name required" });
+    if (memberNameTaken(name)) return reply.code(409).send({ error: "name already taken" });
     const member = transaction(() =>
       upsertMember({
         name,
@@ -29,10 +30,12 @@ export function registerMemberRoutes(app: FastifyInstance): void {
       | MemberDto
       | undefined;
     if (!existing) return reply.code(404).send({ error: "not found" });
+    const name = typeof body.name === "string" ? body.name : existing.name;
+    if (memberNameTaken(name, existing.id)) return reply.code(409).send({ error: "name already taken" });
     const member = transaction(() =>
       upsertMember({
         id: existing.id,
-        name: typeof body.name === "string" ? body.name : existing.name,
+        name,
         color: typeof body.color === "string" ? body.color : existing.color,
         avatar: body.avatar === null ? null : typeof body.avatar === "string" ? body.avatar : existing.avatar,
       }),

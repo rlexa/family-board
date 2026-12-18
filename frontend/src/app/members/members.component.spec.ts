@@ -89,6 +89,34 @@ describe('MembersComponent', () => {
       expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalled();
     });
 
+    it(`rejects an already-taken name`, () => {
+      clickAdd();
+      fixture.detectChanges();
+      typeName('nam1');
+      clickSave();
+      expect(ngMocks.findInstance(Store).upsertMemberLocal).not.toHaveBeenCalled();
+      expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalled();
+      expect(fixture.debugElement.query(By.css('[data-testId="member-error-name-taken"]'))).toBeTruthy();
+    });
+
+    it(`rejects duplicates case-insensitively`, () => {
+      clickAdd();
+      fixture.detectChanges();
+      typeName('NAM1');
+      clickSave();
+      expect(ngMocks.findInstance(Store).upsertMemberLocal).not.toHaveBeenCalled();
+      expect(fixture.debugElement.query(By.css('[data-testId="member-error-name-taken"]'))).toBeTruthy();
+    });
+
+    it(`clears the taken-name error while typing`, () => {
+      clickAdd();
+      fixture.detectChanges();
+      typeName('nam1');
+      clickSave();
+      typeName('fresh');
+      expect(fixture.debugElement.query(By.css('[data-testId="member-error-name-taken"]'))).toBeNull();
+    });
+
     it(`cancel closes the modal without saving`, () => {
       clickAdd();
       fixture.detectChanges();

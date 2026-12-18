@@ -329,6 +329,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponseDto"
+        "409":
+          description: Name already taken by another member (case-insensitive).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDto"
   /api/members/{id}:
     parameters:
       - $ref: "#/components/parameters/MemberId"
@@ -351,6 +357,12 @@ paths:
                 $ref: "#/components/schemas/MemberDto"
         "404":
           description: Unknown member id.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDto"
+        "409":
+          description: Renamed onto a name another member already carries (case-insensitive).
           content:
             application/json:
               schema:

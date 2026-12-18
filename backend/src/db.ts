@@ -150,6 +150,18 @@ export function upsertMember(input: {
 }
 
 /**
+ * True when another member already carries this name — case-insensitive, so
+ * "alex" and "Alex" collide. `exceptId` exempts the member's own row, so
+ * re-upserting a member with its own name stays legal.
+ */
+export function memberNameTaken(name: string, exceptId?: string): boolean {
+  const row = db
+    .prepare("SELECT 1 FROM members WHERE name COLLATE NOCASE = ? AND id <> ?")
+    .get(name, exceptId ?? "");
+  return Boolean(row);
+}
+
+/**
  * Hard delete: removes the member and every item owned by them. Owned items'
  * substeps and tag links cascade with the item rows. Unassigned items
  * (person_id IS NULL) and other members' data are untouched. Returns false

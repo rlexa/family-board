@@ -28,6 +28,16 @@ POST /api/sync
 - The response reports `applied` / `rejected` lists; rejected ops surface a
   toast ("your change could not be saved").
 
+### Validation rejections
+
+Some ops are refused rather than applied when they would break an invariant —
+e.g. `member.upsert` whose name is already carried by **another** member
+(case-insensitive; re-asserting a member's own name stays legal). Rejected ops
+land in `rejected[]` with a `reason` string; the toast fires and the op stays
+in the queue, where it will keep failing until the client fixes or drops it.
+Member names are therefore unique server-side; the add-member modal also
+guards duplicates client-side for immediate feedback.
+
 ### Conflict semantics: last-sync-wins
 
 Deliberately simple: the server is authoritative once online, and a queued op

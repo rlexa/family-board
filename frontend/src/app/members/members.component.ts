@@ -33,6 +33,7 @@ export class MembersComponent {
   /** Add-member modal open state + pending name input. */
   protected readonly addOpen = signal(false);
   protected readonly newName = signal('');
+  protected readonly nameTaken = signal(false);
 
   /** Member awaiting delete confirmation (null = modal closed). */
   protected readonly deleteTarget = signal<MemberDto | null>(null);
@@ -48,6 +49,16 @@ export class MembersComponent {
     });
   }
 
+  private isNameTaken(name: string) {
+    const lowered = name.toLowerCase();
+    return this.members().some((member) => member.name.toLowerCase() === lowered);
+  }
+
+  protected setName(value: string) {
+    this.newName.set(value);
+    this.nameTaken.set(false);
+  }
+
   protected openAdd() {
     this.addOpen.set(true);
   }
@@ -55,11 +66,16 @@ export class MembersComponent {
   protected closeAdd() {
     this.addOpen.set(false);
     this.newName.set('');
+    this.nameTaken.set(false);
   }
 
   protected submitAdd() {
     const name = asTrimmedString(this.newName());
     if (!name) return;
+    if (this.isNameTaken(name)) {
+      this.nameTaken.set(true);
+      return;
+    }
     const member = {
       avatar: null,
       color: DEFAULT_MEMBER_COLOR,

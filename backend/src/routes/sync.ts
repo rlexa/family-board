@@ -5,6 +5,7 @@ import {
   deleteMember,
   deleteSubstep,
   markApplied,
+  memberNameTaken,
   nowIso,
   getStateVersion,
   patchItem,
@@ -34,8 +35,10 @@ function applyOp(op: SyncOpDto): void {
     case "member.upsert": {
       const name = str(p.name);
       if (!name) throw new Error("member.upsert requires payload.name");
+      const id = str(p.id);
+      if (memberNameTaken(name, id)) throw new Error("member.upsert: name already taken");
       upsertMember({
-        id: str(p.id),
+        id,
         name,
         color: str(p.color),
         avatar: p.avatar === null ? null : str(p.avatar) ?? undefined,
