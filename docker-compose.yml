@@ -10,8 +10,15 @@ services:
       DB_PATH: /data/family-board.db
       PHOTO_DIR: /photos
       STATIC_DIR: /app/static
+      # Small machines (e.g. 1 GB NAS): cap the V8 heap so Node never
+      # tries to grab a large one. Idle RSS is ~40 MB; 256 MB is plenty.
+      NODE_OPTIONS: "--max-old-space-size=256"
     volumes:
       - ./data:/data
       # Point this at your NAS photo folder (read-only):
       - ${PHOTO_DIR:-./photos}:/photos:ro
+    deploy:
+      resources:
+        limits:
+          memory: 300M
     restart: unless-stopped

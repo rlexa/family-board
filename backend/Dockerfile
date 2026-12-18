@@ -17,6 +17,8 @@ COPY backend/openapi.yaml ./openapi.yaml
 RUN npm ci
 COPY backend/ ./
 RUN npm run build
+# Runtime only needs production deps; drop devDependencies before copying.
+RUN npm prune --omit=dev
 
 # ---- Stage 3: runtime ----
 FROM node:22-bookworm-slim AS runtime
