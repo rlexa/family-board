@@ -9,6 +9,7 @@ import { SyncService } from '../core/sync.service.js';
 import { dateToIso } from '../shared/date/stringify.js';
 import { compose } from '../shared/fp/compose.js';
 import { strNonNull, strTrim } from '../shared/str/index.js';
+import { uuid } from '../shared/uuid.js';
 
 const asTrimmedString = compose(strTrim, strNonNull);
 
@@ -92,7 +93,7 @@ export class MembersComponent {
       avatar: null,
       color: DEFAULT_MEMBER_COLOR,
       created_at: dateToIso(new Date()),
-      id: crypto.randomUUID(),
+      id: uuid(),
       name,
     };
     this.store.upsertMemberLocal(member);

@@ -29,6 +29,7 @@ import { notNullUndefined } from '../shared/common.js';
 import { dateToIso } from '../shared/date/stringify.js';
 import { AutoDestroy } from '../shared/rxjs/auto-destroy.decorator.js';
 import { stableStream } from '../shared/rxjs/rxjs-stable-stream.js';
+import { uuid } from '../shared/uuid.js';
 import { allOps$, deleteOps$, enqueueOp$, queueSize$ } from './idb.js';
 import { Store } from './store.js';
 
@@ -153,7 +154,7 @@ export class SyncService {
     this.enqueue$
       .pipe(
         switchMap(({ kind, payload }) =>
-          enqueueOp$({ clientTs: dateToIso(new Date()), kind, opId: crypto.randomUUID(), payload }).pipe(
+          enqueueOp$({ clientTs: dateToIso(new Date()), kind, opId: uuid(), payload }).pipe(
             tap(() => {
               this.queueMutated$.next();
               this.drainRequest$.next();

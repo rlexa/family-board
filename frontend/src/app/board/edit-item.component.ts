@@ -11,6 +11,7 @@ import { asDateNonNull, asIso, dateToIso, dateToLocalDatePart, dateToLocalHhMmPa
 import { compose } from '../shared/fp/index.js';
 import { WindowService } from '../shared/service/window/window.service.js';
 import { strNonNull, strTrim } from '../shared/str/index.js';
+import { uuid } from '../shared/uuid.js';
 
 const asTrimmedString = compose(strTrim, strNonNull);
 
@@ -86,7 +87,7 @@ export class EditItemComponent {
     const tag = {
       color: '#2f855a',
       created_at: dateToIso(new Date()),
-      id: crypto.randomUUID(),
+      id: uuid(),
       name,
     };
     this.store.upsertTagLocal(tag);
@@ -102,7 +103,7 @@ export class EditItemComponent {
     const existing = this.store.substepsForItem().get(id) ?? [];
     const substep = {
       done: 0 as const,
-      id: crypto.randomUUID(),
+      id: uuid(),
       item_id: id,
       position: existing.length,
       title,
@@ -149,7 +150,7 @@ export class EditItemComponent {
     if (!title) return;
     const dueAt = this.dueLocal() ? asIso(this.dueLocal()) : null;
     const recurrence = serializeRecurrence(this.freq() || null);
-    const id = this.item()?.id ?? crypto.randomUUID();
+    const id = this.item()?.id ?? uuid();
     const now = dateToIso(new Date());
 
     const item: ItemDto = {

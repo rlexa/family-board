@@ -2,11 +2,12 @@ import { inject, InjectionToken } from '@angular/core';
 import { FbStateSubject } from 'app/shared/rxjs/state-subject.js';
 import { CacheValue } from 'app/shared/storage/cache.service.js';
 import { LocalStorageCacheName } from 'app/shared/storage/local-storage-cache.service.js';
+import { uuid } from 'app/shared/uuid.js';
 import { BehaviorSubject } from 'rxjs';
 
 export const DiDeviceId = new InjectionToken<BehaviorSubject<string>>('Device ID.', {
   providedIn: 'root',
-  factory: () => new FbStateSubject<string>(crypto.randomUUID()),
+  factory: () => new FbStateSubject<string>(uuid()),
 });
 
 export class CachedDeviceId implements CacheValue<string> {

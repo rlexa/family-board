@@ -7,6 +7,7 @@ import type { SubstepDto } from 'generated-sources/family-board/models/substep-d
 import type { TagDto } from 'generated-sources/family-board/models/tag-dto';
 import { arrayFind, arrayIncludes } from '../shared/array/index.js';
 import { dateToIso } from '../shared/date/index.js';
+import { uuid } from '../shared/uuid.js';
 
 @Service()
 export class Store {
@@ -57,7 +58,7 @@ export class Store {
   }
 
   toast(message: string) {
-    const id = crypto.randomUUID();
+    const id = uuid();
     this.toastMessages.set(id, message);
     this.toasts.update((list) => [...list, id]);
     setTimeout(() => {
