@@ -1,6 +1,6 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { ItemDto, MemberDto, SubstepDto, SyncOpDto } from "../src/types.js";
@@ -169,6 +169,15 @@ test("state ETag returns 304 when unchanged", async () => {
 test("photo route rejects path traversal", async () => {
   const res = await app.inject({ method: "GET", url: "/api/photos/..%2Fsecret.txt" });
   assert.equal(res.statusCode, 400);
+});
+
+test("photo route serves the file bytes, not the path", async () => {
+  const bytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  writeFileSync(path.join(tmp, "pic.png"), bytes);
+  const res = await app.inject("/api/photos/pic.png");
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.headers["content-type"], "image/png");
+  assert.deepEqual(res.rawPayload, bytes);
 });
 
 test("REST item CRUD + tombstone delete", async () => {

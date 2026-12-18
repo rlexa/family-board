@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import type { FastifyInstance } from "fastify";
 import { config } from "../config.js";
@@ -71,6 +71,6 @@ export function registerPhotoRoutes(app: FastifyInstance): void {
     const mime =
       ext === ".png" ? "image/png" : ext === ".gif" ? "image/gif" : ext === ".webp" ? "image/webp" : "image/jpeg";
     reply.header("ETag", etag).header("Cache-Control", "public, max-age=3600").type(mime);
-    return reply.send(full);
+    return reply.send(createReadStream(full));
   });
 }

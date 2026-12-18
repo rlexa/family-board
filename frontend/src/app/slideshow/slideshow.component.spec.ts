@@ -44,14 +44,11 @@ describe('SlideshowComponent', () => {
       fixture.detectChanges();
     });
 
-    it(`renders after the first rotation`, () => {
-      vi.advanceTimersByTime(rotateMs);
-      fixture.detectChanges();
-
+    it(`renders immediately with the first photo`, () => {
       expect(fixture).toMatchSnapshot();
       const img = fixture.debugElement.query(By.css('img'));
-      expect(img.attributes['src']).toBe(photoNameToUrl('nam2'));
-      expect(img.attributes['alt']).toBe('nam2');
+      expect(img.attributes['src']).toBe(photoNameToUrl('nam1'));
+      expect(img.attributes['alt']).toBe('nam1');
     });
 
     it(`rotates through the photos`, () => {

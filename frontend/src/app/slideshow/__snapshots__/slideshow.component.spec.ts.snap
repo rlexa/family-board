@@ -16,15 +16,15 @@ exports[`SlideshowComponent > renders the hint without photos 1`] = `
 </mock-render>
 `;
 
-exports[`SlideshowComponent > when photos are available  > renders after the first rotation 1`] = `
+exports[`SlideshowComponent > when photos are available  > renders immediately with the first photo 1`] = `
 <mock-render>
   <fb-slideshow>
     <div
       class="slideshow fb-center"
     >
       <img
-        alt="nam2"
-        src="/api/photos/nam2"
+        alt="nam1"
+        src="/api/photos/nam1"
       />
     </div>
   </fb-slideshow>

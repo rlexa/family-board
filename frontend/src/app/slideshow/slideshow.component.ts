@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FbApplyPipe } from 'app/shared/pipe/apply/apply.pipe.js';
-import { interval, map } from 'rxjs';
+import { interval, map, startWith } from 'rxjs';
 import { translations } from '../../loca/index.js';
 import { DiPhotos } from '../di/photos-request.di.js';
 import { combineLatestInObject } from '../shared/rxjs/combine-latest-in-object.js';
@@ -23,11 +23,14 @@ const rotateMs = 15_000;
 export class SlideshowComponent {
   private readonly photos$ = inject(DiPhotos);
 
-  private readonly index$ = interval(rotateMs);
+  private readonly index$ = interval(rotateMs).pipe(
+    map((next) => next + 1),
+    startWith(0),
+  );
 
   protected readonly current$ = combineLatestInObject({
     photos: this.photos$.pipe(map((ii) => ii?.photos)),
-    index: this.index$.pipe(map((next) => next + 1)),
+    index: this.index$,
   }).pipe(map(({ photos, index }) => (photos?.length ? photos[index % photos.length] : null)));
 
   protected readonly labels = translations.slideshow;
