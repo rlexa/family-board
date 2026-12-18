@@ -1,5 +1,5 @@
 import { Component, LOCALE_ID, computed, inject, signal } from '@angular/core';
-import { LucideSquare, LucideSquareCheck } from '@lucide/angular';
+import { LucideSquare, LucideSquareCheck, LucideTrash } from '@lucide/angular';
 import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
 import type { TagDto } from 'generated-sources/family-board/models/tag-dto';
 import { translations } from '../../loca/index.js';
@@ -45,7 +45,7 @@ interface UndatedRow {
   selector: 'fb-board',
   templateUrl: './board.component.html',
   styleUrl: './board.component.scss',
-  imports: [EditItemComponent, LucideSquare, LucideSquareCheck],
+  imports: [EditItemComponent, LucideSquare, LucideSquareCheck, LucideTrash],
 })
 export class BoardComponent {
   private readonly locale = inject(LOCALE_ID);
@@ -53,8 +53,12 @@ export class BoardComponent {
   private readonly syncService = inject(SyncService);
 
   protected readonly labels = translations.board;
+  protected readonly actions = translations.edit.action;
   protected readonly editing = signal<ItemDto | null>(null);
   protected readonly isEditOpen = signal(false);
+
+  /** Item awaiting delete confirmation (null = modal closed). */
+  protected readonly deleteTarget = signal<ItemDto | null>(null);
   protected readonly filterMember = this.store.filterMember;
   protected readonly filterTag = this.store.filterTag;
   protected readonly members = this.store.members;
@@ -145,5 +149,23 @@ export class BoardComponent {
     const completedAt = item.completed_at ? null : dateToIso(new Date());
     this.store.setCompletedLocal(item.id, completedAt);
     this.syncService.enqueue('item.complete', { completedAt, id: item.id });
+  }
+
+  protected requestDelete(item: ItemDto) {
+    this.deleteTarget.set(item);
+  }
+
+  protected cancelDelete() {
+    this.deleteTarget.set(null);
+  }
+
+  /** Tombstones the item row; a recurring series lives on it, so all its
+   * occurrences vanish with the tombstone. */
+  protected confirmDelete() {
+    const item = this.deleteTarget();
+    if (!item) return;
+    this.store.markDeletedLocal(item.id);
+    this.syncService.enqueue('item.delete', { id: item.id });
+    this.deleteTarget.set(null);
   }
 }

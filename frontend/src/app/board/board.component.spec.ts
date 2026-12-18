@@ -1,0 +1,82 @@
+import { computed, signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
+import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
+import { MockBuilder, ngMocks } from 'ng-mocks';
+import { Store } from '../core/store.js';
+import { SyncService } from '../core/sync.service.js';
+import { MockedComponentFixtureWithSignalInputs, mockRenderWithSignalInputs } from '../unit-test-util/index.js';
+import { BoardComponent } from './board.component.js';
+
+describe('BoardComponent', () => {
+  let fixture: MockedComponentFixtureWithSignalInputs<BoardComponent>;
+
+  vitest.useFakeTimers({ now: new Date('2000-01-01T12:00:00.000') });
+
+  /** One-off todo due at the pinned noon, so the today column renders one row. */
+  const item = {
+    completed_at: null,
+    created_at: '2000-01-01T00:00:00.000Z',
+    deleted: 0,
+    due_at: '2000-01-01T12:00:00.000Z',
+    id: 'i1',
+    notes: '',
+    person_id: null,
+    recurrence: null,
+    title: 'nam1',
+    type: 'todo',
+    updated_at: '2000-01-01T00:00:00.000Z',
+  } satisfies ItemDto;
+
+  beforeEach(async () => {
+    await MockBuilder(BoardComponent)
+      .mock(Store, {
+        activeItems: computed(() => [item]),
+        filterMember: signal<string | null>(null),
+        filterTag: signal<string | null>(null),
+        memberById: () => undefined,
+        members: signal([]),
+        passesFilters: () => true,
+        tags: signal([]),
+        tagsForItem: computed(() => new Map<string, string[]>()),
+      })
+      .mock(SyncService);
+
+    fixture = mockRenderWithSignalInputs(BoardComponent, {});
+    fixture.detectChanges();
+  });
+
+  it(`creates instance`, () => expect(fixture.componentInstance).toBeTruthy());
+
+  it(`renders`, () => expect(fixture).toMatchSnapshot());
+
+  describe(`delete item `, () => {
+    const clickTrash = () =>
+      fixture.debugElement.query(By.css('button[data-testId="occ-button-delete"]')).triggerEventHandler('click', {});
+
+    it(`opens the confirmation modal on trash click`, () => {
+      clickTrash();
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('[data-testId="occ-delete-confirm"]'))).toBeTruthy();
+    });
+
+    it(`confirming tombstones locally and enqueues item.delete`, () => {
+      clickTrash();
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('[data-testId="occ-delete-confirm"]')).triggerEventHandler('click', {});
+      expect(ngMocks.findInstance(Store).markDeletedLocal).toHaveBeenCalledWith('i1');
+      expect(ngMocks.findInstance(SyncService).enqueue).toHaveBeenCalledWith('item.delete', { id: 'i1' });
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('[data-testId="occ-delete-confirm"]'))).toBeNull();
+    });
+
+    it(`cancelling closes the modal without deleting`, () => {
+      clickTrash();
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('[data-testId="occ-delete-cancel"]')).triggerEventHandler('click', {});
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('[data-testId="occ-delete-confirm"]'))).toBeNull();
+      expect(ngMocks.findInstance(Store).markDeletedLocal).not.toHaveBeenCalled();
+      expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalled();
+    });
+  });
+});

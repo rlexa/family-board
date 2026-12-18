@@ -1,0 +1,98 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`BoardComponent > renders 1`] = `
+<mock-render>
+  <fb-board>
+    <section
+      class="board"
+    >
+      <div
+        class="board-controls fb-bar-h fb-wrap fb-gap-sm fb-marg-b-l"
+      >
+        <button
+          class="fb-chip active"
+        >
+           Alle 
+        </button>
+        <button
+          class="fb-chip add"
+        >
+          + Hinzufügen
+        </button>
+      </div>
+      <div
+        class="columns"
+      >
+        <div
+          class="fb-list-v"
+        >
+          <h2>
+            Heute
+          </h2>
+          <div
+            class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
+          >
+            <button
+              aria-label="Erledigt umschalten"
+              aria-pressed="false"
+              class="occ-check"
+              data-testid="occ-check"
+            >
+              <svg
+                lucideSquare=""
+              />
+            </button>
+            <span
+              class="time"
+            >
+              01:00 PM
+            </span>
+            <span
+              class="fb-dot"
+              style="background: rgb(75, 85, 99);"
+            />
+            <span
+              class="title fb-grow"
+            >
+              nam1
+            </span>
+            <button
+              aria-label="Eintrag löschen"
+              class="occ-trash"
+              data-testid="occ-button-delete"
+            >
+              <svg
+                lucideTrash=""
+              />
+            </button>
+          </div>
+        </div>
+        <div
+          class="fb-list-v"
+        >
+          <h2>
+            Nächste 7 Tage
+          </h2>
+          <p
+            class="empty"
+          >
+            Steht nichts an.
+          </p>
+        </div>
+        <div
+          class="fb-list-v"
+        >
+          <h2>
+            Ohne Datum
+          </h2>
+          <p
+            class="empty"
+          >
+            Nichts Offenes.
+          </p>
+        </div>
+      </div>
+    </section>
+  </fb-board>
+</mock-render>
+`;

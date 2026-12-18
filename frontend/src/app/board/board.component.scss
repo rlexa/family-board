@@ -51,8 +51,50 @@
   }
 }
 
+// Trash affordance at the right end of each row — quiet at rest, brightens
+// to full text on hover; opens the delete confirmation.
+.occ-trash {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--fb-clr-text-dim);
+
+  &:hover,
+  &:focus {
+    color: var(--fb-clr-text);
+  }
+}
+
 .empty {
   color: var(--fb-clr-text-dim);
+}
+
+// Delete-confirmation modal — same backdrop/dialog treatment as members and
+// edit-item.
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--fb-clr-backdrop);
+  z-index: 10;
+}
+
+.dialog {
+  background: var(--fb-clr-surface-2);
+  border: var(--fb-border-w) solid var(--fb-clr-border-strong);
+  border-radius: var(--fb-radius-m);
+  width: min(420px, 92vw);
+
+  h2 {
+    margin: 0;
+    font-size: var(--fb-size-xl);
+  }
+
+  p {
+    margin: 0;
+    color: var(--fb-clr-text-muted);
+  }
 }
 
 @media (max-width: 700px) {

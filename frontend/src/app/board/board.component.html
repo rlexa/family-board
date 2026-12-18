@@ -1,3 +1,5 @@
+@let target = deleteTarget();
+
 <section class="board">
   <div class="board-controls fb-bar-h fb-wrap fb-gap-sm fb-marg-b-l">
     <button class="fb-chip" [class.active]="!filterMember()" (click)="filterMember.set(null)">
@@ -47,6 +49,14 @@
           @for (tag of row.tags; track tag.id) {
             <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
           }
+          <button
+            class="occ-trash"
+            data-testId="occ-button-delete"
+            aria-label="{{ labels.deleteItem }}"
+            (click)="requestDelete(row.occurrence.item)"
+          >
+            <svg lucideTrash [size]="20"></svg>
+          </button>
         </div>
       } @empty {
         <p class="empty">{{ labels.schedule.nothingScheduled }}</p>
@@ -66,6 +76,14 @@
           @for (tag of row.tags; track tag.id) {
             <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
           }
+          <button
+            class="occ-trash"
+            data-testId="occ-button-delete"
+            aria-label="{{ labels.deleteItem }}"
+            (click)="requestDelete(row.occurrence.item)"
+          >
+            <svg lucideTrash [size]="20"></svg>
+          </button>
         </div>
       } @empty {
         <p class="empty">{{ labels.schedule.nothingComingUp }}</p>
@@ -99,6 +117,14 @@
           @for (tag of row.tags; track tag.id) {
             <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
           }
+          <button
+            class="occ-trash"
+            data-testId="occ-button-delete-undated"
+            aria-label="{{ labels.deleteItem }}"
+            (click)="requestDelete(row.item)"
+          >
+            <svg lucideTrash [size]="20"></svg>
+          </button>
         </div>
       } @empty {
         <p class="empty">{{ labels.schedule.nothingUndated }}</p>
@@ -109,4 +135,22 @@
 
 @if (isEditOpen()) {
   <fb-edit-item [item]="editing()" (saved)="closeEdit()" (cancelled)="closeEdit()" />
+}
+
+@if (target) {
+  <div class="backdrop fb-center" (click)="cancelDelete()">
+    <div class="dialog fb-list-v fb-gap-m fb-pad-xl" (click)="$event.stopPropagation()">
+      <h2>{{ labels.deleteItem }}</h2>
+      <p>{{ target.title }}</p>
+      <p>{{ labels.deleteItemConfirm }}</p>
+      <div class="actions fb-bar-h fb-gap-sm fb-marg-t-s">
+        <button type="button" class="fb-chip" data-testId="occ-delete-confirm" (click)="confirmDelete()">
+          {{ actions.delete }}
+        </button>
+        <button type="button" class="fb-chip" data-testId="occ-delete-cancel" (click)="cancelDelete()">
+          {{ actions.cancel }}
+        </button>
+      </div>
+    </div>
+  </div>
 }
