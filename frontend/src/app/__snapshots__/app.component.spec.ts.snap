@@ -26,7 +26,7 @@ exports[`AppComponent > renders 1`] = `
       </button>
     </header>
     <div
-      class="fb-list-h fb-grow"
+      class="fb-list-h fb-grow content-row"
     >
       <nav
         class="fb-sidenav"
@@ -95,7 +95,7 @@ exports[`AppComponent > switching to members  > renders 1`] = `
       </button>
     </header>
     <div
-      class="fb-list-h fb-grow"
+      class="fb-list-h fb-grow content-row"
     >
       <nav
         class="fb-sidenav"

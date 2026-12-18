@@ -30,6 +30,8 @@ button {
   cursor: pointer;
 }
 
+// The app shell pins the topbar and sidenav; main is the scroll region.
 main {
   padding: var(--fb-space-l);
+  overflow-y: auto;
 }

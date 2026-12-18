@@ -14,6 +14,9 @@ exports[`BoardComponent > renders 1`] = `
         >
            Alle 
         </button>
+        <div
+          class="fb-grow"
+        />
         <button
           class="fb-chip add"
         >

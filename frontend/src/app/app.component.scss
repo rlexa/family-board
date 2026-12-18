@@ -1,9 +1,17 @@
-// App shell: the host is a full-viewport column so the content row (sidenav +
-// main) grabs all remaining space below the topbar.
+// App shell: the host is a fixed full-viewport column — topbar and content row
+// fill it exactly, so the page itself never scrolls. Scrolling happens inside
+// the row: main scrolls, the sidenav scrolls too (scrollbar hidden).
 :host {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+}
+
+// Content row (sidenav + main): min-height: 0 lets the row shrink to the space
+// left over by the topbar instead of growing with its content and dragging the
+// whole page into scroll.
+.content-row {
+  min-height: 0;
 }
 
 .night-clock {

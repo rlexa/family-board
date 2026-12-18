@@ -16,7 +16,8 @@
 }
 
 // Left nav rail — same surface treatment as the topbar, vertical instead of
-// horizontal. Icon buttons switch the main view (dashboard / members).
+// horizontal. Icon buttons switch the main view (dashboard / members). The
+// rail scrolls when it outgrows the viewport, with the scrollbar hidden.
 .fb-sidenav {
   @extend %bar-v;
   gap: var(--fb-space-s);
@@ -24,6 +25,12 @@
   background: var(--fb-clr-surface);
   border-right: var(--fb-border-w) solid var(--fb-clr-border);
   font-family: var(--fb-font-mono);
+  overflow-y: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .fb-clock {
