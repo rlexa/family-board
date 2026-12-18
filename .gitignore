@@ -16,6 +16,7 @@ data/
 *.db
 *.db-wal
 *.db-shm
+photos/
 
 # env
 .env
