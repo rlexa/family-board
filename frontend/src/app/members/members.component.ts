@@ -1,6 +1,6 @@
 import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucidePlus, LucideTrash } from '@lucide/angular';
+import { LucidePlus, LucideQuestionMark, LucideTrash } from '@lucide/angular';
 import { FbApplyPipe } from 'app/shared/pipe/apply/apply.pipe.js';
 import type { MemberDto } from 'generated-sources/family-board/models/member-dto';
 import { translations } from '../../loca/index.js';
@@ -29,7 +29,7 @@ export const avatarMaskUrl = (name: string) => `url('avatars/${name}.svg')`;
   selector: 'fb-members',
   templateUrl: './members.component.html',
   styleUrl: './members.component.scss',
-  imports: [FbApplyPipe, FormsModule, LucidePlus, LucideTrash],
+  imports: [FbApplyPipe, FormsModule, LucidePlus, LucideQuestionMark, LucideTrash],
 })
 export class MembersComponent {
   private readonly store = inject(Store);

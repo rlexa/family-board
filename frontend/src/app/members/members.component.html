@@ -32,8 +32,11 @@
             [style.background]="member.color"
             [style.--fb-avatar-mask]="member.avatar | fbApply: avatarMaskUrl"
           ></span>
-        }</button
-      >{{ member.name }}
+        } @else {
+          <svg lucideQuestionMark [size]="32"></svg>
+        }
+      </button>
+      {{ member.name }}
       <button
         class="fb-btn-icon"
         data-testId="member-button-delete"

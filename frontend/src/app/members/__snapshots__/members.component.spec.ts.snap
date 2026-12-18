@@ -30,8 +30,11 @@ exports[`MembersComponent > renders 1`] = `
           class="member-tile-avatar"
           data-testid="member-avatar"
         >
+          <svg
+            lucideQuestionMark=""
+          />
         </button>
-        nam1 
+         nam1 
         <button
           aria-label="Person löschen"
           class="fb-btn-icon"
@@ -57,8 +60,11 @@ exports[`MembersComponent > renders 1`] = `
           class="member-tile-avatar"
           data-testid="member-avatar"
         >
+          <svg
+            lucideQuestionMark=""
+          />
         </button>
-        nam2 
+         nam2 
         <button
           aria-label="Person löschen"
           class="fb-btn-icon"

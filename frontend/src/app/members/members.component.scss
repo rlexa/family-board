@@ -55,19 +55,24 @@
   }
 }
 
-// Avatar swatch: bordered circle beside the color dot; shows the chosen
-// avatar masked into the member's color, empty ring when none is set.
+// Avatar swatch: a borderless hit area, visibly bigger than the color dot —
+// the chosen avatar masked into the member's color, or a dim question mark
+// placeholder when none is set.
 .member-tile-avatar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 1.6rem;
-  block-size: 1.6rem;
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
   padding: 0;
   background: transparent;
-  border: var(--fb-border-w) solid var(--fb-clr-border-strong);
-  border-radius: 50%;
+  border: none;
+  color: var(--fb-clr-text-dim);
   cursor: pointer;
+
+  &:hover {
+    color: var(--fb-clr-text);
+  }
 }
 
 // The face silhouette: the SVG serves as a CSS mask (custom property bound in
@@ -75,8 +80,8 @@
 // through the traced shapes only.
 .avatar-glyph {
   display: block;
-  inline-size: 1.2rem;
-  block-size: 1.2rem;
+  inline-size: 2rem;
+  block-size: 2rem;
   mask-image: var(--fb-avatar-mask);
   -webkit-mask-image: var(--fb-avatar-mask);
   mask-size: contain;
