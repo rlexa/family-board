@@ -14,8 +14,8 @@ describe('MembersComponent', () => {
     await MockBuilder(MembersComponent)
       .mock(Store, {
         members: signal([
-          { id: 'm1', color: '#abcdef', name: 'nam1' },
-          { id: 'm2', color: '#fedcba', name: 'nam2' },
+          { avatar: null, color: '#abcdef', id: 'm1', name: 'nam1' },
+          { avatar: null, color: '#fedcba', id: 'm2', name: 'nam2' },
         ] satisfies Partial<MemberDto>[] as MemberDto[]),
       })
       .mock(SyncService);
@@ -140,6 +140,58 @@ describe('MembersComponent', () => {
         id: 'm1',
         name: 'nam1',
       });
+    });
+  });
+
+  describe(`pick avatar `, () => {
+    const clickAvatar = () =>
+      fixture.debugElement.query(By.css('[data-testId="member-avatar"]')).triggerEventHandler('click', {});
+
+    it(`opens the dialog on avatar click`, () => {
+      clickAvatar();
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('[data-testId="member-avatar-none"]'))).toBeTruthy();
+      expect(fixture.debugElement.query(By.css('[data-testId="member-avatar-option"]'))).toBeTruthy();
+    });
+
+    it(`selecting an avatar upserts, enqueues, and closes the dialog`, () => {
+      clickAvatar();
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('[data-testId="member-avatar-option"]')).triggerEventHandler('click', {});
+      expect(ngMocks.findInstance(Store).upsertMemberLocal).toHaveBeenCalledWith(
+        expect.objectContaining({ avatar: 'alex-face', id: 'm1' }),
+      );
+      expect(ngMocks.findInstance(SyncService).enqueue).toHaveBeenCalledWith('member.upsert', {
+        avatar: 'alex-face',
+        id: 'm1',
+        name: 'nam1',
+      });
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('[data-testId="member-avatar-none"]'))).toBeNull();
+    });
+
+    it(`choosing none clears the avatar`, () => {
+      clickAvatar();
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('[data-testId="member-avatar-none"]')).triggerEventHandler('click', {});
+      expect(ngMocks.findInstance(Store).upsertMemberLocal).toHaveBeenCalledWith(
+        expect.objectContaining({ avatar: null, id: 'm1' }),
+      );
+      expect(ngMocks.findInstance(SyncService).enqueue).toHaveBeenCalledWith('member.upsert', {
+        avatar: null,
+        id: 'm1',
+        name: 'nam1',
+      });
+    });
+
+    it(`cancel closes the dialog without saving`, () => {
+      clickAvatar();
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('[data-testId="member-avatar-cancel"]')).triggerEventHandler('click', {});
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('[data-testId="member-avatar-none"]'))).toBeNull();
+      expect(ngMocks.findInstance(Store).upsertMemberLocal).not.toHaveBeenCalled();
+      expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalled();
     });
   });
 

@@ -25,6 +25,12 @@ exports[`MembersComponent > renders 1`] = `
           data-testid="member-color"
           type="color"
         />
+        <button
+          aria-label="Avatar"
+          class="member-tile-avatar"
+          data-testid="member-avatar"
+        >
+        </button>
         nam1 
         <button
           aria-label="Person löschen"
@@ -46,6 +52,12 @@ exports[`MembersComponent > renders 1`] = `
           data-testid="member-color"
           type="color"
         />
+        <button
+          aria-label="Avatar"
+          class="member-tile-avatar"
+          data-testid="member-avatar"
+        >
+        </button>
         nam2 
         <button
           aria-label="Person löschen"

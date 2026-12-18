@@ -56,6 +56,35 @@
   }
 }
 
+// Avatar swatch: bordered circle beside the color dot; shows the chosen
+// avatar masked into the member's color, empty ring when none is set.
+.member-tile-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  padding: 0;
+  background: transparent;
+  border: var(--fb-border-w) solid var(--fb-clr-border-strong);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+// The face silhouette: the SVG serves as a CSS mask (custom property bound in
+// the template), so the element's background — the member's color — shows
+// through the traced shapes only.
+.avatar-glyph {
+  display: block;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  mask-image: var(--fb-avatar-mask);
+  -webkit-mask-image: var(--fb-avatar-mask);
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
+
 // Trash affordance pinned to the tile's top-right corner; quiet at rest,
 // brightens to full text on hover.
 .member-tile-trash {
@@ -71,6 +100,34 @@
 
   &:hover {
     color: var(--fb-clr-text);
+  }
+}
+
+// Avatar picker dialog: one circle per available avatar, the first being the
+// "none" option; the selected one gets the accent border.
+.avatar-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 3.2rem;
+  block-size: 3.2rem;
+  padding: 0;
+  background: transparent;
+  border: var(--fb-border-w) solid var(--fb-clr-border);
+  border-radius: 50%;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--fb-clr-border-strong);
+  }
+
+  &.active {
+    border-color: var(--fb-clr-accent-border);
+  }
+
+  .avatar-glyph {
+    inline-size: 2.4rem;
+    block-size: 2.4rem;
   }
 }
 

@@ -1,5 +1,7 @@
 export const app = {
   addMember: 'Neue Person',
+  avatarMember: 'Avatar',
+  avatarNone: 'Kein Avatar',
   colorMember: 'Farbe',
   dashboard: 'Übersicht',
   deleteMember: 'Person löschen',

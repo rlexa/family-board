@@ -1,6 +1,7 @@
 import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucidePlus, LucideTrash } from '@lucide/angular';
+import { FbApplyPipe } from 'app/shared/pipe/apply/apply.pipe.js';
 import type { MemberDto } from 'generated-sources/family-board/models/member-dto';
 import { translations } from '../../loca/index.js';
 import { Store } from '../core/store.js';
@@ -14,11 +15,21 @@ const asTrimmedString = compose(strTrim, strNonNull);
 /** Mirrors the backend default applied to members created without a color. */
 const DEFAULT_MEMBER_COLOR = '#4b6cb7';
 
+/**
+ * Avatars available under public/avatars (without extension). Public assets
+ * can't be globbed at build time, so this list is maintained by hand — add
+ * an entry when a new traced sprite lands in the folder.
+ */
+const AVATARS = ['alex-face'];
+
+/** Mask URL for an avatar file — the SVG acts as a CSS mask, tinted by the member's color. */
+export const avatarMaskUrl = (name: string) => `url('avatars/${name}.svg')`;
+
 @Component({
   selector: 'fb-members',
   templateUrl: './members.component.html',
   styleUrl: './members.component.scss',
-  imports: [FormsModule, LucidePlus, LucideTrash],
+  imports: [FbApplyPipe, FormsModule, LucidePlus, LucideTrash],
 })
 export class MembersComponent {
   private readonly store = inject(Store);
@@ -29,6 +40,8 @@ export class MembersComponent {
   protected readonly members = this.store.members;
   protected readonly labels = translations.app;
   protected readonly actions = translations.edit.action;
+  protected readonly avatars = AVATARS;
+  protected readonly avatarMaskUrl = avatarMaskUrl;
 
   /** Add-member modal open state + pending name input. */
   protected readonly addOpen = signal(false);
@@ -37,6 +50,9 @@ export class MembersComponent {
 
   /** Member awaiting delete confirmation (null = modal closed). */
   protected readonly deleteTarget = signal<MemberDto | null>(null);
+
+  /** Member whose avatar picker dialog is open (null = dialog closed). */
+  protected readonly avatarTarget = signal<MemberDto | null>(null);
 
   constructor() {
     // Focus the name field once the add modal has rendered.
@@ -93,6 +109,21 @@ export class MembersComponent {
   protected setColor(member: MemberDto, color: string) {
     this.store.upsertMemberLocal({ ...member, color });
     this.syncService.enqueue('member.upsert', { color, id: member.id, name: member.name });
+  }
+
+  protected openAvatar(member: MemberDto) {
+    this.avatarTarget.set(member);
+  }
+
+  protected closeAvatar() {
+    this.avatarTarget.set(null);
+  }
+
+  /** Avatar committed (file name, or null for "none") — optimistic local update + sync enqueue. */
+  protected setAvatar(member: MemberDto, avatar: string | null) {
+    this.store.upsertMemberLocal({ ...member, avatar });
+    this.syncService.enqueue('member.upsert', { avatar, id: member.id, name: member.name });
+    this.closeAvatar();
   }
 
   protected requestDelete(member: MemberDto) {

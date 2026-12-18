@@ -1,4 +1,5 @@
 @let target = deleteTarget();
+@let avatarMember = avatarTarget();
 
 <section class="members fb-list-h fb-wrap fb-gap-md">
   <button
@@ -18,7 +19,21 @@
         aria-label="{{ labels.colorMember }}"
         [value]="member.color"
         (change)="setColor(member, $any($event.target).value)"
-      />{{ member.name }}
+      />
+      <button
+        class="member-tile-avatar"
+        data-testId="member-avatar"
+        aria-label="{{ labels.avatarMember }}"
+        (click)="openAvatar(member)"
+      >
+        @if (member.avatar) {
+          <span
+            class="avatar-glyph"
+            [style.background]="member.color"
+            [style.--fb-avatar-mask]="member.avatar | fbApply: avatarMaskUrl"
+          ></span>
+        }</button
+      >{{ member.name }}
       <button
         class="member-tile-trash"
         data-testId="member-button-delete"
@@ -56,6 +71,42 @@
         </button>
       </div>
     </form>
+  </div>
+}
+
+@if (avatarMember) {
+  <div class="backdrop fb-center" (click)="closeAvatar()">
+    <div class="dialog fb-list-v fb-gap-m fb-pad-xl" (click)="$event.stopPropagation()">
+      <h2>{{ labels.avatarMember }}</h2>
+      <div class="avatar-options fb-bar-h fb-wrap fb-gap-sm">
+        <button
+          class="avatar-option"
+          data-testId="member-avatar-none"
+          aria-label="{{ labels.avatarNone }}"
+          [class.active]="avatarMember.avatar === null"
+          (click)="setAvatar(avatarMember, null)"
+        ></button>
+        @for (name of avatars; track name) {
+          <button
+            class="avatar-option"
+            data-testId="member-avatar-option"
+            [class.active]="avatarMember.avatar === name"
+            (click)="setAvatar(avatarMember, name)"
+          >
+            <span
+              class="avatar-glyph"
+              [style.background]="avatarMember.color"
+              [style.--fb-avatar-mask]="name | fbApply: avatarMaskUrl"
+            ></span>
+          </button>
+        }
+      </div>
+      <div class="actions fb-bar-h fb-gap-sm fb-marg-t-s">
+        <button type="button" class="fb-chip" data-testId="member-avatar-cancel" (click)="closeAvatar()">
+          {{ actions.cancel }}
+        </button>
+      </div>
+    </div>
   </div>
 }
 
