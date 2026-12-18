@@ -40,6 +40,21 @@
     min-width: 5.5rem;
   }
 
+  // The assigned member's avatar standing in for the color dot when one is
+  // set — the traced SVG acts as a CSS mask (custom property bound in the
+  // template), tinted by the member's color, same treatment as the member
+  // tiles.
+  .occ-avatar {
+    display: block;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    mask-image: var(--fb-avatar-mask);
+    -webkit-mask-image: var(--fb-avatar-mask);
+    mask-size: contain;
+    mask-position: center;
+    mask-repeat: no-repeat;
+  }
+
   .title {
     font-size: var(--fb-size-l);
     font-weight: 600;

@@ -1,7 +1,7 @@
 import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucidePlus, LucideQuestionMark, LucideTrash } from '@lucide/angular';
-import { FbApplyPipe } from 'app/shared/pipe/apply/apply.pipe.js';
+import { FbAvatarMaskPipe } from 'app/shared/pipe/avatar-mask/avatar-mask.pipe.js';
 import type { MemberDto } from 'generated-sources/family-board/models/member-dto';
 import { translations } from '../../loca/index.js';
 import { Store } from '../core/store.js';
@@ -22,14 +22,11 @@ const DEFAULT_MEMBER_COLOR = '#4b6cb7';
  */
 const AVATARS = ['alex-face'];
 
-/** Mask URL for an avatar file — the SVG acts as a CSS mask, tinted by the member's color. */
-export const avatarMaskUrl = (name: string) => `url('avatars/${name}.svg')`;
-
 @Component({
   selector: 'fb-members',
   templateUrl: './members.component.html',
   styleUrl: './members.component.scss',
-  imports: [FbApplyPipe, FormsModule, LucidePlus, LucideQuestionMark, LucideTrash],
+  imports: [FbAvatarMaskPipe, FormsModule, LucidePlus, LucideQuestionMark, LucideTrash],
 })
 export class MembersComponent {
   private readonly store = inject(Store);
@@ -41,7 +38,6 @@ export class MembersComponent {
   protected readonly labels = translations.app;
   protected readonly actions = translations.edit.action;
   protected readonly avatars = AVATARS;
-  protected readonly avatarMaskUrl = avatarMaskUrl;
 
   /** Add-member modal open state + pending name input. */
   protected readonly addOpen = signal(false);

@@ -30,7 +30,7 @@
           <span
             class="avatar-glyph"
             [style.background]="member.color"
-            [style.--fb-avatar-mask]="member.avatar | fbApply: avatarMaskUrl"
+            [style.--fb-avatar-mask]="member.avatar | fbAvatarMask"
           ></span>
         } @else {
           <svg lucideQuestionMark [size]="32"></svg>
@@ -99,7 +99,7 @@
             <span
               class="avatar-glyph"
               [style.background]="avatarMember.color"
-              [style.--fb-avatar-mask]="name | fbApply: avatarMaskUrl"
+              [style.--fb-avatar-mask]="name | fbAvatarMask"
             ></span>
           </button>
         }

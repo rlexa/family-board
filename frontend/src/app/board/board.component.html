@@ -45,7 +45,15 @@
           @if (row.time) {
             <span class="time">{{ row.time }}</span>
           }
-          <span class="fb-dot" [style.background]="row.memberColor"></span>
+          @if (row.memberAvatar) {
+            <span
+              class="occ-avatar"
+              [style.background]="row.memberColor"
+              [style.--fb-avatar-mask]="row.memberAvatar | fbAvatarMask"
+            ></span>
+          } @else {
+            <span class="fb-dot" [style.background]="row.memberColor"></span>
+          }
           <span class="title fb-grow">{{ row.occurrence.item.title }}</span>
           @for (tag of row.tags; track tag.id) {
             <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
@@ -72,7 +80,15 @@
           [class.done]="!!row.occurrence.item.completed_at"
         >
           <span class="time">{{ row.time }}</span>
-          <span class="fb-dot" [style.background]="row.memberColor"></span>
+          @if (row.memberAvatar) {
+            <span
+              class="occ-avatar"
+              [style.background]="row.memberColor"
+              [style.--fb-avatar-mask]="row.memberAvatar | fbAvatarMask"
+            ></span>
+          } @else {
+            <span class="fb-dot" [style.background]="row.memberColor"></span>
+          }
           <span class="title fb-grow">{{ row.occurrence.item.title }}</span>
           @for (tag of row.tags; track tag.id) {
             <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
@@ -113,7 +129,15 @@
               }
             </button>
           }
-          <span class="fb-dot" [style.background]="row.memberColor"></span>
+          @if (row.memberAvatar) {
+            <span
+              class="occ-avatar"
+              [style.background]="row.memberColor"
+              [style.--fb-avatar-mask]="row.memberAvatar | fbAvatarMask"
+            ></span>
+          } @else {
+            <span class="fb-dot" [style.background]="row.memberColor"></span>
+          }
           <span class="title fb-grow">{{ row.item.title }}</span>
           @for (tag of row.tags; track tag.id) {
             <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>

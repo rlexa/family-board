@@ -17,6 +17,7 @@ import {
   dateToIso,
 } from '../shared/date/index.js';
 import { coalesce, compose } from '../shared/fp/index.js';
+import { FbAvatarMaskPipe } from '../shared/pipe/avatar-mask/avatar-mask.pipe.js';
 import { strCompare, strIncludes } from '../shared/str/index.js';
 import { EditItemComponent } from './edit-item.component.js';
 
@@ -27,6 +28,7 @@ const nextWeekEvening = compose(addLocalWeeks(1), dateMoveToEndOfLocalDay);
 /** A board row: one occurrence plus its precomputed display data. */
 interface BoardRow {
   key: string;
+  memberAvatar: string | null;
   memberColor: string;
   occurrence: Occurrence;
   tags: TagDto[];
@@ -37,6 +39,7 @@ interface BoardRow {
 interface UndatedRow {
   item: ItemDto;
   key: string;
+  memberAvatar: string | null;
   memberColor: string;
   tags: TagDto[];
 }
@@ -45,7 +48,7 @@ interface UndatedRow {
   selector: 'fb-board',
   templateUrl: './board.component.html',
   styleUrl: './board.component.scss',
-  imports: [EditItemComponent, LucideSquare, LucideSquareCheck, LucideTrash],
+  imports: [EditItemComponent, FbAvatarMaskPipe, LucideSquare, LucideSquareCheck, LucideTrash],
 })
 export class BoardComponent {
   private readonly locale = inject(LOCALE_ID);
@@ -81,6 +84,7 @@ export class BoardComponent {
         .map((item) => ({
           item,
           key: item.id,
+          memberAvatar: this.avatarFor(item.person_id),
           memberColor: this.colorFor(item.person_id),
           tags: this.tagsFor(item),
         })),
@@ -114,6 +118,7 @@ export class BoardComponent {
         .flatMap((item) =>
           occurrencesInRange(item, start, end).map((occurrence) => ({
             key: occurrence.item.id + dateToIso(occurrence.at),
+            memberAvatar: this.avatarFor(occurrence.item.person_id),
             memberColor: this.colorFor(occurrence.item.person_id),
             occurrence,
             tags: this.tagsFor(item),
@@ -121,6 +126,10 @@ export class BoardComponent {
           })),
         ),
     );
+  }
+
+  private avatarFor(personId: string | null): string | null {
+    return this.store.memberById(personId)?.avatar ?? null;
   }
 
   private colorFor(personId: string | null): string {

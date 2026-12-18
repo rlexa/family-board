@@ -1,6 +1,7 @@
 import { computed, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
+import type { MemberDto } from 'generated-sources/family-board/models/member-dto';
 import { MockBuilder, ngMocks } from 'ng-mocks';
 import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';
@@ -48,6 +49,40 @@ describe('BoardComponent', () => {
   it(`creates instance`, () => expect(fixture.componentInstance).toBeTruthy());
 
   it(`renders`, () => expect(fixture).toMatchSnapshot());
+
+  describe(`member avatar `, () => {
+    const assignedItem = { ...item, person_id: 'm1' };
+    const member = {
+      avatar: 'alex-face',
+      color: '#abcdef',
+      created_at: '2000-01-01T00:00:00.000Z',
+      id: 'm1',
+      name: 'nam1',
+    } satisfies MemberDto;
+
+    beforeEach(async () => {
+      await MockBuilder(BoardComponent)
+        .mock(Store, {
+          activeItems: computed(() => [assignedItem]),
+          filterMember: signal<string | null>(null),
+          filterTag: signal<string | null>(null),
+          memberById: () => member,
+          members: signal([]),
+          passesFilters: () => true,
+          tags: signal([]),
+          tagsForItem: computed(() => new Map<string, string[]>()),
+        })
+        .mock(SyncService);
+
+      fixture = mockRenderWithSignalInputs(BoardComponent, {});
+      fixture.detectChanges();
+    });
+
+    it(`shows the avatar glyph instead of the color dot`, () => {
+      expect(fixture.debugElement.query(By.css('.occ-avatar'))).toBeTruthy();
+      expect(fixture.debugElement.query(By.css('.fb-dot'))).toBeNull();
+    });
+  });
 
   describe(`delete item `, () => {
     const clickTrash = () =>
