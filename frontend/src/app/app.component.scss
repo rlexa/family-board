@@ -14,10 +14,14 @@
   min-height: 0;
 }
 
+// Night idle view: the wall clock. Like the slideshow sibling it fills the
+// whole viewport, so fb-center truly centres the digits mid-panel. The
+// de-DE shortTime label is always 5 mono characters (~3em), so a 28vw font
+// makes the digits span ~84% of the viewport width.
 .night-clock {
-  height: 80vh;
+  height: 100vh;
   font-family: var(--fb-font-mono);
-  font-size: var(--fb-size-glance);
+  font-size: 28vw;
   font-weight: 700;
   color: var(--fb-clr-text-dim);
 }
