@@ -20,96 +20,83 @@
   </div>
 
   <div class="columns">
-    <div class="fb-list-v col-today">
-      <h2>{{ labels.schedule.today }}</h2>
-      @for (row of today(); track row.key) {
-        <div
-          class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
-          [class.done]="!!row.occurrence.item.completed_at"
-        >
-          @if (row.occurrence.item.type === 'todo') {
+    <div class="fb-list-v col-terms">
+      <h2>{{ labels.schedule.termine }}</h2>
+      <div class="fb-list-v col-today fb-marg-b-md">
+        @for (row of today(); track row.key) {
+          <div
+            class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
+            [class.done]="!!row.occurrence.item.completed_at"
+          >
+            @if (row.time) {
+              <span class="time">{{ row.time }}</span>
+            }
+            @if (row.memberAvatar) {
+              <span
+                class="occ-avatar"
+                [style.background]="row.memberColor"
+                [style.--fb-avatar-mask]="row.memberAvatar | fbAvatarMask"
+              ></span>
+            } @else {
+              <span class="fb-dot" [style.background]="row.memberColor"></span>
+            }
+            <span class="title fb-grow">{{ row.occurrence.item.title }}</span>
+            @for (tag of row.tags; track tag.id) {
+              <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
+            }
             <button
-              class="occ-check"
-              data-testId="occ-check"
-              aria-label="{{ labels.toggleComplete }}"
-              [attr.aria-pressed]="!!row.occurrence.item.completed_at"
-              (click)="toggleComplete(row.occurrence.item)"
+              class="occ-trash"
+              data-testId="occ-button-delete"
+              aria-label="{{ labels.deleteItem }}"
+              (click)="requestDelete(row.occurrence.item)"
             >
-              @if (row.occurrence.item.completed_at) {
-                <svg lucideSquareCheck [size]="28"></svg>
-              } @else {
-                <svg lucideSquare [size]="28"></svg>
-              }
+              <svg lucideTrash [size]="20"></svg>
             </button>
-          }
-          @if (row.time) {
+          </div>
+        } @empty {
+          <p class="empty">{{ labels.schedule.nothingScheduled }}</p>
+        }
+      </div>
+      <div class="fb-list-v col-upcoming">
+        @for (row of upcoming(); track row.key) {
+          <div
+            class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
+            [class.done]="!!row.occurrence.item.completed_at"
+          >
             <span class="time">{{ row.time }}</span>
-          }
-          @if (row.memberAvatar) {
-            <span
-              class="occ-avatar"
-              [style.background]="row.memberColor"
-              [style.--fb-avatar-mask]="row.memberAvatar | fbAvatarMask"
-            ></span>
-          } @else {
-            <span class="fb-dot" [style.background]="row.memberColor"></span>
-          }
-          <span class="title fb-grow">{{ row.occurrence.item.title }}</span>
-          @for (tag of row.tags; track tag.id) {
-            <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
-          }
-          <button
-            class="occ-trash"
-            data-testId="occ-button-delete"
-            aria-label="{{ labels.deleteItem }}"
-            (click)="requestDelete(row.occurrence.item)"
-          >
-            <svg lucideTrash [size]="20"></svg>
-          </button>
-        </div>
-      } @empty {
-        <p class="empty">{{ labels.schedule.nothingScheduled }}</p>
-      }
+            @if (row.memberAvatar) {
+              <span
+                class="occ-avatar"
+                [style.background]="row.memberColor"
+                [style.--fb-avatar-mask]="row.memberAvatar | fbAvatarMask"
+              ></span>
+            } @else {
+              <span class="fb-dot" [style.background]="row.memberColor"></span>
+            }
+            <span class="title fb-grow">{{ row.occurrence.item.title }}</span>
+            @for (tag of row.tags; track tag.id) {
+              <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
+            }
+            <button
+              class="occ-trash"
+              data-testId="occ-button-delete"
+              aria-label="{{ labels.deleteItem }}"
+              (click)="requestDelete(row.occurrence.item)"
+            >
+              <svg lucideTrash [size]="20"></svg>
+            </button>
+          </div>
+        } @empty {
+          <p class="empty">{{ labels.schedule.nothingComingUp }}</p>
+        }
+      </div>
     </div>
 
-    <div class="fb-list-v">
-      <h2>{{ labels.schedule.next7Days }}</h2>
-      @for (row of upcoming(); track row.key) {
-        <div
-          class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
-          [class.done]="!!row.occurrence.item.completed_at"
-        >
-          <span class="time">{{ row.time }}</span>
-          @if (row.memberAvatar) {
-            <span
-              class="occ-avatar"
-              [style.background]="row.memberColor"
-              [style.--fb-avatar-mask]="row.memberAvatar | fbAvatarMask"
-            ></span>
-          } @else {
-            <span class="fb-dot" [style.background]="row.memberColor"></span>
-          }
-          <span class="title fb-grow">{{ row.occurrence.item.title }}</span>
-          @for (tag of row.tags; track tag.id) {
-            <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
-          }
-          <button
-            class="occ-trash"
-            data-testId="occ-button-delete"
-            aria-label="{{ labels.deleteItem }}"
-            (click)="requestDelete(row.occurrence.item)"
-          >
-            <svg lucideTrash [size]="20"></svg>
-          </button>
-        </div>
-      } @empty {
-        <p class="empty">{{ labels.schedule.nothingComingUp }}</p>
-      }
-    </div>
+    <div class="fb-list-v col-placeholder"></div>
 
-    <div class="fb-list-v">
-      <h2>{{ labels.schedule.undated }}</h2>
-      @for (row of undated(); track row.key) {
+    <div class="fb-list-v col-tasks">
+      <h2>{{ labels.schedule.aufgaben }}</h2>
+      @for (row of aufgaben(); track row.key) {
         <div
           class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
           [class.done]="!!row.item.completed_at"
@@ -117,7 +104,7 @@
           @if (row.item.type === 'todo') {
             <button
               class="occ-check"
-              data-testId="occ-check-undated"
+              data-testId="occ-check"
               aria-label="{{ labels.toggleComplete }}"
               [attr.aria-pressed]="!!row.item.completed_at"
               (click)="toggleComplete(row.item)"
@@ -144,7 +131,7 @@
           }
           <button
             class="occ-trash"
-            data-testId="occ-button-delete-undated"
+            data-testId="occ-button-delete"
             aria-label="{{ labels.deleteItem }}"
             (click)="requestDelete(row.item)"
           >
@@ -152,7 +139,7 @@
           </button>
         </div>
       } @empty {
-        <p class="empty">{{ labels.schedule.nothingUndated }}</p>
+        <p class="empty">{{ labels.schedule.nothingOpen }}</p>
       }
     </div>
   </div>

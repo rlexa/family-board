@@ -4,12 +4,11 @@ export const board = {
   deleteItemConfirm: 'Der Eintrag und alle seine Termine werden gelöscht.',
   filterEveryone: 'Alle',
   schedule: {
-    next7Days: 'Nächste 7 Tage',
+    aufgaben: 'Aufgaben',
     nothingComingUp: 'Steht nichts an.',
+    nothingOpen: 'Nichts Offenes.',
     nothingScheduled: 'Nichts geplant.',
-    nothingUndated: 'Nichts Offenes.',
-    today: 'Heute',
-    undated: 'Ohne Datum',
+    termine: 'Termine',
   },
   toggleComplete: 'Erledigt umschalten',
 };

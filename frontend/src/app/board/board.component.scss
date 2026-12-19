@@ -73,10 +73,11 @@
   }
 }
 
-// Today shows time-only labels (the upcoming column carries a date too);
-// bumped to title size so they stay glanceable on the wall panel. No gutter
-// needed: mono font plus the fixed 2-digit hour/minute format already give
-// every label the same width, so the dots align by themselves.
+// Today stack inside the Termine column shows time-only labels (the upcoming
+// stack carries a date too); bumped to title size so they stay glanceable on
+// the wall panel. No gutter needed: mono font plus the fixed 2-digit
+// hour/minute format already give every label the same width, so the dots
+// align by themselves.
 .col-today {
   .occ .time {
     font-size: var(--fb-size-l);

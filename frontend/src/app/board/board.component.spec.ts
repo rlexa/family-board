@@ -13,7 +13,7 @@ describe('BoardComponent', () => {
 
   vitest.useFakeTimers({ now: new Date('2000-01-01T12:00:00.000') });
 
-  /** One-off todo due at the pinned noon, so the today column renders one row. */
+  /** One-off event due at the pinned noon, so the today stack renders one row. */
   const item = {
     completed_at: null,
     created_at: '2000-01-01T00:00:00.000Z',
@@ -24,7 +24,7 @@ describe('BoardComponent', () => {
     person_id: null,
     recurrence: null,
     title: 'nam1',
-    type: 'todo',
+    type: 'event',
     updated_at: '2000-01-01T00:00:00.000Z',
   } satisfies ItemDto;
 
@@ -49,6 +49,45 @@ describe('BoardComponent', () => {
   it(`creates instance`, () => expect(fixture.componentInstance).toBeTruthy());
 
   it(`renders`, () => expect(fixture).toMatchSnapshot());
+
+  describe(`type split `, () => {
+    /** Renders one item and returns the column container by class. */
+    const renderWith = async (one: ItemDto) => {
+      await MockBuilder(BoardComponent)
+        .mock(Store, {
+          activeItems: computed(() => [one]),
+          filterMember: signal<string | null>(null),
+          filterTag: signal<string | null>(null),
+          memberById: () => undefined,
+          members: signal([]),
+          passesFilters: () => true,
+          tags: signal([]),
+          tagsForItem: computed(() => new Map<string, string[]>()),
+        })
+        .mock(SyncService);
+      fixture = mockRenderWithSignalInputs(BoardComponent, {});
+      fixture.detectChanges();
+    };
+
+    it(`dated events land in the today stack, not Aufgaben`, async () => {
+      await renderWith(item);
+      expect(fixture.debugElement.query(By.css('.col-today .occ'))).toBeTruthy();
+      expect(fixture.debugElement.query(By.css('.col-tasks .occ'))).toBeNull();
+    });
+
+    it(`undated todos land in Aufgaben with a check button`, async () => {
+      await renderWith({ ...item, due_at: null, type: 'todo' });
+      expect(fixture.debugElement.query(By.css('.col-tasks .occ'))).toBeTruthy();
+      expect(fixture.debugElement.query(By.css('.col-tasks .occ-check'))).toBeTruthy();
+      expect(fixture.debugElement.query(By.css('.col-today .occ'))).toBeNull();
+    });
+
+    it(`dated todos still land in Aufgaben (type wins over date)`, async () => {
+      await renderWith({ ...item, type: 'todo' });
+      expect(fixture.debugElement.query(By.css('.col-tasks .occ'))).toBeTruthy();
+      expect(fixture.debugElement.query(By.css('.col-today .occ'))).toBeNull();
+    });
+  });
 
   describe(`member avatar `, () => {
     const assignedItem = { ...item, person_id: 'm1' };

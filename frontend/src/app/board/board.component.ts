@@ -35,8 +35,8 @@ interface BoardRow {
   time: string;
 }
 
-/** A board row for an item without a due date — open-ended, no time to show. */
-interface UndatedRow {
+/** A board row for an Aufgabe — open-ended list entry, no time to show. */
+interface TaskRow {
   item: ItemDto;
   key: string;
   memberAvatar: string | null;
@@ -69,18 +69,20 @@ export class BoardComponent {
   protected readonly members = this.store.members;
   protected readonly tags = this.store.tags;
 
+  /** Today events (Termine column, first stack). */
   protected readonly today = computed(() =>
     this.rows(dateMoveToStartOfLocalDay(new Date()), dateMoveToEndOfLocalDay(new Date()), false),
   );
+  /** Events in the tomorrow-through-next-week window (Termine column, second stack). */
   protected readonly upcoming = computed(() =>
     this.rows(tomorrowMorning(new Date()), nextWeekEvening(new Date()), true),
   );
-  /** Open-ended items without a due date (simple todos), alphabetical by title. */
-  protected readonly undated = computed(() =>
-    arraySort((left: UndatedRow, right: UndatedRow) => strCompare(left.item.title, right.item.title))(
+  /** Aufgaben: todos (any date state) plus legacy undated events, alphabetical. */
+  protected readonly aufgaben = computed(() =>
+    arraySort((left: TaskRow, right: TaskRow) => strCompare(left.item.title, right.item.title))(
       this.store
         .activeItems()
-        .filter((item) => item.due_at === null && this.store.passesFilters(item))
+        .filter((item) => (item.type === 'todo' || item.due_at === null) && this.store.passesFilters(item))
         .map((item) => ({
           item,
           key: item.id,
@@ -103,18 +105,18 @@ export class BoardComponent {
   }
 
   /**
-   * Occurrences in the range, each bundled with its display data. Template
-   * functions are forbidden under OnPush, so member color, tags, and the time
-   * label are resolved here against the store signals instead of computed in
-   * the template. `dated` controls the time label: true for the upcoming
-   * column (date plus time), false for the today column (time only, empty for
-   * all-day items).
+   * Event occurrences in the range, each bundled with its display data.
+   * Template functions are forbidden under OnPush, so member color, tags, and
+   * the time label are resolved here against the store signals instead of
+   * computed in the template. `dated` controls the time label: true for the
+   * upcoming stack (date plus time), false for the today stack (time only,
+   * empty for all-day items).
    */
   private rows(start: Date, end: Date, dated: boolean): BoardRow[] {
     return arraySort((left: BoardRow, right: BoardRow) => dateCompare(left.occurrence.at)(right.occurrence.at))(
       this.store
         .activeItems()
-        .filter((item) => this.store.passesFilters(item))
+        .filter((item) => item.type === 'event' && this.store.passesFilters(item))
         .flatMap((item) =>
           occurrencesInRange(item, start, end).map((occurrence) => ({
             key: occurrence.item.id + dateToIso(occurrence.at),
