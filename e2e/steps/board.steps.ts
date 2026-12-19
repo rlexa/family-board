@@ -3,7 +3,7 @@ import { Given, Then, When } from './fixtures.js';
 import type { ColumnName } from './pages/board.page.js';
 import { itemsFromTable } from './seed.js';
 
-const COLUMN_KEYS: ColumnName[] = ['today', 'upcoming', 'undated'];
+const COLUMN_KEYS: ColumnName[] = ['today', 'upcoming', 'aufgaben'];
 
 function asColumn(name: string): ColumnName {
   if (!COLUMN_KEYS.includes(name as ColumnName)) {

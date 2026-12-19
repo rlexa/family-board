@@ -5,11 +5,11 @@ Feature: Sync reliability
 
   Scenario: Offline edit replays after going back online
     Given a board with:
-      | title        | due_at                |
-      | Milch kaufen | 2026-12-16T13:00:00.000Z |
+      | title        |
+      | Milch kaufen |
     When I open the board
     And I go offline
-    And I toggle completion of "Milch kaufen" in the "today" column
+    And I toggle completion of "Milch kaufen" in the "aufgaben" column
     Then the queue holds 1 op(s)
     When I go back online
     And I reload the app
@@ -18,11 +18,11 @@ Feature: Sync reliability
 
   Scenario: A blocked sync endpoint keeps the op queued without a toast
     Given a board with:
-      | title        | due_at                |
-      | Milch kaufen | 2026-12-16T13:00:00.000Z |
+      | title        |
+      | Milch kaufen |
     When I open the board
     And I block the sync endpoint
-    And I toggle completion of "Milch kaufen" in the "today" column
+    And I toggle completion of "Milch kaufen" in the "aufgaben" column
     Then the queue holds 1 op(s)
     And no toast is shown
     When I lift the sync block
@@ -32,11 +32,11 @@ Feature: Sync reliability
 
   Scenario: Server-rejected ops keep the queue and show a toast
     Given a board with:
-      | title        | due_at                |
-      | Milch kaufen | 2026-12-16T13:00:00.000Z |
+      | title        |
+      | Milch kaufen |
     When I open the board
     And I make the server reject every op with reason "boom"
-    And I toggle completion of "Milch kaufen" in the "today" column
+    And I toggle completion of "Milch kaufen" in the "aufgaben" column
     Then the save-failed toast is shown
     And the queue holds 1 op(s)
     When I lift the sync block
@@ -46,11 +46,11 @@ Feature: Sync reliability
 
   Scenario: Replaying a drained request applies no changes (opId dedupe)
     Given a board with:
-      | title        | due_at                |
-      | Milch kaufen | 2026-12-16T13:00:00.000Z |
+      | title        |
+      | Milch kaufen |
     When I open the board
     And I record the drained sync request
-    And I toggle completion of "Milch kaufen" in the "today" column
+    And I toggle completion of "Milch kaufen" in the "aufgaben" column
     Then the item "Milch kaufen" is marked completed
     And the queue is empty
     When replaying the recorded request applies no changes: Milch kaufen

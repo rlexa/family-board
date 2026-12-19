@@ -18,7 +18,7 @@ Feature: Tags
       | Milch kaufen | Haushalt |
     When I open the board
     And I filter the board by the tag "Reisen"
-    Then the "undated" column contains the item "Paris"
-    And the "undated" column does not contain the item "Milch kaufen"
+    Then the "aufgaben" column contains the item "Paris"
+    And the "aufgaben" column does not contain the item "Milch kaufen"
     When I click the tag chip "Reisen" again
-    Then the "undated" column contains the item "Milch kaufen"
+    Then the "aufgaben" column contains the item "Milch kaufen"

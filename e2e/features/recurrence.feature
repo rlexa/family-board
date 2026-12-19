@@ -1,22 +1,22 @@
 Feature: Recurrence
-  Weekly occurrences expand forward from the base date into the board
+  Weekly occurrences expand forward from the base date into the Termine
   windows; occurrences beyond the upcoming window are not shown.
 
   Scenario: Weekly occurrence lands in today and the upcoming window
     # Base Wed Dec 16 09:00Z → occurrences Dec 16 (today) and Dec 23 (upcoming);
-    # Dec 30 falls outside every column.
+    # Dec 30 falls outside every stack.
     Given a board with:
-      | title         | due_at                | recurrence                  |
-      | Wochenmeeting | 2026-12-16T09:00:00.000Z | {"freq": "weekly", "interval": 1} |
+      | title         | due_at                  | type  | recurrence                  |
+      | Wochenmeeting | 2026-12-16T09:00:00.000Z | event | {"freq": "weekly", "interval": 1} |
     When I open the board
     Then the "today" column contains the item "Wochenmeeting"
     And the "upcoming" column contains the item "Wochenmeeting"
-    And the "undated" column does not contain the item "Wochenmeeting"
+    And the "aufgaben" column does not contain the item "Wochenmeeting"
 
   Scenario: Weekly occurrence beyond the upcoming window is absent
     Given a board with:
-      | title         | due_at                | recurrence                   |
-      | Monatsmeeting | 2026-12-16T09:00:00.000Z | {"freq": "monthly", "interval": 1} |
+      | title         | due_at                  | type  | recurrence                 |
+      | Monatsmeeting | 2026-12-16T09:00:00.000Z | event | {"freq": "monthly", "interval": 1} |
     When I open the board
     Then the "today" column contains the item "Monatsmeeting"
     And the "upcoming" column does not contain the item "Monatsmeeting"

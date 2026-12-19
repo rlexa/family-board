@@ -3,7 +3,7 @@ import { Given, Then, When } from './fixtures.js';
 import { findItem, findItemOrNull } from './api.js';
 import type { ColumnName } from './pages/board.page.js';
 
-const COLUMNS: ColumnName[] = ['today', 'upcoming', 'undated'];
+const COLUMNS: ColumnName[] = ['today', 'upcoming', 'aufgaben'];
 
 function asColumn(name: string): ColumnName {
   if (!COLUMNS.includes(name as ColumnName)) {
@@ -62,6 +62,20 @@ function localToIso(datetime: string): string {
 Then('the item "{title}" is due at "{datetime}"', async ({ page }, title, datetime) => {
   const item = await findItem(page, title);
   expect(item.due_at).toBe(localToIso(datetime));
+});
+
+Then('the item "{title}" has no due date', async ({ page }, title) => {
+  const item = await findItem(page, title);
+  expect(item.due_at).toBeNull();
+});
+
+/** Form invariant checks for the new-item dialog. */
+Then('the dialog does not offer a due date field', async ({ editItemPage }) => {
+  await expect(editItemPage.dueInput()).toHaveCount(0);
+});
+
+Then('the dialog stays open', async ({ editItemPage }) => {
+  await expect(editItemPage.heading).toBeVisible();
 });
 
 When('I toggle completion of "{title}" in the "{column}" column', async ({ boardPage }, title, column) => {

@@ -1,6 +1,7 @@
 Feature: Item lifecycle
   Items are created through the new-item dialog, completed and deleted from
-  the board (substep editing is out of scope).
+  the board (substep editing is out of scope). The type invariant holds in
+  the form: a Termin requires a due date, an Aufgabe never has one.
 
   Scenario: Create a todo assigned to a member
     Given members:
@@ -11,6 +12,25 @@ Feature: Item lifecycle
     And I assign the item to member "Anna"
     And I save the item
     Then the item "Milch kaufen" exists
+    And the item "Milch kaufen" has no due date
+
+  Scenario: Aufgabe type hides the due date field
+    Given an empty board
+    When I open the new-item dialog
+    And I choose the type "Aufgabe"
+    Then the dialog does not offer a due date field
+
+  Scenario: Termin type cannot be saved without a due date
+    Given an empty board
+    When I open the new-item dialog
+    And I enter the title "Zahnarzt"
+    And I choose the type "Termin"
+    And I save the item
+    Then the dialog stays open
+    And the item "Zahnarzt" does not exist
+    When I set the due date to "2026-12-16T14:30"
+    And I save the item
+    Then the item "Zahnarzt" exists
 
   Scenario: Create an event with a wall-clock time
     Given an empty board
@@ -24,10 +44,10 @@ Feature: Item lifecycle
 
   Scenario: Complete an item from the board
     Given a board with:
-      | title        | due_at                |
-      | Milch kaufen | 2026-12-16T13:00:00.000Z |
+      | title        |
+      | Milch kaufen |
     When I open the board
-    And I toggle completion of "Milch kaufen" in the "today" column
+    And I toggle completion of "Milch kaufen" in the "aufgaben" column
     Then the item "Milch kaufen" is marked completed
 
   Scenario: Delete an item after confirming
@@ -35,7 +55,7 @@ Feature: Item lifecycle
       | title        |
       | Milch kaufen |
     When I open the board
-    And I delete "Milch kaufen" from the "undated" column
+    And I delete "Milch kaufen" from the "aufgaben" column
     And I confirm the deletion
     Then the item "Milch kaufen" does not exist
 
@@ -44,6 +64,6 @@ Feature: Item lifecycle
       | title        |
       | Milch kaufen |
     When I open the board
-    And I delete "Milch kaufen" from the "undated" column
+    And I delete "Milch kaufen" from the "aufgaben" column
     And I cancel the deletion
     Then the item "Milch kaufen" exists

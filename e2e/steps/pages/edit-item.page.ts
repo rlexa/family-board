@@ -27,7 +27,7 @@ export class EditItemPage {
   }
 
   dueInput() {
-    return this.page.getByLabel('Fällig am/Uhrzeit (optional)');
+    return this.page.locator('.backdrop').getByLabel('Fällig am/Uhrzeit');
   }
 
   repeatSelect() {

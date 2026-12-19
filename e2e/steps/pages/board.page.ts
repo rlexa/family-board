@@ -1,22 +1,25 @@
 import type { Page } from '@playwright/test';
 
-/** Column headings mirror `translations.board.schedule` (de-DE locale). */
-export const COLUMN_HEADINGS = {
-  today: 'Heute',
-  upcoming: 'Nächste 7 Tage',
-  undated: 'Ohne Datum',
-} as const;
+/**
+ * Column containers on the board. "today" and "upcoming" are the stacked
+ * sublists inside the Termine column (class-keyed — they carry no headings);
+ * "aufgaben" is the heading-keyed Aufgaben column.
+ */
+export const COLUMN_KEYS = ['today', 'upcoming', 'aufgaben'] as const;
 
-export type ColumnName = keyof typeof COLUMN_HEADINGS;
+export type ColumnName = (typeof COLUMN_KEYS)[number];
 
 export class BoardPage {
   constructor(readonly page: Page) {}
 
-  /** Column container, keyed by its heading text. */
+  /** Column container. */
   column(name: ColumnName) {
-    return this.page
-      .locator('.columns > .fb-list-v')
-      .filter({ has: this.page.getByRole('heading', { name: COLUMN_HEADINGS[name], exact: true }) });
+    if (name === 'aufgaben') {
+      return this.page
+        .locator('.columns > .fb-list-v')
+        .filter({ has: this.page.getByRole('heading', { name: 'Aufgaben', exact: true }) });
+    }
+    return this.page.locator(`.col-terms .col-${name}`);
   }
 
   /** Occurrence row for a titled item inside a column (substring match). */
