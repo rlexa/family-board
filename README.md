@@ -66,4 +66,5 @@ The Pi is a thin client: Chromium `--kiosk --app=http://<nas>:8080`.
 
 See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and
 [`docs/SYNC.md`](docs/SYNC.md) for details, and [`docs/E2E.md`](docs/E2E.md)
-for the BDD system tests (`cd e2e && npm test`, needs `frontend/dist` built).
+for the BDD system tests (`cd e2e && npm test`, needs `frontend/dist` built;
+`npm run report` opens the HTML overview report afterwards).
