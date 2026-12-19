@@ -49,8 +49,8 @@ e2e/
 │   ├── fixtures.ts      # clock install, seed fixture, page objects, createBdd
 │   ├── seed.ts          # DataTable → seed payload builders
 │   ├── api.ts           # fetchItems / findItem / fetchSnapshot helpers
-│   └── queue.ts         # reads the IndexedDB ops store directly
-├── pages/               # page objects (board, edit dialog, members, settings…)
+│   ├── queue.ts         # reads the IndexedDB ops store directly
+│   └── pages/           # page objects (board, edit dialog, members, settings…)
 ├── scripts/start-server.ts
 ├── generated/           # bddgen specs + test-schema.d.ts (gitignored)
 └── playwright.config.ts

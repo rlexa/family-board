@@ -79,7 +79,13 @@
 - Backend: `npm test` in `backend/` (node:test + supertest-style fetch against
   an ephemeral app). Keep tests hermetic: set `DB_PATH` to a temp file.
 - Frontend: `npm test` (vitest via `@angular/build:unit-test`) and
-  `npm run build` must pass; `npm run format:check` for formatting. No E2E yet.
+  `npm run build` must pass; `npm run format:check` for formatting.
+- E2E: `cd e2e && npm test` (Playwright + playwright-bdd against the
+  production-shaped server; needs `frontend/dist` built first — see
+  `docs/E2E.md`). Feature changes and new features must be checked for E2E
+  coverage: add or update scenarios in `e2e/features/*.feature` with matching
+  steps and page objects. Presentation-only changes that don't alter behavior
+  or selectors don't need E2E edits.
 
 ## Things to be careful about
 
