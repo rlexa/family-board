@@ -15,6 +15,7 @@ backend/src/generated/
 # e2e generated specs + test schema (bddgen / openapi-typescript output)
 e2e/generated/
 e2e/test-results/
+e2e/playwright-report/
 
 # runtime data
 data/

@@ -17,6 +17,12 @@ export default defineConfig({
   testDir,
   workers: 1,
   fullyParallel: false,
+  // Playwright 1.66 config key is `reporter` (singular), not `reporters`.
+  reporter: [
+    ['list'],
+    // Overview report for `npm run report` (playwright show-report).
+    ['html', { open: 'never', outputFolder: 'playwright-report' }],
+  ],
   projects: [
     {
       name: 'chromium',

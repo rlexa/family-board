@@ -10,6 +10,7 @@
     "openapi": "openapi-typescript ../backend/openapi.test.yaml -o generated/test-schema.d.ts",
     "bddgen": "bddgen",
     "test": "bddgen && playwright test",
+    "report": "playwright show-report",
     "postinstall": "npm run openapi"
   },
   "devDependencies": {

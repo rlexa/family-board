@@ -13,6 +13,7 @@ cd frontend && npm run build      # required: the launcher fail-fasts without di
 cd e2e
 npm install                       # postinstall generates test-schema.d.ts from the contract
 npm test                          # bddgen + playwright test (Chromium, workers=1)
+npm run report                    # opens the HTML overview report in a browser
 ```
 
 `npm test` starts the server itself (`webServer: tsx scripts/start-server.ts`,
