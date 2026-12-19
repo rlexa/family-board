@@ -37,7 +37,6 @@
     color: var(--fb-clr-text-muted);
     font-family: var(--fb-font-mono);
     font-size: var(--fb-size-s);
-    min-width: 5.5rem;
   }
 
   // The assigned member's avatar standing in for the color dot when one is
@@ -71,6 +70,16 @@
   &.done .title {
     text-decoration: line-through;
     color: var(--fb-clr-text-dim);
+  }
+}
+
+// Today shows time-only labels (the upcoming column carries a date too);
+// bumped to title size so they stay glanceable on the wall panel. No gutter
+// needed: mono font plus the fixed 2-digit hour/minute format already give
+// every label the same width, so the dots align by themselves.
+.col-today {
+  .occ .time {
+    font-size: var(--fb-size-l);
   }
 }
 

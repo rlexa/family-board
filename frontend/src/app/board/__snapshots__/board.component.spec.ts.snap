@@ -27,7 +27,7 @@ exports[`BoardComponent > renders 1`] = `
         class="columns"
       >
         <div
-          class="fb-list-v"
+          class="fb-list-v col-today"
         >
           <h2>
             Heute
