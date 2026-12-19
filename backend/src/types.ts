@@ -23,3 +23,14 @@ export type ItemTagDto = components["schemas"]["ItemTagDto"];
 export type SnapshotDto = components["schemas"]["SnapshotDto"];
 export type SyncOpKind = components["schemas"]["SyncOpKind"];
 export type SyncOpDto = components["schemas"]["SyncOpDto"];
+
+// ---- test surface (src/generated/test-schema.d.ts, from openapi.test.yaml) ----
+import type { components as testComponents } from "./generated/test-schema.js";
+
+export type SeedMemberDto = testComponents["schemas"]["SeedMemberDto"];
+export type SeedTagDto = testComponents["schemas"]["SeedTagDto"];
+export type SeedItemDto = testComponents["schemas"]["SeedItemDto"];
+export type SeedSubstepDto = testComponents["schemas"]["SeedSubstepDto"];
+export type SeedItemTagDto = testComponents["schemas"]["SeedItemTagDto"];
+export type SeedRequestDto = testComponents["schemas"]["SeedRequestDto"];
+export type SeedResponseDto = testComponents["schemas"]["SeedResponseDto"];

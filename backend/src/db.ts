@@ -150,6 +150,21 @@ export function upsertMember(input: {
 }
 
 /**
+ * Test-only wipe: removes every data row (members, tags, items, substeps,
+ * item_tags, applied_ops). Used by the gated seed endpoint — callers must
+ * wrap this in transaction() so the state-version bump + SSE broadcast stay
+ * consistent. Never called from product code paths.
+ */
+export function wipeAll(): void {
+  db.prepare("DELETE FROM item_tags").run();
+  db.prepare("DELETE FROM substeps").run();
+  db.prepare("DELETE FROM items").run();
+  db.prepare("DELETE FROM members").run();
+  db.prepare("DELETE FROM tags").run();
+  db.prepare("DELETE FROM applied_ops").run();
+}
+
+/**
  * True when another member already carries this name — case-insensitive, so
  * "alex" and "Alex" collide. `exceptId` exempts the member's own row, so
  * re-upserting a member with its own name stays legal.

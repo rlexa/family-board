@@ -1,0 +1,49 @@
+Feature: Item lifecycle
+  Items are created through the new-item dialog, completed and deleted from
+  the board (substep editing is out of scope).
+
+  Scenario: Create a todo assigned to a member
+    Given members:
+      | name |
+      | Anna |
+    When I open the new-item dialog
+    And I enter the title "Milch kaufen"
+    And I assign the item to member "Anna"
+    And I save the item
+    Then the item "Milch kaufen" exists
+
+  Scenario: Create an event with a wall-clock time
+    Given an empty board
+    When I open the new-item dialog
+    And I enter the title "Zahnarzt"
+    And I choose the type "Termin"
+    And I set the due date to "2026-12-16T14:30"
+    And I save the item
+    Then the item "Zahnarzt" exists
+    And the item "Zahnarzt" is due at "2026-12-16T14:30"
+
+  Scenario: Complete an item from the board
+    Given a board with:
+      | title        | due_at                |
+      | Milch kaufen | 2026-12-16T13:00:00.000Z |
+    When I open the board
+    And I toggle completion of "Milch kaufen" in the "today" column
+    Then the item "Milch kaufen" is marked completed
+
+  Scenario: Delete an item after confirming
+    Given a board with:
+      | title        |
+      | Milch kaufen |
+    When I open the board
+    And I delete "Milch kaufen" from the "undated" column
+    And I confirm the deletion
+    Then the item "Milch kaufen" does not exist
+
+  Scenario: Cancelling the delete confirmation keeps the item
+    Given a board with:
+      | title        |
+      | Milch kaufen |
+    When I open the board
+    And I delete "Milch kaufen" from the "undated" column
+    And I cancel the deletion
+    Then the item "Milch kaufen" exists

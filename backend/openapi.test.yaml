@@ -1,0 +1,184 @@
+openapi: 3.1.0
+info:
+  title: Family Board Test API
+  version: 0.1.0
+  description: |-
+    Test-only surface for the e2e suite (top-level e2e/). Registered only when
+    TEST_SEED=1 is set — never set in docker-compose.yml or the Dockerfile, so
+    the endpoints never ship. One wipe-then-seed endpoint materializes a
+    fixed-ID cluster inside a single transaction: meta.state_version bumps
+    once and "changed" is broadcast once. The product contract (openapi.yaml)
+    stays untouched; this file describes the seed surface only.
+servers:
+  - url: /
+    description: Same-origin (API served alongside the PWA)
+tags:
+  - name: test
+    description: Seeding endpoints for e2e runs; gated behind TEST_SEED=1.
+paths:
+  /test/seed:
+    post:
+      tags: [test]
+      operationId: seed
+      summary: Wipe the database and seed a fixed-ID cluster
+      description: |-
+        Deletes members, tags, items, substeps, item_tags and the applied-ops
+        log, then materializes the supplied cluster with the given fixed IDs
+        (all writes go through the db.ts helpers). The transaction bumps
+        state_version once and broadcasts "changed" once. Invalid documents
+        (missing id/name/title, dangling references) are rejected with 400
+        and leave the database untouched (transaction rollback).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeedRequestDto"
+      responses:
+        "200":
+          description: Seed applied; state version bumped once.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeedResponseDto"
+        "400":
+          description: Invalid seed document.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDto"
+components:
+  schemas:
+    Timestamp:
+      type: string
+      description: ISO 8601 UTC timestamp.
+    ItemType:
+      type: string
+      enum: [todo, event]
+    SeedMemberDto:
+      type: object
+      description: Member with a fixed id. Omitted color defaults to "#4b6cb7"; omitted/null avatar stays null.
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          description: Fixed member id; stable across seeds.
+        name:
+          type: string
+        color:
+          type: string
+          description: Hex accent color.
+        avatar:
+          type: [string, "null"]
+          description: Photo filename inside PHOTO_DIR, or null.
+    SeedTagDto:
+      type: object
+      description: Tag with a fixed id. Omitted color defaults to "#2f855a".
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          description: Fixed tag id; stable across seeds.
+        name:
+          type: string
+        color:
+          type: string
+    SeedItemDto:
+      type: object
+      description: |-
+        Item with a fixed id. recurrence is a JSON-encoded RecurrenceDto or null:
+        { "freq": "daily" | "weekly" | "monthly" | "yearly", "interval": 1,
+        "byDow"?: 0-6, "byDom"?: 1-31 }. tags lists tag ids to link (item_tags
+        rows); dangling tag ids are rejected with 400.
+      required: [id, title]
+      properties:
+        id:
+          type: string
+          description: Fixed item id; stable across seeds.
+        type:
+          $ref: "#/components/schemas/ItemType"
+        title:
+          type: string
+        notes:
+          type: string
+        person_id:
+          type: [string, "null"]
+          description: Seeded member id, or null when unassigned.
+        due_at:
+          type: [string, "null"]
+          description: ISO timestamp; events use it as the event time.
+        recurrence:
+          type: [string, "null"]
+          description: JSON-encoded recurrence rule, or null for one-off items.
+        completed_at:
+          type: [string, "null"]
+        tags:
+          type: array
+          description: Tag ids to link.
+          items:
+            type: string
+    SeedSubstepDto:
+      type: object
+      description: Substep with a fixed id; item_id must reference a seeded item.
+      required: [id, item_id, title]
+      properties:
+        id:
+          type: string
+        item_id:
+          type: string
+        title:
+          type: string
+        done:
+          type: integer
+          enum: [0, 1]
+        position:
+          type: integer
+    SeedItemTagDto:
+      type: object
+      description: Item/tag link with fixed ids (composite key).
+      required: [item_id, tag_id]
+      properties:
+        item_id:
+          type: string
+        tag_id:
+          type: string
+    SeedRequestDto:
+      type: object
+      description: The seed cluster; every array is optional (defaults to empty).
+      properties:
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/SeedMemberDto"
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/SeedTagDto"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SeedItemDto"
+        substeps:
+          type: array
+          items:
+            $ref: "#/components/schemas/SeedSubstepDto"
+        itemTags:
+          type: array
+          description: Extra item/tag links, applied after SeedItemDto.tags.
+          items:
+            $ref: "#/components/schemas/SeedItemTagDto"
+    SeedResponseDto:
+      type: object
+      required: [ok, stateVersion]
+      properties:
+        ok:
+          type: boolean
+        stateVersion:
+          type: integer
+          description: Version after the single bump caused by this seed.
+    ErrorResponseDto:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

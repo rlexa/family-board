@@ -36,6 +36,14 @@ also keeps SSE streaming unbuffered.
   (`NODE_ENV !== "production"`; prod images set `production`, so the routes
   are never registered). Tests enforce spec/route parity both ways.
 
+### Test surface (`e2e/`)
+
+BDD system tests (Playwright + playwright-bdd) run the backend in production
+shape — serving the built frontend on one port — as a spawned child process.
+The test-only contract `backend/openapi.test.yaml` adds `POST /test/seed`
+(wipe + seed in one transaction, single `state_version` bump and SSE
+broadcast), registered only when `TEST_SEED=1`. Details in `docs/E2E.md`.
+
 ## Frontend (`frontend/`)
 
 - **Angular** (standalone components, signals). Built PWA served by the backend

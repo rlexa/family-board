@@ -62,6 +62,8 @@ The Pi is a thin client: Chromium `--kiosk --app=http://<nas>:8080`.
 | `/api/sync` | POST | Batch of queued client ops (idempotent by `opId`) |
 | `/api/items`, `/api/members`, `/api/tags` | CRUD | Direct REST edits (also used by tests) |
 | `/api/photos`, `/api/photos/:file` | GET | Slideshow photo list + files |
+| `/test/seed` | POST | Test-only wipe+seed (enabled with `TEST_SEED=1`) |
 
 See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and
-[`docs/SYNC.md`](docs/SYNC.md) for details.
+[`docs/SYNC.md`](docs/SYNC.md) for details, and [`docs/E2E.md`](docs/E2E.md)
+for the BDD system tests (`cd e2e && npm test`, needs `frontend/dist` built).

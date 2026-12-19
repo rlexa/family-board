@@ -1,0 +1,61 @@
+import type { Page } from '@playwright/test';
+
+/** Column headings mirror `translations.board.schedule` (de-DE locale). */
+export const COLUMN_HEADINGS = {
+  today: 'Heute',
+  upcoming: 'Nächste 7 Tage',
+  undated: 'Ohne Datum',
+} as const;
+
+export type ColumnName = keyof typeof COLUMN_HEADINGS;
+
+export class BoardPage {
+  constructor(readonly page: Page) {}
+
+  /** Column container, keyed by its heading text. */
+  column(name: ColumnName) {
+    return this.page
+      .locator('.columns > .fb-list-v')
+      .filter({ has: this.page.getByRole('heading', { name: COLUMN_HEADINGS[name], exact: true }) });
+  }
+
+  /** Occurrence row for a titled item inside a column (substring match). */
+  row(name: ColumnName, title: string) {
+    return this.column(name).locator('.occ', { hasText: title });
+  }
+
+  emptyHint(name: ColumnName) {
+    return this.column(name).locator('.empty');
+  }
+
+  get addButton() {
+    return this.page.getByRole('button', { name: '+ Hinzufügen' });
+  }
+
+  /**
+   * Filter chip (member or tag) by its accessible name. Chips render with
+   * decorative `[ … ]` pseudo-element brackets inside the accessible name,
+   * so match the name with optional whitespace inside the brackets.
+   */
+  chip(name: string) {
+    return this.page.getByRole('button', { name: new RegExp(`^\\[\\s*${name}\\s*\\]$`) });
+  }
+
+  /** Completion toggle inside a row ("Erledigt umschalten"). */
+  checkButton(name: ColumnName, title: string) {
+    return this.row(name, title).getByRole('button', { name: 'Erledigt umschalten' });
+  }
+
+  /** Trash button inside a row ("Eintrag löschen"). */
+  deleteButton(name: ColumnName, title: string) {
+    return this.row(name, title).getByRole('button', { name: 'Eintrag löschen' });
+  }
+
+  get deleteConfirm() {
+    return this.page.getByTestId('occ-delete-confirm');
+  }
+
+  get deleteCancel() {
+    return this.page.getByTestId('occ-delete-cancel');
+  }
+}

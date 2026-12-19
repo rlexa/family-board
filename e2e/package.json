@@ -1,0 +1,24 @@
+{
+  "name": "family-board-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "openapi": "openapi-typescript ../backend/openapi.test.yaml -o generated/test-schema.d.ts",
+    "bddgen": "bddgen",
+    "test": "bddgen && playwright test",
+    "postinstall": "npm run openapi"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^22.10.0",
+    "openapi-typescript": "^7.13.0",
+    "playwright": "1.66.1",
+    "playwright-bdd": "^10.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
