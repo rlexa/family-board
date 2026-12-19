@@ -60,6 +60,10 @@ export class EditItemComponent {
       .map((tag) => ({ active: this.tagIds().includes(tag.id), color: tag.color, id: tag.id, name: tag.name })),
   );
 
+  /** Type invariant: a Termin carries a due date, an Aufgabe never does —
+   * the due/recurrence fields only render for events. */
+  protected readonly isEvent = computed(() => this.type() === 'event');
+
   constructor() {
     const it = this.item();
     if (it) {
@@ -148,8 +152,16 @@ export class EditItemComponent {
   protected save() {
     const title = strTrim(this.title());
     if (!title) return;
-    const dueAt = this.dueLocal() ? asIso(this.dueLocal()) : null;
-    const recurrence = serializeRecurrence(this.freq() || null);
+    const isEvent = this.type() === 'event';
+    // Type invariant enforced at save time: a Termin must carry a due date.
+    // FormsModule puts `novalidate` on the form, so the native `required`
+    // attribute never blocks submit — guard here instead (race-free, reads
+    // the signal rather than the DOM).
+    if (isEvent && !this.dueLocal()) return;
+    // Tasks never carry a date or recurrence, even if fields were filled
+    // before a type switch.
+    const dueAt = isEvent ? asIso(this.dueLocal()) : null;
+    const recurrence = isEvent ? serializeRecurrence(this.freq() || null) : null;
     const id = this.item()?.id ?? uuid();
     const now = dateToIso(new Date());
 

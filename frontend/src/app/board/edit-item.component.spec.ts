@@ -59,4 +59,45 @@ describe('EditItemComponent', () => {
       expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalled();
     });
   });
+
+  describe(`type invariant `, () => {
+    /** The type select is the first select in the form. */
+    const setType = async (value: 'event' | 'todo') => {
+      fixture.debugElement.queryAll(By.css('select'))[0].triggerEventHandler('change', { target: { value } });
+      fixture.detectChanges();
+    };
+
+    it(`todo hides the due date and recurrence fields`, () => {
+      expect(fixture.debugElement.query(By.css('input[type="datetime-local"]'))).toBeNull();
+    });
+
+    it(`event shows the due date field as required`, () => {
+      setType('event');
+      const due = fixture.debugElement.query(By.css('input[type="datetime-local"]'));
+      expect(due).toBeTruthy();
+      expect(due.attributes.required).toBeDefined();
+    });
+
+    it(`event without a due date is not saved`, () => {
+      setType('event');
+      fixture.debugElement.query(By.css('input'))?.triggerEventHandler('input', { target: { value: 'Zahnarzt' } });
+      fixture.debugElement.query(By.css('form'))?.triggerEventHandler('ngSubmit', {});
+      expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalled();
+    });
+
+    it(`save nulls due date and recurrence for todo even when filled as event`, () => {
+      setType('event');
+      fixture.debugElement.query(By.css('input[type="datetime-local"]')).triggerEventHandler('input', {
+        target: { value: '2026-12-16T13:00' },
+      });
+      setType('todo');
+      fixture.debugElement.query(By.css('input'))?.triggerEventHandler('input', { target: { value: 'Milch kaufen' } });
+      // ngSubmit is a directive output, not a DOM event — fire the template listener by name.
+      fixture.debugElement.query(By.css('form'))?.triggerEventHandler('ngSubmit', {});
+      expect(ngMocks.findInstance(SyncService).enqueue).toHaveBeenCalledWith(
+        'item.upsert',
+        expect.objectContaining({ due_at: null, recurrence: null }),
+      );
+    });
+  });
 });

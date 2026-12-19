@@ -25,21 +25,23 @@
       </select>
     </label>
 
-    <label class="fb-list-v fb-gap-xs">
-      {{ labels.fieldDue }}
-      <input type="datetime-local" [value]="dueLocal()" (input)="dueLocal.set($any($event.target).value)" />
-    </label>
+    @if (isEvent()) {
+      <label class="fb-list-v fb-gap-xs">
+        {{ labels.fieldDue }}
+        <input required type="datetime-local" [value]="dueLocal()" (input)="dueLocal.set($any($event.target).value)" />
+      </label>
 
-    <label class="fb-list-v fb-gap-xs">
-      {{ labels.fieldRepeats }}
-      <select [value]="freq()" (change)="freq.set($any($event.target).value)">
-        <option value="">{{ labels.repeatNever }}</option>
-        <option value="daily">{{ labels.repeatDaily }}</option>
-        <option value="weekly">{{ labels.repeatWeekly }}</option>
-        <option value="monthly">{{ labels.repeatMonthly }}</option>
-        <option value="yearly">{{ labels.repeatYearly }}</option>
-      </select>
-    </label>
+      <label class="fb-list-v fb-gap-xs">
+        {{ labels.fieldRepeats }}
+        <select [value]="freq()" (change)="freq.set($any($event.target).value)">
+          <option value="">{{ labels.repeatNever }}</option>
+          <option value="daily">{{ labels.repeatDaily }}</option>
+          <option value="weekly">{{ labels.repeatWeekly }}</option>
+          <option value="monthly">{{ labels.repeatMonthly }}</option>
+          <option value="yearly">{{ labels.repeatYearly }}</option>
+        </select>
+      </label>
+    }
 
     <label class="fb-list-v fb-gap-xs">
       {{ labels.fieldNotes }}

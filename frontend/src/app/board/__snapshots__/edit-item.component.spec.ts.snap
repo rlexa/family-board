@@ -52,46 +52,6 @@ exports[`EditItemComponent > renders 1`] = `
         <label
           class="fb-list-v fb-gap-xs"
         >
-           Fällig am/Uhrzeit (optional) 
-          <input
-            type="datetime-local"
-          />
-        </label>
-        <label
-          class="fb-list-v fb-gap-xs"
-        >
-           Wiederholung 
-          <select>
-            <option
-              value=""
-            >
-              Nie
-            </option>
-            <option
-              value="daily"
-            >
-              Täglich
-            </option>
-            <option
-              value="weekly"
-            >
-              Wöchentlich
-            </option>
-            <option
-              value="monthly"
-            >
-              Monatlich
-            </option>
-            <option
-              value="yearly"
-            >
-              Jährlich
-            </option>
-          </select>
-        </label>
-        <label
-          class="fb-list-v fb-gap-xs"
-        >
            Notizen 
           <textarea
             rows="3"

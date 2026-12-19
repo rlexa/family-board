@@ -4,7 +4,7 @@ export const edit = {
     delete: 'Löschen',
     save: 'Speichern',
   },
-  fieldDue: 'Fällig am/Uhrzeit (optional)',
+  fieldDue: 'Fällig am/Uhrzeit',
   fieldNotes: 'Notizen',
   fieldPerson: 'Person',
   fieldRepeats: 'Wiederholung',
