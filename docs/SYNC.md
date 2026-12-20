@@ -5,7 +5,9 @@
 The NAS must not be polled aggressively. Every client holds **one SSE
 connection** to `/api/events`. The server pushes `changed` pings after any
 mutation; the client then performs a single conditional fetch of `/api/state`
-(`ETag`/`If-None-Match` → `304` when unchanged). The ETag is **session-only** —
+(`ETag`/`If-None-Match` → `304` when unchanged). Reload triggers (SSE pings,
+focus/visibility wakes, post-drain refetches) are **debounced (~250 ms)** so a
+burst of them collapses into one fetch. The ETag is **session-only** —
 never persisted across reloads, because a cold store cannot honour a 304;
 every fresh page load pays one full snapshot fetch. Additional refreshes happen
 only on app focus and on user wake/touch. Safety net: if SSE is down, one
@@ -25,18 +27,27 @@ POST /api/sync
 - Ops are **idempotent**: `applied_ops` dedupes by `opId`, so retried batches
   never double-apply.
 - Ops are applied in receipt order inside one transaction.
-- The response reports `applied` / `rejected` lists; rejected ops surface a
-  toast ("your change could not be saved").
+- The response reports `applied` / `rejected` lists; applied and rejected ops
+  are both deleted from the queue. Rejected ops surface a toast ("your change
+  could not be saved") — see *Validation rejections* below for why they are
+  dropped rather than retried.
 
 ### Validation rejections
 
 Some ops are refused rather than applied when they would break an invariant —
 e.g. `member.upsert` whose name is already carried by **another** member
 (case-insensitive; re-asserting a member's own name stays legal). Rejected ops
-land in `rejected[]` with a `reason` string; the toast fires and the op stays
-in the queue, where it will keep failing until the client fixes or drops it.
-Member names are therefore unique server-side; the add-member modal also
-guards duplicates client-side for immediate feedback.
+land in `rejected[]` with a `reason` string; the toast fires and the op is
+**dropped from the queue**.
+
+A rejected op is deterministically invalid — the client never rewrites it, so
+keeping it would re-fail on every retry forever (e.g. an op kind an older
+server doesn't know yet, or a duplicate member name). When frontend and backend
+are out of sync (unknown op kind) they cannot sync correctly anyway, so a
+permanently rejected op would only pollute the queue. Dropping it keeps the
+queue honest; the toast tells the user the change was not saved. Member names
+are therefore unique server-side; the add-member modal also guards duplicates
+client-side for immediate feedback.
 
 ### Conflict semantics: last-sync-wins
 

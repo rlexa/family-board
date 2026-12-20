@@ -1,5 +1,6 @@
 import { DOCUMENT, inject, InjectionToken } from '@angular/core';
 import {
+  debounceTime,
   distinctUntilChanged,
   filter,
   fromEvent,
@@ -15,6 +16,10 @@ import {
 import { DiServerEvents } from './server-events.di.js';
 
 const safetyNetMs = 10 * 60_000; // refresh at most every ~10 minutes while SSE is down
+// Coalesce bursty triggers (post-drain refetch, the server's `changed` ping,
+// focus/visibility wakes) into a single conditional fetch instead of firing
+// several near-immediate GETs.
+const reloadDebounceMs = 250;
 
 /** Pushable extra reload trigger (e.g. after a successful sync drain). */
 export const DiStateReloadTrigger = new InjectionToken<Subject<void>>('State reload trigger.', {
@@ -26,6 +31,7 @@ export const DiStateReloadTrigger = new InjectionToken<Subject<void>>('State rel
  * When to refetch `/api/state`: SSE `changed` pings, app focus, visibility
  * changes, pushed triggers, and a ~10-minute safety net while SSE is down —
  * insurance against silent connection death (a kiosk never regains focus).
+ * Emissions are debounced so a burst of triggers collapses into one fetch.
  */
 export const DiStateReload = new InjectionToken<Observable<unknown>>('State reload triggers.', {
   providedIn: 'root',
@@ -50,6 +56,6 @@ export const DiStateReload = new InjectionToken<Observable<unknown>>('State relo
         map(([, down]) => down),
         filter(Boolean),
       ),
-    );
+    ).pipe(debounceTime(reloadDebounceMs));
   },
 });

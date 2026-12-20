@@ -80,7 +80,7 @@ export class SyncService {
     this.init();
   }
 
-  /** Serialized drain pipeline: read queue → POST → delete applied ops. */
+  /** Serialized drain pipeline: read queue → POST → delete applied + rejected ops. */
   private drainOnce$(): Observable<void> {
     // take(1): grab the current device id once so the source completes. A live
     // BehaviorSubject never completes, which would pin concatMap's first drain
@@ -93,7 +93,11 @@ export class SyncService {
         if (!res) {
           return of(undefined);
         }
-        return deleteOps$(res.applied).pipe(
+        // Rejected ops are dropped too: they are deterministically invalid and
+        // would re-fail on every retry forever (e.g. an op kind a stale server
+        // doesn't know). The toast still surfaces the lost change.
+        const doneIds = [...res.applied, ...res.rejected.map((entry) => entry.opId)];
+        return deleteOps$(doneIds).pipe(
           tap(() => {
             if (res.rejected.length) {
               this.store.toast(translations.sync.saveFailed);

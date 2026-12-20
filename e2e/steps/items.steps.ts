@@ -95,6 +95,12 @@ Then('the item "{title}" is marked completed', async ({ page }, title) => {
     .toBeNull();
 });
 
+Then('the item "{title}" is not marked completed', async ({ page }, title) => {
+  await expect
+    .poll(async () => (await findItemOrNull(page, title))?.completed_at ?? null, { timeout: 10_000 })
+    .toBeNull();
+});
+
 When('I delete "{title}" from the "{column}" column', async ({ boardPage }, title, column) => {
   await boardPage.deleteButton(asColumn(column), title).click();
 });
