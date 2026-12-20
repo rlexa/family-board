@@ -3,7 +3,7 @@
   // minmax(0, 1fr): plain 1fr tracks take their auto min (min-content), so a
   // long title widens its column and squeezes the others. This keeps the
   // tracks at the available width and forces the title to ellipsis instead.
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   // Grid items default to min-width: auto (min-content) and would overflow
   // the fixed tracks; clamp them so ellipsis kicks in at the track width.
   > * {

@@ -69,9 +69,6 @@ exports[`BoardComponent > renders 1`] = `
           </div>
         </div>
         <div
-          class="fb-list-v col-placeholder"
-        />
-        <div
           class="fb-list-v col-tasks"
         >
           <h2>
