@@ -16,6 +16,7 @@ import {
   dateMoveToStartOfLocalDay,
   dateToIso,
 } from '../shared/date/index.js';
+import { FbTypewriterDirective } from '../shared/directive/typewriter/typewriter.directive.js';
 import { coalesce, compose } from '../shared/fp/index.js';
 import { FbAvatarMaskPipe } from '../shared/pipe/avatar-mask/avatar-mask.pipe.js';
 import { strCompare, strIncludes } from '../shared/str/index.js';
@@ -54,6 +55,7 @@ interface TaskRow {
   imports: [
     EditItemComponent,
     FbAvatarMaskPipe,
+    FbTypewriterDirective,
     LucideChevronDown,
     LucideChevronUp,
     LucideSquare,

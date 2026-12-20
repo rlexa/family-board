@@ -11,6 +11,7 @@ exports[`BoardComponent > renders 1`] = `
       >
         <button
           class="fb-chip active"
+          fbtypewriter=""
         >
            Alle 
         </button>
@@ -19,6 +20,7 @@ exports[`BoardComponent > renders 1`] = `
         />
         <button
           class="fb-chip add"
+          fbtypewriter=""
         >
           + Hinzufügen
         </button>
@@ -29,7 +31,9 @@ exports[`BoardComponent > renders 1`] = `
         <div
           class="fb-list-v col-terms"
         >
-          <h2>
+          <h2
+            fbtypewriter=""
+          >
             Termine
           </h2>
           <div
@@ -40,6 +44,7 @@ exports[`BoardComponent > renders 1`] = `
             >
               <span
                 class="time"
+                fbtypewriter=""
               >
                 01:00 PM
               </span>
@@ -49,6 +54,7 @@ exports[`BoardComponent > renders 1`] = `
               />
               <span
                 class="title fb-grow"
+                fbtypewriter=""
               >
                 nam1
               </span>
@@ -71,11 +77,14 @@ exports[`BoardComponent > renders 1`] = `
         <div
           class="fb-list-v col-tasks"
         >
-          <h2>
+          <h2
+            fbtypewriter=""
+          >
             Aufgaben
           </h2>
           <p
             class="empty"
+            fbtypewriter=""
           >
             Nichts Offenes.
           </p>

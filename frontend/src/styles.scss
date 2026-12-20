@@ -138,3 +138,47 @@
   font-family: var(--fb-font-mono);
   font-size: var(--fb-size-s);
 }
+
+// Typewriter reveal (fbTypewriter directive). Pure-text hosts are split into
+// a hidden ghost that reserves the final text size in-flow and an absolutely
+// positioned live layer typing per-character spans over it. The host becomes
+// position: relative so the live layer can overlay its content box; the
+// directive copies the host's padding onto the live layer inline so both text
+// boxes align and wrap identically.
+.fb-tw-host {
+  position: relative;
+}
+
+// Reserves layout (in-flow) but stays invisible — and out of innerText.
+.fb-tw-ghost {
+  visibility: hidden;
+}
+
+.fb-tw-live {
+  position: absolute;
+  inset: 0;
+  // Mirrors the host's own overflow treatment (e.g. the ellipsed .title);
+  // the ghost's reserved box means nothing legitimately overflows.
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Each typed character flashes with a phosphor glow when it arrives, then
+// settles into the inherited text colour. Theme-adaptive via the flash token.
+.fb-tw-char {
+  animation: fb-tw-flash 400ms ease-out;
+}
+
+@keyframes fb-tw-flash {
+  from {
+    color: var(--fb-clr-tw-flash);
+    text-shadow:
+      0 0 0.4em var(--fb-clr-tw-flash),
+      0 0 1em var(--fb-clr-tw-flash);
+  }
+
+  to {
+    color: inherit;
+    text-shadow: none;
+  }
+}

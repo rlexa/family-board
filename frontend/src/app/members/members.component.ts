@@ -1,6 +1,7 @@
 import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucidePlus, LucideQuestionMark, LucideTrash } from '@lucide/angular';
+import { FbTypewriterDirective } from 'app/shared/directive/typewriter/typewriter.directive.js';
 import { FbAvatarMaskPipe } from 'app/shared/pipe/avatar-mask/avatar-mask.pipe.js';
 import type { MemberDto } from 'generated-sources/family-board/models/member-dto';
 import { translations } from '../../loca/index.js';
@@ -27,7 +28,7 @@ const AVATARS = ['alex-face'];
   selector: 'fb-members',
   templateUrl: './members.component.html',
   styleUrl: './members.component.scss',
-  imports: [FbAvatarMaskPipe, FormsModule, LucidePlus, LucideQuestionMark, LucideTrash],
+  imports: [FbAvatarMaskPipe, FbTypewriterDirective, FormsModule, LucidePlus, LucideQuestionMark, LucideTrash],
 })
 export class MembersComponent {
   private readonly store = inject(Store);

@@ -1,14 +1,14 @@
 <div class="backdrop fb-center" (click)="cancel()">
   <form class="dialog fb-list-v fb-gap-m fb-pad-xl" (click)="$event.stopPropagation()">
-    <h2>{{ labels.headingSettings }}</h2>
+    <h2 fbTypewriter>{{ labels.headingSettings }}</h2>
 
     <label class="fb-list-v fb-gap-xs">
-      {{ labels.labelTheme }}
+      <span fbTypewriter>{{ labels.labelTheme }}</span>
       <select [value]="theme$ | async" (change)="setTheme($any($event.target).value)">
-        <option value="dark">{{ labels.themeDark }}</option>
-        <option value="dark-green">{{ labels.themeDarkGreen }}</option>
-        <option value="dark-amber">{{ labels.themeDarkAmber }}</option>
-        <option value="light">{{ labels.themeLight }}</option>
+        <option value="dark" fbTypewriter>{{ labels.themeDark }}</option>
+        <option value="dark-green" fbTypewriter>{{ labels.themeDarkGreen }}</option>
+        <option value="dark-amber" fbTypewriter>{{ labels.themeDarkAmber }}</option>
+        <option value="light" fbTypewriter>{{ labels.themeLight }}</option>
       </select>
     </label>
   </form>

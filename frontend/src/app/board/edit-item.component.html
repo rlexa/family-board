@@ -1,62 +1,62 @@
 <div class="backdrop fb-center">
   <form class="dialog fb-list-v fb-gap-m fb-pad-xl" (ngSubmit)="save()">
-    <h2>{{ item() ? labels.headingEdit : labels.headingNew }}</h2>
+    <h2 fbTypewriter>{{ item() ? labels.headingEdit : labels.headingNew }}</h2>
 
     <label class="fb-list-v fb-gap-xs">
-      {{ labels.fieldTitle }}
+      <span fbTypewriter>{{ labels.fieldTitle }}</span>
       <input required [value]="title()" (input)="title.set($any($event.target).value)" />
     </label>
 
     <label class="fb-list-v fb-gap-xs">
-      {{ labels.fieldType }}
+      <span fbTypewriter>{{ labels.fieldType }}</span>
       <select [value]="type()" (change)="type.set($any($event.target).value)">
-        <option value="todo">{{ labels.typeTodo }}</option>
-        <option value="event">{{ labels.typeEvent }}</option>
+        <option value="todo" fbTypewriter>{{ labels.typeTodo }}</option>
+        <option value="event" fbTypewriter>{{ labels.typeEvent }}</option>
       </select>
     </label>
 
     <label class="fb-list-v fb-gap-xs">
-      {{ labels.fieldPerson }}
+      <span fbTypewriter>{{ labels.fieldPerson }}</span>
       <select [value]="personId() ?? ''" (change)="personChanged($any($event.target).value)">
-        <option value="">{{ labels.personNobody }}</option>
+        <option value="" fbTypewriter>{{ labels.personNobody }}</option>
         @for (member of members(); track member.id) {
-          <option [value]="member.id">{{ member.name }}</option>
+          <option [value]="member.id" fbTypewriter>{{ member.name }}</option>
         }
       </select>
     </label>
 
     @if (isEvent()) {
       <label class="fb-list-v fb-gap-xs">
-        {{ labels.fieldDue }}
+        <span fbTypewriter>{{ labels.fieldDue }}</span>
         <input required type="datetime-local" [value]="dueLocal()" (input)="dueLocal.set($any($event.target).value)" />
       </label>
 
       <label class="fb-list-v fb-gap-xs">
-        {{ labels.fieldRepeats }}
+        <span fbTypewriter>{{ labels.fieldRepeats }}</span>
         <select [value]="freq()" (change)="freq.set($any($event.target).value)">
-          <option value="">{{ labels.repeatNever }}</option>
-          <option value="daily">{{ labels.repeatDaily }}</option>
-          <option value="weekly">{{ labels.repeatWeekly }}</option>
-          <option value="monthly">{{ labels.repeatMonthly }}</option>
-          <option value="yearly">{{ labels.repeatYearly }}</option>
+          <option value="" fbTypewriter>{{ labels.repeatNever }}</option>
+          <option value="daily" fbTypewriter>{{ labels.repeatDaily }}</option>
+          <option value="weekly" fbTypewriter>{{ labels.repeatWeekly }}</option>
+          <option value="monthly" fbTypewriter>{{ labels.repeatMonthly }}</option>
+          <option value="yearly" fbTypewriter>{{ labels.repeatYearly }}</option>
         </select>
       </label>
     }
 
     <label class="fb-list-v fb-gap-xs">
-      {{ labels.fieldNotes }}
+      <span fbTypewriter>{{ labels.fieldNotes }}</span>
       <textarea rows="3" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
     </label>
 
     <div class="tags fb-bar-h fb-wrap fb-gap-s">
-      <span>{{ labels.fieldTags }}</span>
+      <span fbTypewriter>{{ labels.fieldTags }}</span>
       @for (choice of tagChoices(); track choice.id) {
         <button type="button" class="fb-chip" [class.active]="choice.active" (click)="toggleTag(choice.id)">
-          <span class="fb-dot" [style.background]="choice.color"></span>{{ choice.name }}
+          <span class="fb-dot" [style.background]="choice.color"></span><span fbTypewriter>{{ choice.name }}</span>
         </button>
       }
       @if (tags().length === 0) {
-        <button type="button" class="fb-chip" data-testId="tag-button-add" (click)="addTag()">
+        <button type="button" class="fb-chip" data-testId="tag-button-add" fbTypewriter (click)="addTag()">
           {{ labels.newTag }}
         </button>
       }
@@ -64,12 +64,12 @@
 
     @if (item()) {
       <div class="substeps fb-list-v fb-gap-s">
-        <span>{{ labels.fieldSubsteps }}</span>
+        <span fbTypewriter>{{ labels.fieldSubsteps }}</span>
         @for (substep of substeps(); track substep.id) {
           <div class="substep fb-bar-h fb-gap-sm">
             <input type="checkbox" [checked]="!!substep.done" (change)="toggleSubstep(substep)" />
-            <span class="done" [class.done]="!!substep.done">{{ substep.title }}</span>
-            <button type="button" class="fb-btn-icon" (click)="deleteSubstep(substep)">×</button>
+            <span class="done" fbTypewriter [class.done]="!!substep.done">{{ substep.title }}</span>
+            <button type="button" class="fb-btn-icon" fbTypewriter (click)="deleteSubstep(substep)">×</button>
           </div>
         }
         <input
@@ -82,11 +82,11 @@
     }
 
     <div class="actions fb-bar-h fb-gap-sm fb-marg-t-s">
-      <button type="submit" class="fb-chip active">{{ labels.action.save }}</button>
+      <button type="submit" class="fb-chip active" fbTypewriter>{{ labels.action.save }}</button>
       @if (item()) {
-        <button type="button" class="fb-chip" (click)="delete()">{{ labels.action.delete }}</button>
+        <button type="button" class="fb-chip" fbTypewriter (click)="delete()">{{ labels.action.delete }}</button>
       }
-      <button type="button" class="fb-chip" (click)="cancelled.emit()">{{ labels.action.cancel }}</button>
+      <button type="button" class="fb-chip" fbTypewriter (click)="cancelled.emit()">{{ labels.action.cancel }}</button>
     </div>
   </form>
 </div>

@@ -28,6 +28,10 @@
   --fb-clr-text-muted: #d4d4d4;
   --fb-clr-text-dim: #8a8a8a;
 
+  // Typewriter phosphor flash — brightest brightening of the text colour,
+  // used for the glow of freshly typed characters (fbTypewriter directive).
+  --fb-clr-tw-flash: #ffffff;
+
   // Accent / semantic (blue is the default accent)
   --fb-clr-accent: #2563eb;
   --fb-clr-accent-border: #3b82f6;
@@ -83,6 +87,9 @@ html[data-theme='dark-green'] {
   --fb-clr-text-muted: #27c427;
   --fb-clr-text-dim: #1a8a1a;
 
+  // Typewriter phosphor flash — brighter green
+  --fb-clr-tw-flash: #8aff8a;
+
   // Accent / semantic — same fixed palette as the other themes
   --fb-clr-accent: #2563eb;
   --fb-clr-accent-border: #3b82f6;
@@ -111,6 +118,9 @@ html[data-theme='dark-amber'] {
   --fb-clr-text-muted: #cc8c00;
   --fb-clr-text-dim: #8a5c1a;
 
+  // Typewriter phosphor flash — brighter amber
+  --fb-clr-tw-flash: #ffcf80;
+
   // Accent / semantic — same fixed palette as the other themes
   --fb-clr-accent: #2563eb;
   --fb-clr-accent-border: #3b82f6;
@@ -135,6 +145,10 @@ html[data-theme='light'] {
   --fb-clr-text: #0f172a;
   --fb-clr-text-muted: #334155;
   --fb-clr-text-dim: #475569;
+
+  // Typewriter phosphor flash — brightened slate (light themes flash toward
+  // the light end of the slate ramp)
+  --fb-clr-tw-flash: #64748b;
 
   --fb-clr-accent: #2563eb;
   --fb-clr-accent-border: #3b82f6;

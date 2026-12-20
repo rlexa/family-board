@@ -9,13 +9,19 @@ exports[`EditItemComponent > renders 1`] = `
       <form
         class="dialog fb-list-v fb-gap-m fb-pad-xl"
       >
-        <h2>
+        <h2
+          fbtypewriter=""
+        >
           Neuer Eintrag
         </h2>
         <label
           class="fb-list-v fb-gap-xs"
         >
-           Titel 
+          <span
+            fbtypewriter=""
+          >
+            Titel
+          </span>
           <input
             required=""
           />
@@ -23,14 +29,20 @@ exports[`EditItemComponent > renders 1`] = `
         <label
           class="fb-list-v fb-gap-xs"
         >
-           Typ 
+          <span
+            fbtypewriter=""
+          >
+            Typ
+          </span>
           <select>
             <option
+              fbtypewriter=""
               value="todo"
             >
               Aufgabe
             </option>
             <option
+              fbtypewriter=""
               value="event"
             >
               Termin
@@ -40,9 +52,14 @@ exports[`EditItemComponent > renders 1`] = `
         <label
           class="fb-list-v fb-gap-xs"
         >
-           Person 
+          <span
+            fbtypewriter=""
+          >
+            Person
+          </span>
           <select>
             <option
+              fbtypewriter=""
               value=""
             >
               Ohne
@@ -52,7 +69,11 @@ exports[`EditItemComponent > renders 1`] = `
         <label
           class="fb-list-v fb-gap-xs"
         >
-           Notizen 
+          <span
+            fbtypewriter=""
+          >
+            Notizen
+          </span>
           <textarea
             rows="3"
           />
@@ -60,12 +81,15 @@ exports[`EditItemComponent > renders 1`] = `
         <div
           class="tags fb-bar-h fb-wrap fb-gap-s"
         >
-          <span>
+          <span
+            fbtypewriter=""
+          >
             Tags:
           </span>
           <button
             class="fb-chip"
             data-testid="tag-button-add"
+            fbtypewriter=""
             type="button"
           >
              + Neuer Tag 
@@ -76,12 +100,14 @@ exports[`EditItemComponent > renders 1`] = `
         >
           <button
             class="fb-chip active"
+            fbtypewriter=""
             type="submit"
           >
             Speichern
           </button>
           <button
             class="fb-chip"
+            fbtypewriter=""
             type="button"
           >
             Abbrechen

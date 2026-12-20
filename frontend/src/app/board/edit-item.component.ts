@@ -8,6 +8,7 @@ import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';
 import { arrayJoin } from '../shared/array/index.js';
 import { asDateNonNull, asIso, dateToIso, dateToLocalDatePart, dateToLocalHhMmPart } from '../shared/date/index.js';
+import { FbTypewriterDirective } from '../shared/directive/typewriter/typewriter.directive.js';
 import { compose } from '../shared/fp/index.js';
 import { WindowService } from '../shared/service/window/window.service.js';
 import { strNonNull, strTrim } from '../shared/str/index.js';
@@ -24,7 +25,7 @@ const toLocalInput = compose(arrayJoin('T'), asLocalDateTimeParts, asDateNonNull
   selector: 'fb-edit-item',
   templateUrl: './edit-item.component.html',
   styleUrl: './edit-item.component.scss',
-  imports: [FormsModule],
+  imports: [FbTypewriterDirective, FormsModule],
 })
 export class EditItemComponent {
   private readonly store = inject(Store);

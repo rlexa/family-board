@@ -2,6 +2,6 @@
   @if (current$ | async; as photo) {
     <img [src]="photo.name | fbApply: photoNameToUrl" [alt]="photo.name" />
   } @else {
-    <p class="hint">{{ labels.noPhotos }}</p>
+    <p class="hint" fbTypewriter>{{ labels.noPhotos }}</p>
   }
 </div>

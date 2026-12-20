@@ -2,28 +2,28 @@
 
 <section class="board">
   <div class="board-controls fb-bar-h fb-wrap fb-gap-sm fb-marg-b-l">
-    <button class="fb-chip" [class.active]="!filterMember()" (click)="filterMember.set(null)">
+    <button class="fb-chip" fbTypewriter [class.active]="!filterMember()" (click)="filterMember.set(null)">
       {{ labels.filterEveryone }}
     </button>
     @for (member of members(); track member.id) {
       <button class="fb-chip" [class.active]="filterMember() === member.id" (click)="filterMember.set(member.id)">
-        <span class="fb-dot" [style.background]="member.color"></span>{{ member.name }}
+        <span class="fb-dot" [style.background]="member.color"></span><span fbTypewriter>{{ member.name }}</span>
       </button>
     }
     @for (tag of tags(); track tag.id) {
       <button class="fb-chip" [class.active]="filterTag() === tag.id" (click)="toggleTag(tag.id)">
-        <span class="fb-dot" [style.background]="tag.color"></span>{{ tag.name }}
+        <span class="fb-dot" [style.background]="tag.color"></span><span fbTypewriter>{{ tag.name }}</span>
       </button>
     }
     <div class="fb-grow"></div>
-    <button class="fb-chip add" (click)="openEdit(null)">{{ labels.add }}</button>
+    <button class="fb-chip add" fbTypewriter (click)="openEdit(null)">{{ labels.add }}</button>
   </div>
 
   <div class="columns">
     <div class="fb-list-v col-terms">
-      <h2>{{ labels.schedule.termine }}</h2>
+      <h2 fbTypewriter>{{ labels.schedule.termine }}</h2>
       @if (nothingScheduled()) {
-        <p class="empty">{{ labels.schedule.nothingScheduled }}</p>
+        <p class="empty" fbTypewriter>{{ labels.schedule.nothingScheduled }}</p>
       } @else {
         <div class="fb-list-v col-today fb-marg-b-md">
           @for (row of today(); track row.key) {
@@ -32,7 +32,7 @@
               [class.done]="!!row.occurrence.item.completed_at"
             >
               @if (row.time) {
-                <span class="time">{{ row.time }}</span>
+                <span class="time" fbTypewriter>{{ row.time }}</span>
               }
               @if (row.memberAvatar) {
                 <span
@@ -43,9 +43,9 @@
               } @else {
                 <span class="fb-dot" [style.background]="row.memberColor"></span>
               }
-              <span class="title fb-grow">{{ row.occurrence.item.title }}</span>
+              <span class="title fb-grow" fbTypewriter>{{ row.occurrence.item.title }}</span>
               @for (tag of row.tags; track tag.id) {
-                <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
+                <span class="tag" fbTypewriter [style.background]="tag.color">{{ tag.name }}</span>
               }
               <button
                 class="occ-trash"
@@ -64,7 +64,7 @@
               class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
               [class.done]="!!row.occurrence.item.completed_at"
             >
-              <span class="time">{{ row.time }}</span>
+              <span class="time" fbTypewriter>{{ row.time }}</span>
               @if (row.memberAvatar) {
                 <span
                   class="occ-avatar"
@@ -74,9 +74,9 @@
               } @else {
                 <span class="fb-dot" [style.background]="row.memberColor"></span>
               }
-              <span class="title fb-grow">{{ row.occurrence.item.title }}</span>
+              <span class="title fb-grow" fbTypewriter>{{ row.occurrence.item.title }}</span>
               @for (tag of row.tags; track tag.id) {
-                <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
+                <span class="tag" fbTypewriter [style.background]="tag.color">{{ tag.name }}</span>
               }
               <button
                 class="occ-trash"
@@ -93,7 +93,7 @@
     </div>
 
     <div class="fb-list-v col-tasks">
-      <h2>{{ labels.schedule.aufgaben }}</h2>
+      <h2 fbTypewriter>{{ labels.schedule.aufgaben }}</h2>
       @for (row of aufgaben(); track row.key) {
         <div
           class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
@@ -123,9 +123,9 @@
           } @else {
             <span class="fb-dot" [style.background]="row.memberColor"></span>
           }
-          <span class="title fb-grow">{{ row.item.title }}</span>
+          <span class="title fb-grow" fbTypewriter>{{ row.item.title }}</span>
           @for (tag of row.tags; track tag.id) {
-            <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
+            <span class="tag" fbTypewriter [style.background]="tag.color">{{ tag.name }}</span>
           }
           @if (sortable()) {
             <button
@@ -157,7 +157,7 @@
           </button>
         </div>
       } @empty {
-        <p class="empty">{{ labels.schedule.nothingOpen }}</p>
+        <p class="empty" fbTypewriter>{{ labels.schedule.nothingOpen }}</p>
       }
     </div>
   </div>
@@ -170,14 +170,21 @@
 @if (target) {
   <div class="backdrop fb-center" (click)="cancelDelete()">
     <div class="dialog fb-list-v fb-gap-m fb-pad-xl" (click)="$event.stopPropagation()">
-      <h2>{{ labels.deleteItem }}</h2>
-      <p class="title">{{ target.title }}</p>
-      <p>{{ labels.deleteItemConfirm }}</p>
+      <h2 fbTypewriter>{{ labels.deleteItem }}</h2>
+      <p class="title" fbTypewriter>{{ target.title }}</p>
+      <p fbTypewriter>{{ labels.deleteItemConfirm }}</p>
       <div class="actions fb-bar-h fb-gap-sm fb-marg-t-s">
-        <button #deleteConfirm type="button" class="fb-chip" data-testId="occ-delete-confirm" (click)="confirmDelete()">
+        <button
+          #deleteConfirm
+          type="button"
+          class="fb-chip"
+          data-testId="occ-delete-confirm"
+          fbTypewriter
+          (click)="confirmDelete()"
+        >
           {{ actions.delete }}
         </button>
-        <button type="button" class="fb-chip" data-testId="occ-delete-cancel" (click)="cancelDelete()">
+        <button type="button" class="fb-chip" data-testId="occ-delete-cancel" fbTypewriter (click)="cancelDelete()">
           {{ actions.cancel }}
         </button>
       </div>

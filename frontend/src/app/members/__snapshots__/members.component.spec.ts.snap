@@ -34,7 +34,11 @@ exports[`MembersComponent > renders 1`] = `
             lucideQuestionMark=""
           />
         </button>
-         nam1 
+        <span
+          fbtypewriter=""
+        >
+          nam1
+        </span>
         <button
           aria-label="Person löschen"
           class="fb-btn-icon"
@@ -64,7 +68,11 @@ exports[`MembersComponent > renders 1`] = `
             lucideQuestionMark=""
           />
         </button>
-         nam2 
+        <span
+          fbtypewriter=""
+        >
+          nam2
+        </span>
         <button
           aria-label="Person löschen"
           class="fb-btn-icon"

@@ -36,7 +36,7 @@
           <svg lucideQuestionMark [size]="32"></svg>
         }
       </button>
-      {{ member.name }}
+      <span fbTypewriter>{{ member.name }}</span>
       <button
         class="fb-btn-icon"
         data-testId="member-button-delete"
@@ -52,9 +52,9 @@
 @if (addOpen()) {
   <div class="backdrop fb-center">
     <form class="dialog fb-list-v fb-gap-m fb-pad-xl" (ngSubmit)="submitAdd()">
-      <h2>{{ labels.addMember }}</h2>
+      <h2 fbTypewriter>{{ labels.addMember }}</h2>
       <label class="fb-list-v fb-gap-xs">
-        {{ labels.fieldName }}
+        <span fbTypewriter>{{ labels.fieldName }}</span>
         <input
           #nameInput
           required
@@ -64,12 +64,16 @@
           (input)="setName($any($event.target).value)"
         />
         @if (nameTaken()) {
-          <span class="fb-form-error" data-testId="member-error-name-taken" role="alert">{{ labels.nameTaken }}</span>
+          <span class="fb-form-error" data-testId="member-error-name-taken" role="alert" fbTypewriter>{{
+            labels.nameTaken
+          }}</span>
         }
       </label>
       <div class="actions fb-bar-h fb-gap-sm fb-marg-t-s">
-        <button type="submit" class="fb-chip active" data-testId="member-add-save">{{ actions.save }}</button>
-        <button type="button" class="fb-chip" data-testId="member-add-cancel" (click)="closeAdd()">
+        <button type="submit" class="fb-chip active" data-testId="member-add-save" fbTypewriter>
+          {{ actions.save }}
+        </button>
+        <button type="button" class="fb-chip" data-testId="member-add-cancel" fbTypewriter (click)="closeAdd()">
           {{ actions.cancel }}
         </button>
       </div>
@@ -80,7 +84,7 @@
 @if (avatarMember) {
   <div class="backdrop fb-center" (click)="closeAvatar()">
     <div class="dialog fb-list-v fb-gap-m fb-pad-xl" (click)="$event.stopPropagation()">
-      <h2>{{ labels.avatarMember }}</h2>
+      <h2 fbTypewriter>{{ labels.avatarMember }}</h2>
       <div class="avatar-options fb-bar-h fb-wrap fb-gap-sm">
         <button
           class="avatar-option"
@@ -105,7 +109,7 @@
         }
       </div>
       <div class="actions fb-bar-h fb-gap-sm fb-marg-t-s">
-        <button type="button" class="fb-chip" data-testId="member-avatar-cancel" (click)="closeAvatar()">
+        <button type="button" class="fb-chip" data-testId="member-avatar-cancel" fbTypewriter (click)="closeAvatar()">
           {{ actions.cancel }}
         </button>
       </div>
@@ -116,14 +120,20 @@
 @if (target) {
   <div class="backdrop fb-center" (click)="cancelDelete()">
     <div class="dialog fb-list-v fb-gap-m fb-pad-xl" (click)="$event.stopPropagation()">
-      <h2>{{ labels.deleteMember }}</h2>
-      <p>{{ target.name }}</p>
-      <p>{{ labels.deleteMemberConfirm }}</p>
+      <h2 fbTypewriter>{{ labels.deleteMember }}</h2>
+      <p fbTypewriter>{{ target.name }}</p>
+      <p fbTypewriter>{{ labels.deleteMemberConfirm }}</p>
       <div class="actions fb-bar-h fb-gap-sm fb-marg-t-s">
-        <button type="button" class="fb-chip" data-testId="member-delete-confirm" (click)="confirmDelete()">
+        <button
+          type="button"
+          class="fb-chip"
+          data-testId="member-delete-confirm"
+          fbTypewriter
+          (click)="confirmDelete()"
+        >
           {{ actions.delete }}
         </button>
-        <button type="button" class="fb-chip" data-testId="member-delete-cancel" (click)="cancelDelete()">
+        <button type="button" class="fb-chip" data-testId="member-delete-cancel" fbTypewriter (click)="cancelDelete()">
           {{ actions.cancel }}
         </button>
       </div>

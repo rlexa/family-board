@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
+import { FbTypewriterDirective } from 'app/shared/directive/typewriter/typewriter.directive.js';
 import { FbApplyPipe } from 'app/shared/pipe/apply/apply.pipe.js';
 import { interval, map, scan, startWith, tap } from 'rxjs';
 import { translations } from '../../loca/index.js';
@@ -19,7 +20,7 @@ const rotateMs = 15_000;
   selector: 'fb-slideshow',
   templateUrl: './slideshow.component.html',
   styleUrl: './slideshow.component.scss',
-  imports: [CommonModule, FbApplyPipe],
+  imports: [CommonModule, FbApplyPipe, FbTypewriterDirective],
 })
 export class SlideshowComponent {
   private readonly photos$ = inject(DiPhotos);

@@ -8,6 +8,7 @@ exports[`SlideshowComponent > renders the hint without photos 1`] = `
     >
       <p
         class="hint"
+        fbtypewriter=""
       >
         Keine Fotos gefunden — lege PHOTO_DIR auf deinen NAS-Fotoordner.
       </p>
@@ -39,6 +40,7 @@ exports[`SlideshowComponent > when photos are available  > shows the hint again 
     >
       <p
         class="hint"
+        fbtypewriter=""
       >
         Keine Fotos gefunden — lege PHOTO_DIR auf deinen NAS-Fotoordner.
       </p>

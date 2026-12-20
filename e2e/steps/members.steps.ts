@@ -57,7 +57,9 @@ Then('the member "{name}" is listed', async ({ membersPage }, name) => {
 
 /** Client-side duplicate check (case-insensitive trim) surfaces the error. */
 Then('the name-taken error is shown', async ({ membersPage }) => {
-  await expect(membersPage.nameTakenError).toHaveText('Dieser Name ist bereits vergeben.');
+  // innerText, not textContent: the typewriter ghost reserves the hidden full
+  // text, so textContent would carry it duplicated alongside the typed layer.
+  await expect(membersPage.nameTakenError).toHaveText('Dieser Name ist bereits vergeben.', { useInnerText: true });
 });
 
 When('I delete the member "{name}"', async ({ membersPage }, name) => {

@@ -9,30 +9,40 @@ exports[`SettingsComponent > renders 1`] = `
       <form
         class="dialog fb-list-v fb-gap-m fb-pad-xl"
       >
-        <h2>
+        <h2
+          fbtypewriter=""
+        >
           Einstellungen
         </h2>
         <label
           class="fb-list-v fb-gap-xs"
         >
-           Theme 
+          <span
+            fbtypewriter=""
+          >
+            Theme
+          </span>
           <select>
             <option
+              fbtypewriter=""
               value="dark"
             >
               Dunkel
             </option>
             <option
+              fbtypewriter=""
               value="dark-green"
             >
               Dunkelgrün
             </option>
             <option
+              fbtypewriter=""
               value="dark-amber"
             >
               Dunkelamber
             </option>
             <option
+              fbtypewriter=""
               value="light"
             >
               Hell

@@ -61,6 +61,7 @@ exports[`AppComponent > renders 1`] = `
     >
       <div
         class="toast"
+        fbtypewriter=""
       >
         toast#t1
       </div>
@@ -130,6 +131,7 @@ exports[`AppComponent > switching to members  > renders 1`] = `
     >
       <div
         class="toast"
+        fbtypewriter=""
       >
         toast#t1
       </div>
@@ -147,6 +149,7 @@ exports[`AppComponent > when idle > renders 1`] = `
     >
       <div
         class="toast"
+        fbtypewriter=""
       >
         toast#t1
       </div>
@@ -170,6 +173,7 @@ exports[`AppComponent > when idle > when nighttime > renders 1`] = `
     >
       <div
         class="toast"
+        fbtypewriter=""
       >
         toast#t1
       </div>

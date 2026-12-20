@@ -11,6 +11,7 @@ import { DiTime } from './di/time.di.js';
 import { FbAppWatchDirective } from './fb-app-watch.directive.js';
 import { MembersComponent } from './members/members.component.js';
 import { SettingsComponent } from './settings/settings.component.js';
+import { FbTypewriterDirective } from './shared/directive/typewriter/typewriter.directive.js';
 import { SlideshowComponent } from './slideshow/slideshow.component.js';
 
 @Component({
@@ -20,6 +21,7 @@ import { SlideshowComponent } from './slideshow/slideshow.component.js';
   imports: [
     BoardComponent,
     CommonModule,
+    FbTypewriterDirective,
     LucideHouse,
     LucideSettings,
     LucideUsersRound,

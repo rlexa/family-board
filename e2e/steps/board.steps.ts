@@ -55,7 +55,10 @@ Then('the "{column}" column lists the items in the order: {titles}', async ({ bo
   await expect
     .poll(
       async () => {
-        const rendered = await locator.allTextContents();
+        // innerText, not textContent: the typewriter ghost reserves the hidden
+        // full text, so textContent would carry it duplicated alongside the
+        // typed layer.
+        const rendered = await locator.evaluateAll((els) => els.map((el) => el.innerText));
         return rendered.filter((text) => ordered.includes(text.trim()));
       },
       { timeout: 10_000 },
@@ -70,7 +73,9 @@ Then('the "{column}" row "{title}" shows the time "{time}"', async ({ boardPage 
 
 /** The row's full label text (de-DE rendering, e.g. "So 20.12 23:20"). */
 Then('the "{column}" row "{title}" shows the label "{label}"', async ({ boardPage }, column, title, label) => {
-  await expect(boardPage.row(asColumn(column), title).locator('.time')).toHaveText(label);
+  // innerText, not textContent: the typewriter ghost reserves the hidden full
+  // text, so textContent would carry it duplicated alongside the typed layer.
+  await expect(boardPage.row(asColumn(column), title).locator('.time')).toHaveText(label, { useInnerText: true });
 });
 
 /** All-day items render no `.time` span in the today column. */
@@ -80,7 +85,9 @@ Then('the "{column}" row "{title}" shows no time', async ({ boardPage }, column,
 
 /** Empty-column hint paragraph (e.g. "Nichts geplant."). */
 Then('the "{column}" column shows the hint "{text}"', async ({ boardPage }, column, text) => {
-  await expect(boardPage.emptyHint(asColumn(column))).toHaveText(text);
+  // innerText, not textContent: the typewriter ghost reserves the hidden full
+  // text, so textContent would carry it duplicated alongside the typed layer.
+  await expect(boardPage.emptyHint(asColumn(column))).toHaveText(text, { useInnerText: true });
 });
 
 /** The Termine column renders no hint while any stack still has events. */
