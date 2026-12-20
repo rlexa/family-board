@@ -1,7 +1,7 @@
 # Build the production image and write the deployment tar into deploy/ (gitignored).
 # The tar carries both images (app + caddy TLS front) so the NAS needs no
-# internet. Then upload deploy/family-board.tar via File Station and import it
-# in Container Manager - see docs/DEPLOY.md.
+# internet. This is build-only; .\deploy-nas.ps1 runs these same steps and then
+# ships + imports the tar over SSH (see docs/DEPLOY.md).
 
 $ErrorActionPreference = 'Stop'
 
@@ -25,4 +25,4 @@ if ($LASTEXITCODE -ne 0) { throw "docker save failed (exit $LASTEXITCODE)" }
 $sizeMb = [math]::Round((Get-Item $tarPath).Length / 1MB, 1)
 Write-Host ''
 Write-Host "Wrote $tarPath ($sizeMb MB)."
-Write-Host 'Next: upload it via File Station, then Container Manager -> Image -> Action -> Import.'
+Write-Host 'Next: run .\deploy-nas.ps1 to ship and deploy it over SSH (see docs/DEPLOY.md).'

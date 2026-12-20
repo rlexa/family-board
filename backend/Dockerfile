@@ -12,8 +12,9 @@ RUN npm run build
 FROM node:22-bookworm-slim AS backend
 WORKDIR /app/backend
 COPY backend/package*.json ./
-# Contract for openapi-typescript (runs as postinstall of npm ci above).
+# Contracts for openapi-typescript (both generated as postinstall of npm ci).
 COPY backend/openapi.yaml ./openapi.yaml
+COPY backend/openapi.test.yaml ./openapi.test.yaml
 RUN npm ci
 COPY backend/ ./
 RUN npm run build

@@ -1,7 +1,7 @@
 # Regenerate the HTTPS cert for the NAS (so phones can install the app as a
 # PWA) and the Caddyfile - all into deploy/ (gitignored), same place as the
-# tar. Then upload deploy/certs/ + deploy/Caddyfile via File Station and
-# install deploy/rootCA.pem on each phone - see docs/DEPLOY.md.
+# tar. .\deploy-nas.ps1 ships deploy/certs/ + deploy/Caddyfile automatically;
+# then install deploy/rootCA.pem on each phone - see docs/DEPLOY.md.
 
 param(
   # NAS address the cert must cover (LAN IP or hostname).
@@ -55,6 +55,5 @@ Set-Content -Path (Join-Path $deployDir 'Caddyfile') -Value $caddyfile -Encoding
 
 Write-Host ''
 Write-Host "Wrote $certPem, $keyPem, Caddyfile and rootCA.pem into deploy/."
-Write-Host 'Next: upload deploy/certs/ + deploy/Caddyfile via File Station,'
-Write-Host 'add the caddy service to the project (docs/DEPLOY.md), and install'
-Write-Host 'deploy/rootCA.pem on each phone.'
+Write-Host 'Next: run .\deploy-nas.ps1 (it ships these certs automatically),'
+Write-Host 'and install deploy/rootCA.pem on each phone (docs/DEPLOY.md).'

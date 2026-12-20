@@ -32,10 +32,10 @@ npm start            # http://localhost:4200 (loads .env; proxies /api to API_PO
 docker compose up -d --build
 ```
 
-On the NAS the image is built on the dev machine, shipped via File Station,
-and imported/run through Container Manager's GUI — see `docs/DEPLOY.md`.
-Phones install the app as a PWA over HTTPS (a Caddy container fronts the app
-on `https://<nas>:8443` with a locally trusted cert — same doc).
+On the NAS the image is built on the dev machine and shipped over SSH with
+`.\deploy-nas.ps1`, which imports the tar and recreates the Compose stack — see
+`docs/DEPLOY.md`. Phones install the app as a PWA over HTTPS (a Caddy container
+fronts the app on `https://<nas>:8443` with a locally trusted cert — same doc).
 
 Environment (docker-compose.yml / .env):
 

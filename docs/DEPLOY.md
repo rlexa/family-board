@@ -1,27 +1,25 @@
 # Deploying to the NAS
 
-The image is built on the dev machine and shipped to the NAS as a tar via
-File Station. On the NAS, Container Manager imports the tar and runs it as a
-project — no SSH, no registry, no scheduled tasks. (Container Manager has no
-Dockerfile build feature, and the frontend build stage would spike past 1 GB
-of RAM anyway.)
-
-## Build (dev machine)
-
-Run the top-level script — it builds the image and writes the tar into the
-gitignored `deploy/` folder:
+The image is built on the dev machine and shipped to the NAS over SSH as a tar,
+imported, and run as a Docker Compose stack — no File Station, no Container
+Manager GUI. One script does the whole flow:
 
 ```powershell
-.\deploy.ps1
+.\deploy-nas.ps1
 ```
 
-(Equivalent manual steps: `docker build -t family-board:latest -f backend/Dockerfile .`,
-then `docker pull caddy:2-alpine`, then
-`docker save -o deploy/family-board.tar family-board:latest caddy:2-alpine`.)
+(Container Manager has no Dockerfile build feature, and the frontend build stage
+would spike past 1 GB of RAM anyway, so the build stays on the dev machine.)
 
-## Ship to the NAS
+## Prerequisites
 
-In File Station, upload `deploy/family-board.tar` to `docker/family-board/`.
+- **SSH enabled in DSM**: Control Panel → Terminal → enable the SSH service.
+  Only local-admin accounts may SSH.
+- **Container Manager installed** on the NAS — it provides the docker CLI at
+  `/usr/local/bin/docker`. That path is not on the non-interactive SSH `PATH`,
+  so the deploy script calls it by full path under `sudo`.
+- On the dev machine: Docker and the Windows OpenSSH client (`scp`, `ssh`,
+  `tar` — built into Windows 10+).
 
 ## HTTPS cert (one-time, needed for PWA install)
 
@@ -41,62 +39,51 @@ writes into `deploy/` (gitignored, same folder as the tar):
 - `rootCA.pem` — the local CA; **install this on every phone** (leaf renewal
   doesn't require touching the phones — the CA lives 10 years)
 
-Ship `deploy/certs/` and `deploy/Caddyfile` via File Station into
-`docker/family-board/` (so the NAS has `/volume1/docker/family-board/certs/`
-and `/volume1/docker/family-board/Caddyfile`). The `caddy:2-alpine` image
-ships inside the tar, so the NAS needs no Docker Hub access.
+`deploy-nas.ps1` ships `deploy/certs/` + `deploy/Caddyfile` automatically when
+they exist, so run the cert step before (or alongside) the deploy. The
+`caddy:2-alpine` image ships inside the tar, so the NAS needs no Docker Hub
+access.
 
-## First run (Container Manager, all GUI)
+## Deploy (SSH, one command)
 
-1. **Image** tab → Action → **Import** → Add from file → pick
-   `/volume1/docker/family-board/family-board.tar` (on the NAS). One import
-   brings in both `family-board:latest` and `caddy:2-alpine`.
-   Import via the *Image* tab — importing through the *Container* tab fails
-   with "No command specified".
-2. **Project** tab → **Create**:
-   - Name: `family-board`, Path: `/volume1/docker/family-board`
-   - Source — paste (absolute paths, so no `.env` is needed):
+```powershell
+.\deploy-nas.ps1
+```
 
-   ```yaml
-   services:
-     family-board:
-       image: family-board:latest
-       container_name: family-board
-       ports:
-         - "8080:8080"          # change the host side if 8080 is taken
-       environment:
-         PORT: "8080"
-         DB_PATH: /data/family-board.db
-         PHOTO_DIR: /photos
-         STATIC_DIR: /app/static
-         NODE_OPTIONS: "--max-old-space-size=256"
-       volumes:
-         - ./data:/data
-         - /volume1/photos/carousel:/photos:ro   # your photo folder
-       mem_limit: 300m
-       restart: unless-stopped
-     # TLS front so phones can install the app as a PWA (Chrome requires
-     # HTTPS). Needs deploy/certs/ + Caddyfile uploaded first.
-     caddy:
-       image: caddy:2-alpine
-       container_name: family-board-caddy
-       ports:
-         - "8443:8443"
-       volumes:
-         - ./certs:/certs:ro
-         - ./Caddyfile:/etc/caddy/Caddyfile:ro
-       mem_limit: 64m
-       restart: unless-stopped
-   ```
+Defaults to `admin@192.168.1.144:22`, project dir `/volume1/docker/family-board`,
+photo mount `/volume1/photos/carousel`. Override with parameters, e.g.:
 
-   (Run the cert step first — without `certs/` and `Caddyfile` the caddy
-   container crash-loops. The app itself keeps answering plain HTTP on 8080
-   for the kiosk.)
+```powershell
+.\deploy-nas.ps1 -NasHost 10.0.0.5 -NasPort 2222 -PhotoDir /volume1/photos/family
+```
 
-3. Finish the wizard, start the project. The app answers at
-   `http://<nas>:8080`; the PWA front is at `https://192.168.1.144:8443`.
-   The `data/` folder (SQLite) is created inside the
-   project directory and survives restarts.
+The script:
+
+1. Builds `family-board:latest`, pulls `caddy:2-alpine`, saves
+   `deploy/family-board.tar` (same steps as `.\deploy.ps1`).
+2. Uploads the tar, `docker-compose.nas.yml`, the deploy script, and — if the
+   certs exist — the certs bundle, to the NAS in a single `scp`.
+3. Runs the deploy script on the NAS under `sudo`: creates the photo folder if
+   missing, moves the files into the project dir, `docker load`s the tar,
+   removes any legacy Container Manager containers, and recreates the stack
+   with `docker compose up -d --remove-orphans`.
+
+Authentication: the script asks for the NAS password **once** at the start and
+holds it in memory, reusing it for the `scp` upload, the `ssh` session, and the
+remote `sudo` — no other prompts. Windows OpenSSH can't read a password from
+stdin, so ssh/scp fetch it from a small helper program via `SSH_ASKPASS`
+(forced with `SSH_ASKPASS_REQUIRE=force`; needs OpenSSH ≥ 8.4, built into
+Windows 10+), and the remote `sudo` reads it from stdin via `sudo -S`. The
+helper contains no secret, and nothing is written to disk or to the NAS.
+
+**Takeover:** the script removes the legacy GUI containers `family-board` /
+`family-board-caddy` (the names the old Container Manager project used) before
+recreating, so the CLI stack owns ports 8080/8443. Once you've migrated, delete
+the old GUI project in Container Manager — it won't come back.
+
+The app answers at `http://<nas>:8080`; the PWA front is at `https://<nas>:8443`.
+The `data/` folder (SQLite) and the photos live in mounted volumes and survive
+restarts and redeploys.
 
 ## Install on the phone (Android PWA)
 
@@ -108,19 +95,25 @@ ships inside the tar, so the NAS needs no Docker Hub access.
 3. The installed app runs standalone and keeps its offline shell cache via
    the existing service worker.
 
-Cert renewal (before the leaf lapses, ~every 2 years): re-run `.\deploy-cert.ps1`, re-upload `certs/` +
-`Caddyfile`, restart the caddy container. Phones need nothing — the CA
+Cert renewal (before the leaf lapses, ~every 2 years): re-run `.\deploy-cert.ps1`,
+then `.\deploy-nas.ps1` (it re-ships the certs). Phones need nothing — the CA
 (10 years) is unchanged.
 
-## Updates (all GUI)
+## Updates
 
-1. Run `.\deploy.ps1` on the dev machine; overwrite `family-board.tar`
-   via File Station.
-2. Container Manager → Image → Action → **Import** — same tar; it replaces
-   the `family-board:latest` tag.
-3. Project → `family-board` → Details → **YAML Configurations** → deploy.
-   Compose detects the new image and recreates the container; the SQLite DB
-   and photos survive in the mounted volumes.
+Just re-run `.\deploy-nas.ps1`. It rebuilds, re-ships, re-imports, and recreates
+the containers; the SQLite DB and photos survive in the mounted volumes.
+
+## Legacy GUI flow (fallback)
+
+If you'd rather avoid SSH, the old manual flow still works. `.\deploy.ps1`
+builds the tar only; upload `deploy/family-board.tar` via File Station into
+`docker/family-board/`, then in Container Manager import it (Image tab → Action
+→ Import — importing through the Container tab fails with "No command
+specified") and run it as a project using the repo's `docker-compose.nas.yml`
+(with `PHOTO_DIR` set to your photo folder). Ship `deploy/certs/` +
+`deploy/Caddyfile` alongside it, or the caddy container crash-loops. The
+`.\deploy-nas.ps1` script automates all of this and is the recommended path.
 
 ## Resource guardrails
 
