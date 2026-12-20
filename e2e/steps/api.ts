@@ -10,6 +10,7 @@ export interface StateItem {
   id: string;
   notes: string;
   person_id: string | null;
+  priority: number;
   recurrence: string | null;
   title: string;
   type: string;

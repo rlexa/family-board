@@ -69,6 +69,12 @@ Then('the item "{title}" has no due date', async ({ page }, title) => {
   expect(item.due_at).toBeNull();
 });
 
+/** Bucket ordering value, as persisted server-side. */
+Then('the item "{title}" has priority {value}', async ({ page }, title, value) => {
+  const item = await findItem(page, title);
+  expect(item.priority).toBe(Number(value));
+});
+
 /** Form invariant checks for the new-item dialog. */
 Then('the dialog does not offer a due date field', async ({ editItemPage }) => {
   await expect(editItemPage.dueInput()).toHaveCount(0);

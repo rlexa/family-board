@@ -58,6 +58,16 @@ export class BoardPage {
     return this.row(name, title).getByRole('button', { name: 'Eintrag löschen' });
   }
 
+  /** One-step move-up chevron inside a row ("Nach oben"). */
+  moveUpButton(name: ColumnName, title: string) {
+    return this.row(name, title).getByRole('button', { name: 'Nach oben' });
+  }
+
+  /** One-step move-down chevron inside a row ("Nach unten"). */
+  moveDownButton(name: ColumnName, title: string) {
+    return this.row(name, title).getByRole('button', { name: 'Nach unten' });
+  }
+
   get deleteConfirm() {
     return this.page.getByTestId('occ-delete-confirm');
   }

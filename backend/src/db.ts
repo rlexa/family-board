@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS items (
   recurrence   TEXT,
   completed_at TEXT,
   deleted      INTEGER NOT NULL DEFAULT 0,
+  priority     INTEGER NOT NULL DEFAULT 0,
   updated_at   TEXT NOT NULL,
   created_at   TEXT NOT NULL
 );
@@ -66,6 +67,21 @@ CREATE TABLE IF NOT EXISTS applied_ops (
   applied_at TEXT NOT NULL
 );
 `);
+
+// Migration for existing databases: SQLite has no ADD COLUMN IF NOT EXISTS, so
+// check via PRAGMA first. Backfills unique priorities in title order to
+// preserve the previous alphabetical layout.
+{
+  const hasPriority = db
+    .prepare("SELECT 1 FROM pragma_table_info('items') WHERE name = 'priority'")
+    .get();
+  if (!hasPriority) {
+    db.exec("ALTER TABLE items ADD COLUMN priority INTEGER NOT NULL DEFAULT 0");
+    const rows = db.prepare("SELECT id FROM items ORDER BY title COLLATE NOCASE").all() as { id: string }[];
+    const setPriority = db.prepare("UPDATE items SET priority = ? WHERE id = ?");
+    rows.forEach((row, index) => setPriority.run(index, row.id));
+  }
+}
 
 /** Close the SQLite handle (used by tests before deleting temp DB files). */
 export function closeDb(): void {
@@ -219,6 +235,52 @@ export function getItem(id: string): ItemDto | undefined {
   return db.prepare("SELECT * FROM items WHERE id = ?").get(id) as ItemDto | undefined;
 }
 
+/** Bucket membership: live items that are todos or unscheduled events. */
+const BUCKET_CONDITION = "deleted = 0 AND (type = 'todo' OR due_at IS NULL)";
+
+/**
+ * Bottom slot for new bucket items: one past the highest live bucket
+ * priority (0 when the bucket is empty). Kept identical to the client's
+ * `nextPriority()` so both sides agree without coordination.
+ */
+function nextBucketPriority(): number {
+  const row = db
+    .prepare(`SELECT MAX(priority) AS max FROM items WHERE ${BUCKET_CONDITION}`)
+    .get() as { max: number | null };
+  return row?.max == null ? 0 : row.max + 1;
+}
+
+/**
+ * Priority for an upsert. Client-provided values are trusted unless they
+ * collide with another live bucket item — two offline devices can both
+ * compute the same `nextPriority()` (bucket max + 1) and send it. A colliding
+ * value is reassigned to the bottom slot. The check mirrors
+ * `BUCKET_CONDITION` and excludes the item itself, so scheduled events that
+ * share priorities outside the bucket stay harmless.
+ */
+function resolvePriority(
+  input: { type?: "todo" | "event"; due_at?: string | null; priority?: number },
+  existing: ItemDto | undefined,
+  id: string,
+): number {
+  const type = input.type ?? existing?.type ?? "todo";
+  const dueAt = input.due_at === undefined ? existing?.due_at ?? null : input.due_at;
+  const priority = input.priority ?? existing?.priority ?? nextBucketPriority();
+  const inBucket = type === "todo" || dueAt === null;
+  if (inBucket && priorityTakenByOther(priority, id)) {
+    return nextBucketPriority();
+  }
+  return priority;
+}
+
+function priorityTakenByOther(priority: number, id: string): boolean {
+  return (
+    db
+      .prepare(`SELECT 1 FROM items WHERE id != ? AND ${BUCKET_CONDITION} AND priority = ?`)
+      .get(id, priority) !== undefined
+  );
+}
+
 export function upsertItem(input: {
   id?: string;
   type?: "todo" | "event";
@@ -228,40 +290,46 @@ export function upsertItem(input: {
   due_at?: string | null;
   recurrence?: string | null;
   completed_at?: string | null;
+  priority?: number;
   tags?: string[];
 }): ItemDto {
   const now = nowIso();
   const id = input.id ?? randomUUID();
   const existing = getItem(id);
+  const type = input.type ?? existing?.type ?? "todo";
+  const dueAt = input.due_at === undefined ? existing?.due_at ?? null : input.due_at;
+  const priority = resolvePriority(input, existing, id);
   if (existing) {
     db.prepare(
       `UPDATE items SET type = ?, title = ?, notes = ?, person_id = ?, due_at = ?,
-       recurrence = ?, completed_at = ?, deleted = 0, updated_at = ? WHERE id = ?`,
+       recurrence = ?, completed_at = ?, priority = ?, deleted = 0, updated_at = ? WHERE id = ?`,
     ).run(
-      input.type ?? existing.type,
+      type,
       input.title ?? existing.title,
       input.notes ?? existing.notes,
       input.person_id === undefined ? existing.person_id : input.person_id,
-      input.due_at === undefined ? existing.due_at : input.due_at,
+      dueAt,
       input.recurrence === undefined ? existing.recurrence : input.recurrence,
       input.completed_at === undefined ? existing.completed_at : input.completed_at,
+      priority,
       now,
       id,
     );
   } else {
     db.prepare(
       `INSERT INTO items (id, type, title, notes, person_id, due_at, recurrence,
-       completed_at, deleted, updated_at, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
+       completed_at, priority, deleted, updated_at, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
     ).run(
       id,
-      input.type ?? "todo",
+      type,
       input.title ?? "Untitled",
       input.notes ?? "",
       input.person_id ?? null,
-      input.due_at ?? null,
+      dueAt,
       input.recurrence ?? null,
       input.completed_at ?? null,
+      priority,
       now,
       now,
     );
@@ -270,6 +338,35 @@ export function upsertItem(input: {
     setItemTags(id, input.tags);
   }
   return getItem(id)!;
+}
+
+/**
+ * Swap the item's priority with the adjacent bucket item, one step up or
+ * down. Unknown, tombstoned or non-bucket ids and edge positions are no-ops
+ * (returns false); the op is still marked applied by the caller.
+ */
+export function moveItem(id: string, direction: "up" | "down"): boolean {
+  const item = getItem(id);
+  if (!item || item.deleted !== 0) return false;
+  if (item.type !== "todo" && item.due_at !== null) return false;
+  const rows = db
+    .prepare(`SELECT id, priority FROM items WHERE ${BUCKET_CONDITION} ORDER BY priority ASC, created_at ASC, id ASC`)
+    .all() as { id: string; priority: number }[];
+  const index = rows.findIndex((row) => row.id === id);
+  const target = direction === "up" ? index - 1 : index + 1;
+  if (index === -1 || target < 0 || target >= rows.length) return false;
+  const now = nowIso();
+  db.prepare("UPDATE items SET priority = ?, updated_at = ? WHERE id = ?").run(
+    rows[target].priority,
+    now,
+    rows[index].id,
+  );
+  db.prepare("UPDATE items SET priority = ?, updated_at = ? WHERE id = ?").run(
+    rows[index].priority,
+    now,
+    rows[target].id,
+  );
+  return true;
 }
 
 export function patchItem(id: string, patch: Record<string, unknown>): ItemDto | null {

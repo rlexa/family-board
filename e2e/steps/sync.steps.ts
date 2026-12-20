@@ -2,6 +2,9 @@ import { expect } from '@playwright/test';
 import { Then, When } from './fixtures.js';
 import { findItem } from './api.js';
 import { readQueue } from './queue.js';
+import { AppPage } from './pages/app.page.js';
+import { BoardPage } from './pages/board.page.js';
+import { EditItemPage } from './pages/edit-item.page.js';
 
 const SYNC_PATTERN = '**/api/sync';
 const SAVE_FAILED = 'Einige Änderungen konnten nicht gespeichert werden';
@@ -88,4 +91,37 @@ When('replaying the recorded request applies no changes: {title}', async ({ page
 
   const after = await findItem(page, title);
   expect(after.updated_at, 'item was applied twice').toBe(before.updated_at);
+});
+
+// ---- Second window: a second device with its own op queue ----
+
+When('the second window opens the board', async ({ secondPage }) => {
+  await new AppPage(secondPage).open();
+});
+
+When('the second window goes offline', async ({ secondPage }) => {
+  await secondPage.context().setOffline(true);
+});
+
+When('the second window goes back online', async ({ secondPage }) => {
+  await secondPage.context().setOffline(false);
+});
+
+/** Reload triggers the initial drain deterministically (same as "I reload the app"). */
+When('the second window reloads the app', async ({ secondPage }) => {
+  await new AppPage(secondPage).open();
+});
+
+When('the second window opens the new-item dialog', async ({ secondPage }) => {
+  const board = new BoardPage(secondPage);
+  await board.addButton.click();
+  await expect(new EditItemPage(secondPage).heading).toBeVisible();
+});
+
+When('the second window enters the title "{title}"', async ({ secondPage }, title) => {
+  await new EditItemPage(secondPage).titleInput().fill(title);
+});
+
+When('the second window saves the item', async ({ secondPage }) => {
+  await new EditItemPage(secondPage).saveButton.click();
 });

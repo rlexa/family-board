@@ -11,6 +11,7 @@ const item = (due_at: string | null, recurrence: string | null): ItemDto => ({
   id: 'item-1',
   notes: '',
   person_id: null,
+  priority: 0,
   recurrence,
   title: 't',
   type: 'todo',

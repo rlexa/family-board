@@ -28,15 +28,39 @@ Then('the "{column}" column does not contain the item "{title}"', async ({ board
   await expect(boardPage.row(asColumn(column), title)).toHaveCount(0);
 });
 
+/** One-step move of an Aufgabe via its chevron button. */
+When('I move the "{title}" Aufgabe up', async ({ boardPage }, title) => {
+  await boardPage.moveUpButton('aufgaben', title).click();
+});
+
+When('I move the "{title}" Aufgabe down', async ({ boardPage }, title) => {
+  await boardPage.moveDownButton('aufgaben', title).click();
+});
+
+/** No move chevrons render inside the row (filters suppress ordering UI). */
+Then('the "{column}" row "{title}" has no move buttons', async ({ boardPage }, column, title) => {
+  await expect(boardPage.moveUpButton(asColumn(column), title)).toHaveCount(0);
+  await expect(boardPage.moveDownButton(asColumn(column), title)).toHaveCount(0);
+});
+
 /** Rows within a column, ordered by their rendered titles. */
 Then('the "{column}" column lists the items in the order: {titles}', async ({ boardPage }, column, titles) => {
   const ordered = titles
     .split(',')
     .map((entry: string) => entry.trim())
     .filter(Boolean);
-  const rendered = await boardPage.column(asColumn(column)).locator('.occ .title').allTextContents();
-  const matched = rendered.filter((text) => ordered.includes(text.trim()));
-  expect(matched).toEqual(ordered);
+  // Moves apply optimistically and are confirmed by the server echo, so the
+  // rendered order settles after the click resolves — poll instead of racing.
+  const locator = boardPage.column(asColumn(column)).locator('.occ .title');
+  await expect
+    .poll(
+      async () => {
+        const rendered = await locator.allTextContents();
+        return rendered.filter((text) => ordered.includes(text.trim()));
+      },
+      { timeout: 10_000 },
+    )
+    .toEqual(ordered);
 });
 
 /** The row's time label contains the given time (de-DE rendering). */

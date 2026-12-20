@@ -1,4 +1,5 @@
 import { createBdd, defineParameterType, test as base } from 'playwright-bdd';
+import type { Page } from '@playwright/test';
 import type { components } from '../generated/test-schema.js';
 import { AppPage } from './pages/app.page.js';
 import { BoardPage } from './pages/board.page.js';
@@ -16,6 +17,8 @@ type Fixtures = {
   editItemPage: EditItemPage;
   membersPage: MembersPage;
   settingsPage: SettingsPage;
+  /** Second browser window on its own context — an independent op queue. */
+  secondPage: Page;
   /**
    * Wipes the database eagerly at setup, then seeds the supplied cluster and
    * leaves the app running on it, so following steps can interact immediately.
@@ -76,6 +79,22 @@ export const test = base.extend<Fixtures>({
   },
   settingsPage: async ({ page }, use) => {
     await use(new SettingsPage(page));
+  },
+  /**
+   * A second browser context simulating a second device: separate contexts
+   * keep separate storage, so each window has its own IndexedDB op queue.
+   * baseURL/timezone mirror playwright.config.ts; the frozen clock matches
+   * the primary page fixture.
+   */
+  secondPage: async ({ browser }, use) => {
+    const context = await browser.newContext({
+      baseURL: 'http://127.0.0.1:8901',
+      timezoneId: 'Europe/Berlin',
+    });
+    const page = await context.newPage();
+    await page.clock.install({ time: FROZEN_DAY });
+    await use(page);
+    await context.close();
   },
 });
 

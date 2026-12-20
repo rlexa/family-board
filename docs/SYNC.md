@@ -65,6 +65,40 @@ Note on multi-member events: `items.person_id` is a single column (with
 owner. "Events shared between several members" cannot exist in this schema and
 is not a deletion concern.
 
+## Aufgabe ordering (`items.priority`)
+
+The board's Aufgaben bucket — live items with `type = 'todo'` **or** no due
+date — is ordered by an integer `items.priority` column, not by title.
+
+- **New items append at the bottom**: `priority = max(bucket) + 1` (0 when the
+  bucket is empty). The client computes the same formula for optimistic inserts
+  and `item.upsert` carries it; the server auto-assigns the same value when the
+  payload omits `priority`, so both sides stay consistent.
+- **Colliding insert priorities are sanitized**: two offline devices can both
+  compute the same `max(bucket) + 1` and send it. When an `item.upsert` would
+  put a bucket item at a priority another live bucket item already holds —
+  including edits that convert an event into a bucket item — the server
+  reassigns it to `max(bucket) + 1` instead. The sender's optimistic preview
+  may briefly differ and self-heals on the next refetch.
+- **`item.move`** carries `{ id, direction: 'up' | 'down' }`. The server
+  recomputes bucket adjacency at apply time (inside the batch transaction) and
+  swaps the priorities of the item and its neighbour. Moves of unknown,
+  deleted, or non-bucket ids — and moves at a bucket edge — are applied as
+  no-ops (still marked `applied`, like `member.delete` replays), never
+  rejected.
+- The client mirrors this: it swaps the neighbour's priority locally via two
+  `item.upsert`s and enqueues the single `item.move`, so the optimistic UI and
+  the server agree on ordering.
+
+**Concurrency**: simultaneous moves from two devices follow the general
+receipt-order last-sync-wins rule above. Because adjacency is recomputed at
+apply time, a move that arrives after another device's change is applied
+against the *current* bucket — the swap target may differ from what the
+sending device saw, but priorities stay unique and the order remains coherent.
+Uniqueness also holds for concurrent inserts: client-computed priorities can
+collide across offline devices, and the sanitization above keeps the bucket
+free of duplicates, so moves never degenerate into equal-value no-ops.
+
 ## Recurrence
 
 The `RecurrenceDto` contract schema is stored as a JSON string on the item:

@@ -84,6 +84,22 @@ export class Store {
     return true;
   }
 
+  /** Bucket membership, mirroring the server's BUCKET_CONDITION: live todos
+   * and legacy undated events — the Aufgaben column. */
+  isAufgabe(item: ItemDto) {
+    return !item.deleted && (item.type === 'todo' || item.due_at === null);
+  }
+
+  /** Bottom slot for a new bucket item: one past the highest live bucket
+   * priority (0 when empty) — identical to the server's nextBucketPriority(),
+   * so both sides agree without coordination. */
+  nextPriority() {
+    const priorities = this.items()
+      .filter((item) => this.isAufgabe(item))
+      .map((item) => item.priority);
+    return priorities.length === 0 ? 0 : Math.max(...priorities) + 1;
+  }
+
   // ---- local optimistic mutations (paired with sync queue enqueues) ----
 
   upsertItemLocal(item: ItemDto) {

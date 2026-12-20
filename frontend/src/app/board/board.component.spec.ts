@@ -22,11 +22,15 @@ describe('BoardComponent', () => {
     id: 'i1',
     notes: '',
     person_id: null,
+    priority: 0,
     recurrence: null,
     title: 'nam1',
     type: 'event',
     updated_at: '2000-01-01T00:00:00.000Z',
   } satisfies ItemDto;
+
+  /** Bucket membership, mirroring the server predicate. */
+  const isAufgabe = (row: ItemDto) => !row.deleted && (row.type === 'todo' || row.due_at === null);
 
   beforeEach(async () => {
     await MockBuilder(BoardComponent)
@@ -34,8 +38,11 @@ describe('BoardComponent', () => {
         activeItems: computed(() => [item]),
         filterMember: signal<string | null>(null),
         filterTag: signal<string | null>(null),
+        isAufgabe,
+        items: signal([item]),
         memberById: () => undefined,
         members: signal([]),
+        nextPriority: () => 1,
         passesFilters: () => true,
         tags: signal([]),
         tagsForItem: computed(() => new Map<string, string[]>()),
@@ -58,8 +65,11 @@ describe('BoardComponent', () => {
           activeItems: computed(() => [one]),
           filterMember: signal<string | null>(null),
           filterTag: signal<string | null>(null),
+          isAufgabe,
+          items: signal([one]),
           memberById: () => undefined,
           members: signal([]),
+          nextPriority: () => 1,
           passesFilters: () => true,
           tags: signal([]),
           tagsForItem: computed(() => new Map<string, string[]>()),
@@ -96,8 +106,11 @@ describe('BoardComponent', () => {
           activeItems: computed(() => []),
           filterMember: signal<string | null>(null),
           filterTag: signal<string | null>(null),
+          isAufgabe,
+          items: signal([]),
           memberById: () => undefined,
           members: signal([]),
+          nextPriority: () => 1,
           passesFilters: () => true,
           tags: signal([]),
           tagsForItem: computed(() => new Map<string, string[]>()),
@@ -131,8 +144,11 @@ describe('BoardComponent', () => {
           activeItems: computed(() => [assignedItem]),
           filterMember: signal<string | null>(null),
           filterTag: signal<string | null>(null),
+          isAufgabe,
+          items: signal([assignedItem]),
           memberById: () => member,
           members: signal([]),
+          nextPriority: () => 1,
           passesFilters: () => true,
           tags: signal([]),
           tagsForItem: computed(() => new Map<string, string[]>()),
@@ -146,6 +162,84 @@ describe('BoardComponent', () => {
     it(`shows the avatar glyph instead of the color dot`, () => {
       expect(fixture.debugElement.query(By.css('.occ-avatar'))).toBeTruthy();
       expect(fixture.debugElement.query(By.css('.fb-dot'))).toBeNull();
+    });
+  });
+
+  describe(`move Aufgabe `, () => {
+    /** Two undated todos with distinct priorities: p0 first, p1 second.
+     * Titles are alphabetical-reversed on purpose — priority order must win. */
+    const todoA = { ...item, due_at: null, id: 'a', priority: 0, title: 'zzz', type: 'todo' } satisfies ItemDto;
+    const todoB = { ...item, due_at: null, id: 'b', priority: 1, title: 'aaa', type: 'todo' } satisfies ItemDto;
+
+    const renderTwo = async () => {
+      await MockBuilder(BoardComponent)
+        .mock(Store, {
+          activeItems: computed(() => [todoA, todoB]),
+          filterMember: signal<string | null>(null),
+          filterTag: signal<string | null>(null),
+          isAufgabe,
+          items: signal([todoA, todoB]),
+          memberById: () => undefined,
+          members: signal([]),
+          nextPriority: () => 2,
+          passesFilters: () => true,
+          tags: signal([]),
+          tagsForItem: computed(() => new Map<string, string[]>()),
+        })
+        .mock(SyncService);
+      fixture = mockRenderWithSignalInputs(BoardComponent, {});
+      fixture.detectChanges();
+    };
+
+    it(`renders buckets in priority order, not alphabetically`, async () => {
+      await renderTwo();
+      const rows = fixture.debugElement.queryAll(By.css('.col-tasks .occ .title'));
+      expect(rows.map((row) => row.nativeElement.textContent)).toEqual(['zzz', 'aaa']);
+    });
+
+    it(`edge rows disable the outward chevron`, async () => {
+      await renderTwo();
+      const buttons = (testId: string) => fixture.debugElement.queryAll(By.css(`button[data-testId="${testId}"]`));
+      expect(buttons('occ-button-up')[0].nativeElement.disabled).toBe(true);
+      expect(buttons('occ-button-up')[1].nativeElement.disabled).toBe(false);
+      expect(buttons('occ-button-down')[0].nativeElement.disabled).toBe(false);
+      expect(buttons('occ-button-down')[1].nativeElement.disabled).toBe(true);
+    });
+
+    it(`swap locally and enqueue item.move on click`, async () => {
+      await renderTwo();
+      // Row b (priority 1) moves up: priorities swap with row a, move enqueued.
+      fixture.debugElement.queryAll(By.css('button[data-testId="occ-button-up"]'))[1].triggerEventHandler('click', {});
+      expect(ngMocks.findInstance(Store).upsertItemLocal).toHaveBeenCalledWith(
+        expect.objectContaining({ ...todoB, priority: 0, updated_at: expect.any(String) }),
+      );
+      expect(ngMocks.findInstance(Store).upsertItemLocal).toHaveBeenCalledWith(
+        expect.objectContaining({ ...todoA, priority: 1, updated_at: expect.any(String) }),
+      );
+      expect(ngMocks.findInstance(SyncService).enqueue).toHaveBeenCalledWith('item.move', {
+        direction: 'up',
+        id: 'b',
+      });
+    });
+
+    it(`no-op move at a bucket edge is ignored`, async () => {
+      await renderTwo();
+      // Row a's up button is disabled — the guard must swallow the click.
+      fixture.debugElement.queryAll(By.css('button[data-testId="occ-button-up"]'))[0].triggerEventHandler('click', {});
+      expect(ngMocks.findInstance(Store).upsertItemLocal).not.toHaveBeenCalled();
+      expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalled();
+    });
+
+    it(`hides chevrons while a member or tag filter is active`, async () => {
+      await renderTwo();
+      const store = ngMocks.findInstance(Store);
+      store.filterMember.set('m1');
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('.col-tasks .occ-move'))).toBeNull();
+      store.filterMember.set(null);
+      store.filterTag.set('t1');
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('.col-tasks .occ-move'))).toBeNull();
     });
   });
 

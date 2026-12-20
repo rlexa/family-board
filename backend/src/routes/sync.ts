@@ -6,6 +6,7 @@ import {
   deleteSubstep,
   markApplied,
   memberNameTaken,
+  moveItem,
   nowIso,
   getStateVersion,
   patchItem,
@@ -71,6 +72,7 @@ function applyOp(op: SyncOpDto): void {
         due_at: p.due_at === null ? null : str(p.due_at),
         recurrence: p.recurrence === null ? null : str(p.recurrence),
         completed_at: p.completed_at === null ? null : str(p.completed_at),
+        priority: typeof p.priority === "number" ? p.priority : undefined,
         tags: Array.isArray(p.tags) ? (p.tags as string[]) : undefined,
       });
       break;
@@ -91,6 +93,17 @@ function applyOp(op: SyncOpDto): void {
       const id = str(p.id);
       if (!id) throw new Error("item.complete requires payload.id");
       completeItem(id, p.completedAt === null || p.completedAt === undefined ? null : str(p.completedAt) ?? null);
+      break;
+    }
+    case "item.move": {
+      const id = str(p.id);
+      if (!id) throw new Error("item.move requires payload.id");
+      if (p.direction !== "up" && p.direction !== "down") {
+        throw new Error('item.move requires payload.direction "up" or "down"');
+      }
+      // Idempotent-friendly: unknown, tombstoned, non-bucket or edge ids are
+      // applied no-ops, still marked applied (consistent with member.delete).
+      moveItem(id, p.direction);
       break;
     }
     case "item.tags": {

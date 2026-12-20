@@ -685,7 +685,7 @@ components:
     ItemDto:
       type: object
       required:
-        [id, type, title, notes, person_id, due_at, recurrence, completed_at, deleted, updated_at, created_at]
+        [id, type, title, notes, person_id, due_at, recurrence, completed_at, deleted, priority, updated_at, created_at]
       properties:
         id:
           type: string
@@ -710,6 +710,12 @@ components:
           type: integer
           enum: [0, 1]
           description: Tombstone flag; the snapshot includes tombstoned rows.
+        priority:
+          type: integer
+          description: |-
+            Manual ordering for the Aufgabe bucket (live items that are todos or
+            unscheduled events). Lower sorts first; new items are appended at
+            the bottom (max bucket priority + 1). Moved via the item.move op.
         updated_at:
           $ref: "#/components/schemas/Timestamp"
         created_at:
@@ -779,6 +785,7 @@ components:
         - item.patch
         - item.delete
         - item.complete
+        - item.move
         - substep.upsert
         - substep.delete
         - item.tags
@@ -788,8 +795,11 @@ components:
         A single client mutation. payload is kind-specific:
         member.upsert {name, id?, color?, avatar?}; member.delete {id}; tag.upsert {name, id?, color?};
         item.upsert {title, id?, type?, notes?, person_id?, due_at?, recurrence?,
-        completed_at?, tags? (tag ids)}; item.patch {id, ...partial item fields};
+        completed_at?, priority? (bottom slot when omitted), tags? (tag ids)};
+        item.patch {id, ...partial item fields};
         item.delete {id}; item.complete {id, completedAt? (ISO or null)};
+        item.move {id, direction: "up" | "down"} — swaps the item's priority with
+        the adjacent Aufgabe-bucket item; unknown/deleted/edge ids are no-ops;
         substep.upsert {itemId, title, id?, done?, position?};
         substep.delete {id}; item.tags {itemId, tagIds}.
       required: [opId, kind]

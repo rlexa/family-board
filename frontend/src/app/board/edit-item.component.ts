@@ -173,6 +173,7 @@ export class EditItemComponent {
       id,
       notes: this.notes(),
       person_id: this.personId(),
+      priority: this.item()?.priority ?? this.store.nextPriority(),
       recurrence,
       title,
       type: this.type(),
@@ -185,6 +186,9 @@ export class EditItemComponent {
       id,
       notes: item.notes,
       person_id: item.person_id,
+      // New items only: edits omit priority so the server keeps the current
+      // bucket slot even if another device moved the item meanwhile.
+      ...(this.item() ? {} : { priority: item.priority }),
       recurrence: item.recurrence,
       tags: this.tagIds(),
       title,

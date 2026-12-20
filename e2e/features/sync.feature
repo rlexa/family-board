@@ -54,3 +54,34 @@ Feature: Sync reliability
     Then the item "Milch kaufen" is marked completed
     And the queue is empty
     When replaying the recorded request applies no changes: Milch kaufen
+
+  Scenario: Two offline clients creating items with colliding priorities
+    # Both windows compute "bucket max + 1" = 2 while offline and send it.
+    # The server sanitizes the colliding insert to the bottom slot, so moves
+    # on the sanitized item keep working (before the fix both sat at 2 and
+    # the move was a silent no-op).
+    Given a board with:
+      | title          |
+      | Zettel ablegen |
+      | Buch lesen     |
+    When I open the board
+    And the second window opens the board
+    And I go offline
+    And the second window goes offline
+    When I open the new-item dialog
+    And I enter the title "Eierschwammerl"
+    And I save the item
+    And the second window opens the new-item dialog
+    And the second window enters the title "Bruschetta"
+    And the second window saves the item
+    When I go back online
+    And I reload the app
+    And the item "Eierschwammerl" exists
+    When the second window goes back online
+    And the second window reloads the app
+    And the item "Bruschetta" exists
+    Then the item "Eierschwammerl" has priority 2
+    And the item "Bruschetta" has priority 3
+    And the "aufgaben" column contains the item "Bruschetta"
+    When I move the "Bruschetta" Aufgabe up
+    Then the "aufgaben" column lists the items in the order: Zettel ablegen, Buch lesen, Bruschetta, Eierschwammerl

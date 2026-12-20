@@ -1,6 +1,7 @@
 Feature: Board layout
   The board splits open items into Termine (today events, then next-7-days
-  events below) and Aufgaben (todos plus legacy undated events).
+  events below) and Aufgaben (todos plus legacy undated events). Aufgaben
+  are ordered by priority and can be moved one step up or down.
 
   Scenario: Undated todos land in the Aufgaben column
     Given a board with:
@@ -51,3 +52,49 @@ Feature: Board layout
     When I open the board
     Then the "today" column contains the item "Geburtstag"
     And the "today" row "Geburtstag" shows no time
+
+  Scenario: Aufgaben are ordered by priority, not title
+    # Seeds receive priorities in insertion order: Zettel=0, Buch=1.
+    Given a board with:
+      | title            |
+      | Zettel ablegen   |
+      | Buch lesen        |
+    When I open the board
+    Then the "aufgaben" column lists the items in the order: Zettel ablegen, Buch lesen
+
+  Scenario: Moving an Aufgabe down swaps it with the next one
+    Given a board with:
+      | title            |
+      | Zettel ablegen   |
+      | Buch lesen        |
+    When I open the board
+    And I move the "Zettel ablegen" Aufgabe down
+    Then the "aufgaben" column lists the items in the order: Buch lesen, Zettel ablegen
+    And the item "Zettel ablegen" has priority 1
+
+  Scenario: Moving an Aufgabe up swaps it with the previous one
+    Given a board with:
+      | title            |
+      | Zettel ablegen   |
+      | Buch lesen        |
+    When I open the board
+    And I move the "Buch lesen" Aufgabe up
+    Then the "aufgaben" column lists the items in the order: Buch lesen, Zettel ablegen
+    And the item "Buch lesen" has priority 0
+
+  Scenario: Completed Aufgaben keep their place in the ordering
+    Given a board with:
+      | title            |
+      | Zettel ablegen   |
+      | Buch lesen        |
+    When I open the board
+    And I toggle completion of "Zettel ablegen" in the "aufgaben" column
+    Then the "aufgaben" column lists the items in the order: Zettel ablegen, Buch lesen
+
+  Scenario: Move buttons are hidden while a member filter is active
+    Given members owning items:
+      | member | item          |
+      | Anna   | Milch kaufen  |
+    When I open the board
+    And I filter the board by the member "Anna"
+    Then the "aufgaben" row "Milch kaufen" has no move buttons

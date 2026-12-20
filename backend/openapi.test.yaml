@@ -112,6 +112,9 @@ components:
           description: JSON-encoded recurrence rule, or null for one-off items.
         completed_at:
           type: [string, "null"]
+        priority:
+          type: integer
+          description: Manual Aufgabe-bucket order; omitted means the bottom slot (max + 1).
         tags:
           type: array
           description: Tag ids to link.

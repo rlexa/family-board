@@ -1,5 +1,5 @@
 import { Component, ElementRef, LOCALE_ID, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { LucideSquare, LucideSquareCheck, LucideTrash } from '@lucide/angular';
+import { LucideChevronDown, LucideChevronUp, LucideSquare, LucideSquareCheck, LucideTrash } from '@lucide/angular';
 import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
 import type { TagDto } from 'generated-sources/family-board/models/tag-dto';
 import { translations } from '../../loca/index.js';
@@ -35,8 +35,11 @@ interface BoardRow {
   time: string;
 }
 
-/** A board row for an Aufgabe — open-ended list entry, no time to show. */
+/** A board row for an Aufgabe — open-ended list entry, no time to show.
+ * `canUp`/`canDown` describe move eligibility against the canonical bucket. */
 interface TaskRow {
+  canDown: boolean;
+  canUp: boolean;
   item: ItemDto;
   key: string;
   memberAvatar: string | null;
@@ -48,7 +51,15 @@ interface TaskRow {
   selector: 'fb-board',
   templateUrl: './board.component.html',
   styleUrl: './board.component.scss',
-  imports: [EditItemComponent, FbAvatarMaskPipe, LucideSquare, LucideSquareCheck, LucideTrash],
+  imports: [
+    EditItemComponent,
+    FbAvatarMaskPipe,
+    LucideChevronDown,
+    LucideChevronUp,
+    LucideSquare,
+    LucideSquareCheck,
+    LucideTrash,
+  ],
 })
 export class BoardComponent {
   private readonly locale = inject(LOCALE_ID);
@@ -79,21 +90,36 @@ export class BoardComponent {
   );
   /** Both Termine stacks empty — the column then shows one hint instead of two. */
   protected readonly nothingScheduled = computed(() => this.today().length === 0 && this.upcoming().length === 0);
-  /** Aufgaben: todos (any date state) plus legacy undated events, alphabetical. */
-  protected readonly aufgaben = computed(() =>
-    arraySort((left: TaskRow, right: TaskRow) => strCompare(left.item.title, right.item.title))(
-      this.store
-        .activeItems()
-        .filter((item) => (item.type === 'todo' || item.due_at === null) && this.store.passesFilters(item))
-        .map((item) => ({
-          item,
-          key: item.id,
-          memberAvatar: this.avatarFor(item.person_id),
-          memberColor: this.colorFor(item.person_id),
-          tags: this.tagsFor(item),
-        })),
-    ),
+  /** Aufgaben bucket in the server's canonical order: priority, created_at,
+   * id. Unfiltered — this is the adjacency `moveTask` operates on. */
+  protected readonly taskBucket = computed(() =>
+    arraySort(
+      (left: ItemDto, right: ItemDto) =>
+        left.priority - right.priority ||
+        strCompare(left.created_at, right.created_at) ||
+        strCompare(left.id, right.id),
+    )(this.store.items().filter((item) => this.store.isAufgabe(item))),
   );
+  /** Aufgaben: bucket filtered by the member/tag selection, with precomputed
+   * move eligibility against the canonical bucket. */
+  protected readonly aufgaben = computed(() => {
+    const bucket = this.taskBucket();
+    return bucket
+      .map((item, index) => ({
+        canDown: index < bucket.length - 1,
+        canUp: index > 0,
+        item,
+        key: item.id,
+        memberAvatar: this.avatarFor(item.person_id),
+        memberColor: this.colorFor(item.person_id),
+        tags: this.tagsFor(item),
+      }))
+      .filter((row) => this.store.passesFilters(row.item));
+  });
+  /** Move chevrons render only without an active member/tag filter: filtered
+   * neighbours differ from the server's canonical bucket adjacency, so a
+   * "one step" move would not match what the user sees. */
+  protected readonly sortable = computed(() => !this.filterMember() && !this.filterTag());
 
   constructor() {
     // Focus the delete-confirm button once the confirmation dialog has rendered.
@@ -183,6 +209,21 @@ export class BoardComponent {
     const completedAt = item.completed_at ? null : dateToIso(new Date());
     this.store.setCompletedLocal(item.id, completedAt);
     this.syncService.enqueue('item.complete', { completedAt, id: item.id });
+  }
+
+  /** One-step move within the bucket: swap the item's priority with its
+   * canonical neighbor locally, then enqueue the move (the server recomputes
+   * adjacency at apply time). */
+  protected moveTask(row: TaskRow, direction: 'up' | 'down') {
+    if (direction === 'up' ? !row.canUp : !row.canDown) return;
+    const bucket = this.taskBucket();
+    const index = bucket.findIndex((item) => item.id === row.item.id);
+    const neighbor = bucket[direction === 'up' ? index - 1 : index + 1];
+    if (!neighbor) return;
+    const now = dateToIso(new Date());
+    this.store.upsertItemLocal({ ...row.item, priority: neighbor.priority, updated_at: now });
+    this.store.upsertItemLocal({ ...neighbor, priority: row.item.priority, updated_at: now });
+    this.syncService.enqueue('item.move', { direction, id: row.item.id });
   }
 
   protected requestDelete(item: ItemDto) {

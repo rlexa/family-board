@@ -3,6 +3,8 @@ export const board = {
   deleteItem: 'Eintrag löschen',
   deleteItemConfirm: 'Der Eintrag und alle seine Termine werden gelöscht.',
   filterEveryone: 'Alle',
+  moveDown: 'Nach unten',
+  moveUp: 'Nach oben',
   schedule: {
     aufgaben: 'Aufgaben',
     nothingOpen: 'Nichts Offenes.',

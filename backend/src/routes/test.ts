@@ -76,6 +76,7 @@ function materialize(body: SeedRequestDto): void {
       due_at: str(it.due_at) ?? null,
       recurrence: str(it.recurrence) ?? null,
       completed_at: str(it.completed_at) ?? null,
+      priority: typeof it.priority === "number" ? it.priority : undefined,
     });
     for (const tagId of list(it.tags)) {
       link(id, requireStr(tagId, "items[].tags[]"));

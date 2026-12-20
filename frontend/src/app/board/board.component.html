@@ -127,6 +127,26 @@
           @for (tag of row.tags; track tag.id) {
             <span class="tag" [style.background]="tag.color">{{ tag.name }}</span>
           }
+          @if (sortable()) {
+            <button
+              class="occ-move"
+              data-testId="occ-button-up"
+              aria-label="{{ labels.moveUp }}"
+              [disabled]="!row.canUp"
+              (click)="moveTask(row, 'up')"
+            >
+              <svg lucideChevronUp [size]="20"></svg>
+            </button>
+            <button
+              class="occ-move"
+              data-testId="occ-button-down"
+              aria-label="{{ labels.moveDown }}"
+              [disabled]="!row.canDown"
+              (click)="moveTask(row, 'down')"
+            >
+              <svg lucideChevronDown [size]="20"></svg>
+            </button>
+          }
           <button
             class="occ-trash"
             data-testId="occ-button-delete"

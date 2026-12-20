@@ -64,6 +64,11 @@ When('I delete the member "{name}"', async ({ membersPage }, name) => {
   await membersPage.deleteButton(name).click();
 });
 
+/** Activates the member filter chip on the board. */
+When('I filter the board by the member "{name}"', async ({ boardPage }, name) => {
+  await boardPage.chip(name).click();
+});
+
 When('I confirm the member deletion', async ({ membersPage }) => {
   await membersPage.deleteConfirm.click();
 });
