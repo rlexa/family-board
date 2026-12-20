@@ -66,11 +66,6 @@ exports[`BoardComponent > renders 1`] = `
           <div
             class="fb-list-v col-upcoming"
           >
-            <p
-              class="empty"
-            >
-              Steht nichts an.
-            </p>
           </div>
         </div>
         <div

@@ -77,6 +77,8 @@ export class BoardComponent {
   protected readonly upcoming = computed(() =>
     this.rows(tomorrowMorning(new Date()), nextWeekEvening(new Date()), true),
   );
+  /** Both Termine stacks empty — the column then shows one hint instead of two. */
+  protected readonly nothingScheduled = computed(() => this.today().length === 0 && this.upcoming().length === 0);
   /** Aufgaben: todos (any date state) plus legacy undated events, alphabetical. */
   protected readonly aufgaben = computed(() =>
     arraySort((left: TaskRow, right: TaskRow) => strCompare(left.item.title, right.item.title))(
@@ -109,8 +111,8 @@ export class BoardComponent {
    * Template functions are forbidden under OnPush, so member color, tags, and
    * the time label are resolved here against the store signals instead of
    * computed in the template. `dated` controls the time label: true for the
-   * upcoming stack (date plus time), false for the today stack (time only,
-   * empty for all-day items).
+   * upcoming stack (weekday + short date plus time), false for the today
+   * stack (time only, empty for all-day items).
    */
   private rows(start: Date, end: Date, dated: boolean): BoardRow[] {
     return arraySort((left: BoardRow, right: BoardRow) => dateCompare(left.occurrence.at)(right.occurrence.at))(
@@ -147,14 +149,22 @@ export class BoardComponent {
       occurrence.item.due_at &&
       strIncludes('T')(occurrence.item.due_at) &&
       !occurrence.item.due_at.endsWith('T00:00:00.000Z');
-    if (hasTime) {
-      return occurrence.at.toLocaleString(this.locale, {
-        ...(dated ? { month: 'short', day: 'numeric' } : {}),
-        hour: '2-digit',
-        minute: '2-digit',
-      });
+    if (!hasTime) {
+      return dated ? this.dateLabel(occurrence.at) : '';
     }
-    return dated ? occurrence.at.toLocaleDateString(this.locale, { month: 'short', day: 'numeric' }) : '';
+    const time = occurrence.at.toLocaleString(this.locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    return dated ? `${this.dateLabel(occurrence.at)} ${time}` : time;
+  }
+
+  /** Short weekday plus two-digit day and month, e.g. "So 20.12". */
+  private dateLabel(at: Date) {
+    const weekday = at.toLocaleDateString(this.locale, { weekday: 'short' });
+    const day = at.toLocaleDateString(this.locale, { day: '2-digit' });
+    const month = at.toLocaleDateString(this.locale, { month: '2-digit' });
+    return `${weekday} ${day}.${month}`;
   }
 
   protected toggleTag = (tagId: string) => this.store.filterTag.set(this.store.filterTag() === tagId ? null : tagId);

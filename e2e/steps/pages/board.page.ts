@@ -3,9 +3,10 @@ import type { Page } from '@playwright/test';
 /**
  * Column containers on the board. "today" and "upcoming" are the stacked
  * sublists inside the Termine column (class-keyed — they carry no headings);
- * "aufgaben" is the heading-keyed Aufgaben column.
+ * "termine" is the whole Termine column itself; "aufgaben" is the
+ * heading-keyed Aufgaben column.
  */
-export const COLUMN_KEYS = ['today', 'upcoming', 'aufgaben'] as const;
+export const COLUMN_KEYS = ['today', 'upcoming', 'aufgaben', 'termine'] as const;
 
 export type ColumnName = (typeof COLUMN_KEYS)[number];
 
@@ -18,6 +19,9 @@ export class BoardPage {
       return this.page
         .locator('.columns > .fb-list-v')
         .filter({ has: this.page.getByRole('heading', { name: 'Aufgaben', exact: true }) });
+    }
+    if (name === 'termine') {
+      return this.page.locator('.col-terms');
     }
     return this.page.locator(`.col-terms .col-${name}`);
   }

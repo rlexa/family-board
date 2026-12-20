@@ -3,7 +3,7 @@ import { Given, Then, When } from './fixtures.js';
 import type { ColumnName } from './pages/board.page.js';
 import { itemsFromTable } from './seed.js';
 
-const COLUMN_KEYS: ColumnName[] = ['today', 'upcoming', 'aufgaben'];
+const COLUMN_KEYS: ColumnName[] = ['today', 'upcoming', 'aufgaben', 'termine'];
 
 function asColumn(name: string): ColumnName {
   if (!COLUMN_KEYS.includes(name as ColumnName)) {
@@ -44,6 +44,11 @@ Then('the "{column}" row "{title}" shows the time "{time}"', async ({ boardPage 
   await expect(boardPage.row(asColumn(column), title).locator('.time')).toContainText(time);
 });
 
+/** The row's full label text (de-DE rendering, e.g. "So 20.12 23:20"). */
+Then('the "{column}" row "{title}" shows the label "{label}"', async ({ boardPage }, column, title, label) => {
+  await expect(boardPage.row(asColumn(column), title).locator('.time')).toHaveText(label);
+});
+
 /** All-day items render no `.time` span in the today column. */
 Then('the "{column}" row "{title}" shows no time', async ({ boardPage }, column, title) => {
   await expect(boardPage.row(asColumn(column), title).locator('.time')).toHaveCount(0);
@@ -52,4 +57,9 @@ Then('the "{column}" row "{title}" shows no time', async ({ boardPage }, column,
 /** Empty-column hint paragraph (e.g. "Nichts geplant."). */
 Then('the "{column}" column shows the hint "{text}"', async ({ boardPage }, column, text) => {
   await expect(boardPage.emptyHint(asColumn(column))).toHaveText(text);
+});
+
+/** The Termine column renders no hint while any stack still has events. */
+Then('the "{column}" column shows no empty hint', async ({ boardPage }, column) => {
+  await expect(boardPage.emptyHint(asColumn(column))).toHaveCount(0);
 });

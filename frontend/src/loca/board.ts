@@ -5,7 +5,6 @@ export const board = {
   filterEveryone: 'Alle',
   schedule: {
     aufgaben: 'Aufgaben',
-    nothingComingUp: 'Steht nichts an.',
     nothingOpen: 'Nichts Offenes.',
     nothingScheduled: 'Nichts geplant.',
     termine: 'Termine',

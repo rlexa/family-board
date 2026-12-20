@@ -8,8 +8,7 @@ Feature: Board layout
       | Milch kaufen |
     When I open the board
     Then the "aufgaben" column contains the item "Milch kaufen"
-    And the "today" column shows the hint "Nichts geplant."
-    And the "upcoming" column shows the hint "Steht nichts an."
+    And the "termine" column shows the hint "Nichts geplant."
 
   Scenario: Dated todos also land in Aufgaben (type wins over date)
     Given a board with:
@@ -34,6 +33,15 @@ Feature: Board layout
       | Zahnarzt     | 2026-12-16T13:00:00.000Z | event |
     When I open the board
     Then the "today" row "Zahnarzt" shows the time "14:00"
+    And the "termine" column shows no empty hint
+
+  Scenario: Upcoming rows show weekday, short date and time
+    # 22:20Z Sunday Dec 20 = 23:20 Berlin local (December = UTC+1).
+    Given a board with:
+      | title         | due_at                  | type  |
+      | Sonntagessen  | 2026-12-20T22:20:00.000Z | event |
+    When I open the board
+    Then the "upcoming" row "Sonntagessen" shows the label "So 20.12 23:20"
 
   Scenario: All-day events show no time today
     # UTC midnight sentinel = all-day.

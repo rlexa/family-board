@@ -89,6 +89,32 @@ describe('BoardComponent', () => {
     });
   });
 
+  describe(`empty Termine column `, () => {
+    it(`shows one hint when today and upcoming are both empty`, async () => {
+      await MockBuilder(BoardComponent)
+        .mock(Store, {
+          activeItems: computed(() => []),
+          filterMember: signal<string | null>(null),
+          filterTag: signal<string | null>(null),
+          memberById: () => undefined,
+          members: signal([]),
+          passesFilters: () => true,
+          tags: signal([]),
+          tagsForItem: computed(() => new Map<string, string[]>()),
+        })
+        .mock(SyncService);
+      fixture = mockRenderWithSignalInputs(BoardComponent, {});
+      fixture.detectChanges();
+      expect(fixture.debugElement.queryAll(By.css('.col-terms .empty'))).toHaveLength(1);
+      expect(fixture.debugElement.query(By.css('.col-terms .empty')).nativeElement.textContent).toBe('Nichts geplant.');
+    });
+
+    it(`shows no hint when only the upcoming stack is empty`, async () => {
+      // The pinned item lands in the today stack; upcoming is empty.
+      expect(fixture.debugElement.query(By.css('.col-terms .empty'))).toBeNull();
+    });
+  });
+
   describe(`member avatar `, () => {
     const assignedItem = { ...item, person_id: 'm1' };
     const member = {
