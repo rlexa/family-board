@@ -3,6 +3,11 @@ import { Directive, ElementRef, OnDestroy, OnInit, inject } from '@angular/core'
 /** Typing pace in milliseconds per character — stays under E2E retry budgets. */
 const CHAR_MS = 25;
 
+/** Extra slack (px) on the fragmented-height reservation. The measured
+ * `scrollHeight` already includes the fragmentation drift, so this only
+ * guards against sub-pixel rounding at the reservation edge. */
+const FRAG_PAD = 2;
+
 /**
  * Alien-console typewriter reveal.
  *
@@ -117,6 +122,7 @@ export class FbTypewriterDirective implements OnInit, OnDestroy {
   private typeReserved(full: string) {
     const live = this.live!;
     live.textContent = '';
+    this.reserveFragmentedHeight(full);
     const started = performance.now();
     const step = (now: number) => {
       const shown = Math.min(full.length, Math.max(1, Math.floor((now - started) / CHAR_MS)));
@@ -132,6 +138,35 @@ export class FbTypewriterDirective implements OnInit, OnDestroy {
       }
     };
     this.frame = requestAnimationFrame(step);
+  }
+
+  /**
+   * The ghost reserves the height of a *single* text run, but the live layer's
+   * per-character spans accumulate subpixel width at every inline-box boundary,
+   * making the fragmented text marginally wider than the single run. Near a wrap
+   * boundary that extra width can push the fragmented text onto one more line
+   * than the ghost reserved, and the live layer's `overflow: hidden` then clips
+   * the tail. Dry-run the full text fragmentarily to read its true wrapped
+   * height and grow the host's `min-height` to cover it, so the reservation
+   * always matches the live layer's real layout.
+   */
+  private reserveFragmentedHeight(full: string) {
+    const host = this.element;
+    const live = this.live!;
+    for (const ch of full) {
+      const span = document.createElement('span');
+      span.textContent = ch;
+      live.appendChild(span);
+    }
+    const measured = live.scrollHeight;
+    live.textContent = '';
+    // scrollHeight and clientHeight both include padding, so the comparison is
+    // consistent. Reserve only when the fragmented layout genuinely needs more
+    // height than the ghost reserves — single-line hosts keep their size. The
+    // pad guards sub-pixel rounding at the reservation edge.
+    if (measured > host.clientHeight) {
+      host.style.minHeight = `${measured + FRAG_PAD}px`;
+    }
   }
 
   /** Fallback: reveals `full` one character per rAF tick in the node itself. */
