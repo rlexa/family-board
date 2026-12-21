@@ -1,13 +1,13 @@
 import { Component, ElementRef, LOCALE_ID, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { LucideChevronDown, LucideChevronUp, LucideSquare, LucideSquareCheck, LucideTrash } from '@lucide/angular';
 import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
-import type { TagDto } from 'generated-sources/family-board/models/tag-dto';
+import type { SubstepDto } from 'generated-sources/family-board/models/substep-dto';
 import { translations } from '../../loca/index.js';
 import type { Occurrence } from '../core/recurrence.js';
 import { occurrencesInRange } from '../core/recurrence.js';
 import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';
-import { arrayFilterNotEmpty, arraySort } from '../shared/array/index.js';
+import { arraySort } from '../shared/array/index.js';
 import {
   addLocalDays,
   addLocalWeeks,
@@ -32,20 +32,23 @@ interface BoardRow {
   memberAvatar: string | null;
   memberColor: string;
   occurrence: Occurrence;
-  tags: TagDto[];
   time: string;
 }
 
 /** A board row for an Aufgabe — open-ended list entry, no time to show.
- * `canUp`/`canDown` describe move eligibility against the canonical bucket. */
+ * `canUp`/`canDown` describe move eligibility against the canonical bucket;
+ * `substeps`/`doneCount` drive the "done / total" counter and the expanded
+ * sub-point list, `expanded` the tile's open state. */
 interface TaskRow {
   canDown: boolean;
   canUp: boolean;
+  doneCount: number;
+  expanded: boolean;
   item: ItemDto;
   key: string;
   memberAvatar: string | null;
   memberColor: string;
-  tags: TagDto[];
+  substeps: SubstepDto[];
 }
 
 @Component({
@@ -78,9 +81,7 @@ export class BoardComponent {
   /** Item awaiting delete confirmation (null = modal closed). */
   protected readonly deleteTarget = signal<ItemDto | null>(null);
   protected readonly filterMember = this.store.filterMember;
-  protected readonly filterTag = this.store.filterTag;
   protected readonly members = this.store.members;
-  protected readonly tags = this.store.tags;
 
   /** Today events (Termine column, first stack). */
   protected readonly today = computed(() =>
@@ -92,6 +93,8 @@ export class BoardComponent {
   );
   /** Both Termine stacks empty — the column then shows one hint instead of two. */
   protected readonly nothingScheduled = computed(() => this.today().length === 0 && this.upcoming().length === 0);
+  /** Item ids whose Aufgabe tile is expanded (sub-point list visible). */
+  protected readonly expandedTasks = signal<ReadonlySet<string>>(new Set());
   /** Aufgaben bucket in the server's canonical order: priority, created_at,
    * id. Unfiltered — this is the adjacency `moveTask` operates on. */
   protected readonly taskBucket = computed(() =>
@@ -102,26 +105,34 @@ export class BoardComponent {
         strCompare(left.id, right.id),
     )(this.store.items().filter((item) => this.store.isAufgabe(item))),
   );
-  /** Aufgaben: bucket filtered by the member/tag selection, with precomputed
+  /** Aufgaben: bucket filtered by the member selection, with precomputed
    * move eligibility against the canonical bucket. */
   protected readonly aufgaben = computed(() => {
     const bucket = this.taskBucket();
+    const expanded = this.expandedTasks();
     return bucket
-      .map((item, index) => ({
-        canDown: index < bucket.length - 1,
-        canUp: index > 0,
-        item,
-        key: item.id,
-        memberAvatar: this.avatarFor(item.person_id),
-        memberColor: this.colorFor(item.person_id),
-        tags: this.tagsFor(item),
-      }))
+      .map((item, index) => {
+        const substeps = arraySort((left: SubstepDto, right: SubstepDto) => left.position - right.position)(
+          this.store.substepsForItem().get(item.id) ?? [],
+        );
+        return {
+          canDown: index < bucket.length - 1,
+          canUp: index > 0,
+          doneCount: substeps.filter((substep) => substep.done === 1).length,
+          expanded: expanded.has(item.id),
+          item,
+          key: item.id,
+          memberAvatar: this.avatarFor(item.person_id),
+          memberColor: this.colorFor(item.person_id),
+          substeps,
+        };
+      })
       .filter((row) => this.store.passesFilters(row.item));
   });
-  /** Move chevrons render only without an active member/tag filter: filtered
+  /** Move chevrons render only without an active member filter: filtered
    * neighbours differ from the server's canonical bucket adjacency, so a
    * "one step" move would not match what the user sees. */
-  protected readonly sortable = computed(() => !this.filterMember() && !this.filterTag());
+  protected readonly sortable = computed(() => !this.filterMember());
 
   constructor() {
     // Focus the delete-confirm button once the confirmation dialog has rendered.
@@ -136,8 +147,8 @@ export class BoardComponent {
 
   /**
    * Event occurrences in the range, each bundled with its display data.
-   * Template functions are forbidden under OnPush, so member color, tags, and
-   * the time label are resolved here against the store signals instead of
+   * Template functions are forbidden under OnPush, so member color and the
+   * time label are resolved here against the store signals instead of
    * computed in the template. `dated` controls the time label: true for the
    * upcoming stack (weekday + short date plus time), false for the today
    * stack (time only, empty for all-day items).
@@ -153,7 +164,6 @@ export class BoardComponent {
             memberAvatar: this.avatarFor(occurrence.item.person_id),
             memberColor: this.colorFor(occurrence.item.person_id),
             occurrence,
-            tags: this.tagsFor(item),
             time: this.timeLabel(occurrence, dated),
           })),
         ),
@@ -166,10 +176,6 @@ export class BoardComponent {
 
   private colorFor(personId: string | null): string {
     return coalesce('#4b5563')(this.store.memberById(personId)?.color);
-  }
-
-  private tagsFor(item: ItemDto): TagDto[] {
-    return arrayFilterNotEmpty((this.store.tagsForItem().get(item.id) ?? []).map((tagId) => this.store.tagById(tagId)));
   }
 
   private timeLabel(occurrence: Occurrence, dated: boolean) {
@@ -195,8 +201,6 @@ export class BoardComponent {
     return `${weekday} ${day}.${month}`;
   }
 
-  protected toggleTag = (tagId: string) => this.store.filterTag.set(this.store.filterTag() === tagId ? null : tagId);
-
   protected openEdit(item: ItemDto | null) {
     this.editing.set(item);
     this.isEditOpen.set(true);
@@ -211,6 +215,34 @@ export class BoardComponent {
     const completedAt = item.completed_at ? null : dateToIso(new Date());
     this.store.setCompletedLocal(item.id, completedAt);
     this.syncService.enqueue('item.complete', { completedAt, id: item.id });
+  }
+
+  /** Opens/closes the sub-point list of an Aufgabe tile. Independent of the
+   * item's own completion state — expansion stays available either way. */
+  protected toggleExpanded(key: string) {
+    this.expandedTasks.update((ids) => {
+      const next = new Set(ids);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  }
+
+  /** Toggles one sub-point's done flag: optimistic local update plus enqueue.
+   * Fully independent of the item's own `completed_at`. */
+  protected toggleSubstep(substep: SubstepDto) {
+    const done = substep.done ? 0 : 1;
+    this.store.upsertSubstepLocal({ ...substep, done, updated_at: dateToIso(new Date()) });
+    this.syncService.enqueue('substep.upsert', {
+      done,
+      id: substep.id,
+      itemId: substep.item_id,
+      position: substep.position,
+      title: substep.title,
+    });
   }
 
   /** One-step move within the bucket: swap the item's priority with its

@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { findSubstepOrNull } from './api.js';
 import { Given, Then, When } from './fixtures.js';
 import type { ColumnName } from './pages/board.page.js';
 import { itemsFromTable } from './seed.js';
@@ -13,7 +14,8 @@ function asColumn(name: string): ColumnName {
 }
 
 Given('a board with:', async ({ seed }, dataTable) => {
-  await seed({ items: itemsFromTable(dataTable) });
+  const { items, substeps } = itemsFromTable(dataTable);
+  await seed({ items, substeps });
 });
 
 When('I open the board', async ({ appPage }) => {
@@ -93,4 +95,40 @@ Then('the "{column}" column shows the hint "{text}"', async ({ boardPage }, colu
 /** The Termine column renders no hint while any stack still has events. */
 Then('the "{column}" column shows no empty hint', async ({ boardPage }, column) => {
   await expect(boardPage.emptyHint(asColumn(column))).toHaveCount(0);
+});
+
+/** Toggle-click on an Aufgabe title: expands its sub-point list, collapses on a second click. */
+When('I click the title of the Aufgabe "{title}"', async ({ boardPage }, title) => {
+  await boardPage.expandButton('aufgaben', title).click();
+});
+
+/**
+ * Flips the done state of one sub-point inside an expanded Aufgabe row. The
+ * toggle applies optimistically and is confirmed by the server echo, so poll
+ * for the flip instead of racing the drain with the next step (a reload).
+ */
+When('I toggle the sub-point "{text}" of the Aufgabe "{title}"', async ({ page, boardPage }, text, title) => {
+  const before = (await findSubstepOrNull(page, title, text))?.done ?? -1;
+  await boardPage.substepCheck('aufgaben', title, text).click();
+  await expect
+    .poll(async () => (await findSubstepOrNull(page, title, text))?.done ?? null, { timeout: 10_000 })
+    .not
+    .toBe(before);
+});
+
+/** Done counter rendered after the title ("1 / 3"). */
+Then('the Aufgabe "{title}" shows counter "{count}"', async ({ boardPage }, title, count) => {
+  // innerText, not textContent: the typewriter ghost reserves the hidden full
+  // text, so textContent would carry it duplicated alongside the typed layer.
+  await expect(boardPage.progress('aufgaben', title)).toContainText(count, { useInnerText: true });
+});
+
+/** One sub-point row inside the expanded list (substring match). */
+Then('the Aufgabe "{title}" shows the sub-point "{text}"', async ({ boardPage }, title, text) => {
+  await expect(boardPage.substep('aufgaben', title, text)).toHaveCount(1);
+});
+
+/** No sub-point list rendered (collapsed row or sub-point-less row). */
+Then('the Aufgabe "{title}" shows no sub-points', async ({ boardPage }, title) => {
+  await expect(boardPage.row('aufgaben', title).locator('.substeps')).toHaveCount(0);
 });

@@ -43,6 +43,17 @@ When('I save the item', async ({ editItemPage }) => {
   await editItemPage.saveButton.click();
 });
 
+/** Types a sub-point into the draft input and commits it with Enter. */
+When('I draft the sub-point "{text}"', async ({ editItemPage }, text) => {
+  await editItemPage.substepInput().fill(text);
+  await editItemPage.substepInput().press('Enter');
+});
+
+/** Drafted sub-point row inside the still-open dialog. */
+Then('the dialog shows the drafted sub-point "{text}"', async ({ editItemPage }, text) => {
+  await expect(editItemPage.substepRow(text)).toHaveCount(1);
+});
+
 Then('the item "{title}" exists', async ({ page }, title) => {
   await expect.poll(() => findItemOrNull(page, title), { timeout: 10_000 }).not.toBeNull();
 });

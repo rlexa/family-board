@@ -40,7 +40,7 @@ export class BoardPage {
   }
 
   /**
-   * Filter chip (member or tag) by its accessible name. Chips render with
+   * Filter chip (member) by its accessible name. Chips render with
    * decorative `[ … ]` pseudo-element brackets inside the accessible name,
    * so match the name with optional whitespace inside the brackets.
    */
@@ -66,6 +66,26 @@ export class BoardPage {
   /** One-step move-down chevron inside a row ("Nach unten"). */
   moveDownButton(name: ColumnName, title: string) {
     return this.row(name, title).getByRole('button', { name: 'Nach unten' });
+  }
+
+  /** Title button of a row with sub-points ("Teilschritte aufklappen/zuklappen"). */
+  expandButton(name: ColumnName, title: string) {
+    return this.row(name, title).locator('.task-title');
+  }
+
+  /** Done counter after the title of a sub-point row ("1 / 3"). */
+  progress(name: ColumnName, title: string) {
+    return this.row(name, title).locator('.task-progress');
+  }
+
+  /** Expanded sub-point row by its title text (substring match). */
+  substep(name: ColumnName, title: string, text: string) {
+    return this.row(name, title).locator('.substep', { hasText: text });
+  }
+
+  /** Check button inside a sub-point row ("Teilschritt umschalten"). */
+  substepCheck(name: ColumnName, title: string, text: string) {
+    return this.substep(name, title, text).getByRole('button', { name: 'Teilschritt umschalten' });
   }
 
   get deleteConfirm() {

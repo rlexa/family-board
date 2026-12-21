@@ -38,14 +38,14 @@ export class EditItemPage {
     return this.page.getByLabel('Notizen');
   }
 
-  /** Tag choice chip inside the dialog's tag row. */
-  tagChip(name: string) {
-    return this.page.locator('.tags .fb-chip', { hasText: name });
+  /** Sub-point draft input ("Teilschritt hinzufügen…"). */
+  substepInput() {
+    return this.page.getByPlaceholder('Teilschritt hinzufügen…');
   }
 
-  /** Shown only while no tag is selected. */
-  get addTagButton() {
-    return this.page.getByTestId('tag-button-add');
+  /** Drafted sub-point row inside the dialog's substep list. */
+  substepRow(text: string) {
+    return this.page.locator('.backdrop .substeps .substep', { hasText: text });
   }
 
   get saveButton() {

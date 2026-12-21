@@ -98,3 +98,32 @@ Feature: Board layout
     When I open the board
     And I filter the board by the member "Anna"
     Then the "aufgaben" row "Milch kaufen" has no move buttons
+
+  Scenario: Aufgaben with sub-points show a done counter
+    Given a board with:
+      | title        | type | substeps             |
+      | Umzug planen | todo | ["Kartons", "Autos"] |
+    When I open the board
+    Then the Aufgabe "Umzug planen" shows counter "0 / 2"
+
+  Scenario: Clicking the title expands the sub-points, a second click collapses them
+    Given a board with:
+      | title        | substeps             |
+      | Umzug planen | ["Kartons", "Autos"] |
+    When I open the board
+    Then the Aufgabe "Umzug planen" shows no sub-points
+    When I click the title of the Aufgabe "Umzug planen"
+    Then the Aufgabe "Umzug planen" shows the sub-point "Kartons"
+    And the Aufgabe "Umzug planen" shows the sub-point "Autos"
+    When I click the title of the Aufgabe "Umzug planen"
+    Then the Aufgabe "Umzug planen" shows no sub-points
+
+  Scenario: Toggling a sub-point persists across a reload
+    Given a board with:
+      | title        | substeps    |
+      | Umzug planen | ["Kartons"] |
+    When I open the board
+    And I click the title of the Aufgabe "Umzug planen"
+    And I toggle the sub-point "Kartons" of the Aufgabe "Umzug planen"
+    And I reload the app
+    Then the Aufgabe "Umzug planen" shows counter "1 / 1"

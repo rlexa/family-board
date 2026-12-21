@@ -2,6 +2,7 @@ import { computed, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
 import type { MemberDto } from 'generated-sources/family-board/models/member-dto';
+import type { SubstepDto } from 'generated-sources/family-board/models/substep-dto';
 import { MockBuilder, ngMocks } from 'ng-mocks';
 import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';
@@ -37,15 +38,13 @@ describe('BoardComponent', () => {
       .mock(Store, {
         activeItems: computed(() => [item]),
         filterMember: signal<string | null>(null),
-        filterTag: signal<string | null>(null),
         isAufgabe,
         items: signal([item]),
         memberById: () => undefined,
         members: signal([]),
         nextPriority: () => 1,
         passesFilters: () => true,
-        tags: signal([]),
-        tagsForItem: computed(() => new Map<string, string[]>()),
+        substepsForItem: computed(() => new Map<string, SubstepDto[]>()),
       })
       .mock(SyncService);
 
@@ -64,15 +63,13 @@ describe('BoardComponent', () => {
         .mock(Store, {
           activeItems: computed(() => [one]),
           filterMember: signal<string | null>(null),
-          filterTag: signal<string | null>(null),
           isAufgabe,
           items: signal([one]),
           memberById: () => undefined,
           members: signal([]),
           nextPriority: () => 1,
           passesFilters: () => true,
-          tags: signal([]),
-          tagsForItem: computed(() => new Map<string, string[]>()),
+          substepsForItem: computed(() => new Map<string, SubstepDto[]>()),
         })
         .mock(SyncService);
       fixture = mockRenderWithSignalInputs(BoardComponent, {});
@@ -105,15 +102,13 @@ describe('BoardComponent', () => {
         .mock(Store, {
           activeItems: computed(() => []),
           filterMember: signal<string | null>(null),
-          filterTag: signal<string | null>(null),
           isAufgabe,
           items: signal([]),
           memberById: () => undefined,
           members: signal([]),
           nextPriority: () => 1,
           passesFilters: () => true,
-          tags: signal([]),
-          tagsForItem: computed(() => new Map<string, string[]>()),
+          substepsForItem: computed(() => new Map<string, SubstepDto[]>()),
         })
         .mock(SyncService);
       fixture = mockRenderWithSignalInputs(BoardComponent, {});
@@ -143,15 +138,13 @@ describe('BoardComponent', () => {
         .mock(Store, {
           activeItems: computed(() => [assignedItem]),
           filterMember: signal<string | null>(null),
-          filterTag: signal<string | null>(null),
           isAufgabe,
           items: signal([assignedItem]),
           memberById: () => member,
           members: signal([]),
           nextPriority: () => 1,
           passesFilters: () => true,
-          tags: signal([]),
-          tagsForItem: computed(() => new Map<string, string[]>()),
+          substepsForItem: computed(() => new Map<string, SubstepDto[]>()),
         })
         .mock(SyncService);
 
@@ -176,15 +169,13 @@ describe('BoardComponent', () => {
         .mock(Store, {
           activeItems: computed(() => [todoA, todoB]),
           filterMember: signal<string | null>(null),
-          filterTag: signal<string | null>(null),
           isAufgabe,
           items: signal([todoA, todoB]),
           memberById: () => undefined,
           members: signal([]),
           nextPriority: () => 2,
           passesFilters: () => true,
-          tags: signal([]),
-          tagsForItem: computed(() => new Map<string, string[]>()),
+          substepsForItem: computed(() => new Map<string, SubstepDto[]>()),
         })
         .mock(SyncService);
       fixture = mockRenderWithSignalInputs(BoardComponent, {});
@@ -230,16 +221,107 @@ describe('BoardComponent', () => {
       expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalled();
     });
 
-    it(`hides chevrons while a member or tag filter is active`, async () => {
+    it(`hides chevrons while a member filter is active`, async () => {
       await renderTwo();
-      const store = ngMocks.findInstance(Store);
-      store.filterMember.set('m1');
+      ngMocks.findInstance(Store).filterMember.set('m1');
       fixture.detectChanges();
       expect(fixture.debugElement.query(By.css('.col-tasks .occ-move'))).toBeNull();
-      store.filterMember.set(null);
-      store.filterTag.set('t1');
+    });
+  });
+
+  describe(`substeps `, () => {
+    /** Undated todo landing in the Aufgaben column. */
+    const todo = { ...item, due_at: null, type: 'todo' } satisfies ItemDto;
+    const substeps: SubstepDto[] = [
+      { done: 1, id: 's1', item_id: 'i1', position: 0, title: 'punkt 1', updated_at: '2000-01-01T00:00:00.000Z' },
+      { done: 0, id: 's2', item_id: 'i1', position: 1, title: 'punkt 2', updated_at: '2000-01-01T00:00:00.000Z' },
+      { done: 0, id: 's3', item_id: 'i1', position: 2, title: 'punkt 3', updated_at: '2000-01-01T00:00:00.000Z' },
+    ];
+
+    /** Renders the todo with the given substep set attached to it. */
+    const renderTodo = async (attached: SubstepDto[]) => {
+      await MockBuilder(BoardComponent)
+        .mock(Store, {
+          activeItems: computed(() => [todo]),
+          filterMember: signal<string | null>(null),
+          isAufgabe,
+          items: signal([todo]),
+          memberById: () => undefined,
+          members: signal([]),
+          nextPriority: () => 1,
+          passesFilters: () => true,
+          substepsForItem: computed(() => new Map([[todo.id, attached]])),
+        })
+        .mock(SyncService);
+      fixture = mockRenderWithSignalInputs(BoardComponent, {});
       fixture.detectChanges();
-      expect(fixture.debugElement.query(By.css('.col-tasks .occ-move'))).toBeNull();
+    };
+
+    it(`shows the done counter after the title`, async () => {
+      await renderTodo(substeps);
+      const counter = fixture.debugElement.query(By.css('.col-tasks .task-progress'));
+      expect(counter.nativeElement.textContent).toBe('1 / 3');
+    });
+
+    it(`expands on title click and collapses on a second click`, async () => {
+      await renderTodo(substeps);
+      const title = fixture.debugElement.query(By.css('.col-tasks .task-title'));
+      expect(title.nativeElement.getAttribute('aria-expanded')).toBe('false');
+      expect(fixture.debugElement.query(By.css('.col-tasks .substeps'))).toBeNull();
+      title.triggerEventHandler('click', {});
+      fixture.detectChanges();
+      expect(title.nativeElement.getAttribute('aria-expanded')).toBe('true');
+      expect(fixture.debugElement.queryAll(By.css('.col-tasks .substeps .substep'))).toHaveLength(3);
+      title.triggerEventHandler('click', {});
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('.col-tasks .substeps'))).toBeNull();
+    });
+
+    it(`renders sub-points sorted by position`, async () => {
+      // Shuffled on purpose — position order must win.
+      await renderTodo([substeps[2], substeps[0], substeps[1]]);
+      fixture.debugElement.query(By.css('.col-tasks .task-title')).triggerEventHandler('click', {});
+      fixture.detectChanges();
+      const titles = fixture.debugElement.queryAll(By.css('.col-tasks .substep .substep-title'));
+      expect(titles.map((row) => row.nativeElement.textContent)).toEqual(['punkt 1', 'punkt 2', 'punkt 3']);
+    });
+
+    it(`toggling a sub-point updates locally and enqueues substep.upsert`, async () => {
+      await renderTodo(substeps);
+      fixture.debugElement.query(By.css('.col-tasks .task-title')).triggerEventHandler('click', {});
+      fixture.detectChanges();
+      // Second sub-point (s2, position 1) — flipping done 0 → 1.
+      fixture.debugElement
+        .queryAll(By.css('.col-tasks .substeps button[data-testId="substep-check"]'))[1]
+        .triggerEventHandler('click', {});
+      expect(ngMocks.findInstance(Store).upsertSubstepLocal).toHaveBeenCalledWith(
+        expect.objectContaining({ done: 1, id: 's2', updated_at: expect.any(String) }),
+      );
+      expect(ngMocks.findInstance(SyncService).enqueue).toHaveBeenCalledWith('substep.upsert', {
+        done: 1,
+        id: 's2',
+        itemId: 'i1',
+        position: 1,
+        title: 'punkt 2',
+      });
+    });
+
+    it(`sub-point toggling leaves the entry itself untouched`, async () => {
+      await renderTodo(substeps);
+      fixture.debugElement.query(By.css('.col-tasks .task-title')).triggerEventHandler('click', {});
+      fixture.detectChanges();
+      fixture.debugElement
+        .queryAll(By.css('.col-tasks .substeps button[data-testId="substep-check"]'))[0]
+        .triggerEventHandler('click', {});
+      expect(ngMocks.findInstance(Store).upsertItemLocal).not.toHaveBeenCalled();
+      expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalledWith('item.complete', expect.anything());
+    });
+
+    it(`rows without sub-points keep the plain title span`, async () => {
+      await renderTodo([]);
+      expect(fixture.debugElement.query(By.css('.col-tasks .task-title'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('.col-tasks .task-progress'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('.col-tasks .occ .title'))).toBeTruthy();
     });
   });
 

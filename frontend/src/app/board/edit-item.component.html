@@ -48,21 +48,7 @@
       <textarea rows="3" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
     </label>
 
-    <div class="tags fb-bar-h fb-wrap fb-gap-s">
-      <span fbTypewriter>{{ labels.fieldTags }}</span>
-      @for (choice of tagChoices(); track choice.id) {
-        <button type="button" class="fb-chip" [class.active]="choice.active" (click)="toggleTag(choice.id)">
-          <span class="fb-dot" [style.background]="choice.color"></span><span fbTypewriter>{{ choice.name }}</span>
-        </button>
-      }
-      @if (tags().length === 0) {
-        <button type="button" class="fb-chip" data-testId="tag-button-add" fbTypewriter (click)="addTag()">
-          {{ labels.newTag }}
-        </button>
-      }
-    </div>
-
-    @if (item()) {
+    @if (item() || !isEvent()) {
       <div class="substeps fb-list-v fb-gap-s">
         <span fbTypewriter>{{ labels.fieldSubsteps }}</span>
         @for (substep of substeps(); track substep.id) {
@@ -76,7 +62,7 @@
           [placeholder]="labels.substepPlaceholder"
           [value]="newSubstep()"
           (input)="newSubstep.set($any($event.target).value)"
-          (keydown.enter)="addSubstep()"
+          (keydown.enter)="$event.preventDefault(); addSubstep()"
         />
       </div>
     }

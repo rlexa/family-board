@@ -17,6 +17,15 @@ export interface StateItem {
   updated_at: string;
 }
 
+/** Minimal view of the snapshot `SubstepDto` — e2e stays product-agnostic. */
+export interface StateSubstep {
+  done: number;
+  id: string;
+  item_id: string;
+  position: number;
+  title: string;
+}
+
 /** Fetches `/api/state` and returns the item list. */
 export async function fetchItems(page: Page): Promise<StateItem[]> {
   const res = await page.request.get('/api/state');
@@ -38,9 +47,14 @@ export async function findItemOrNull(page: Page, title: string): Promise<StateIt
   return items.find((candidate) => candidate.title === title && candidate.deleted === 0) ?? null;
 }
 
-/** Full snapshot view — items plus tags/members for tag/member assertions. */
-export async function fetchSnapshot(page: Page): Promise<{ items: StateItem[]; tags: Array<{ name: string }>; members: Array<{ name: string }> }> {
+/** Live substep by item title + substep title, or null (poll-friendly). */
+export async function findSubstepOrNull(page: Page, itemTitle: string, substepTitle: string): Promise<StateSubstep | null> {
   const res = await page.request.get('/api/state');
   expect(res.ok(), `GET /api/state failed (${res.status()})`).toBe(true);
-  return (await res.json()) as { items: StateItem[]; tags: Array<{ name: string }>; members: Array<{ name: string }> };
+  const snapshot = (await res.json()) as { items: StateItem[]; substeps: StateSubstep[] };
+  const item = snapshot.items.find((candidate) => candidate.title === itemTitle && candidate.deleted === 0);
+  if (!item) {
+    return null;
+  }
+  return snapshot.substeps.find((substep) => substep.item_id === item.id && substep.title === substepTitle) ?? null;
 }

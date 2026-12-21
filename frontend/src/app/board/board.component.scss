@@ -59,12 +59,56 @@
     font-weight: 600;
   }
 
-  .tag {
+  // Aufgabe title doubles as the expand/collapse toggle when sub-points exist:
+  // button reset so it reads as text, but still takes the `.title` ellipsis
+  // treatment and the row's done styling.
+  .task-title {
+    text-align: start;
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-family: inherit;
+    padding: 0;
+
+    &:hover,
+    &:focus {
+      color: var(--fb-clr-text);
+    }
+
+    // Typewriter host inside the button is inline, so its box shrinks to the
+    // ghost's text width — decoupling the absolutely-positioned live layer
+    // from the button's available width, and a long title hard-clips at the
+    // button edge with no ellipsis. Blockify the host to the button's content
+    // box so the live layer clips at the true row width.
+    .fb-tw-host {
+      display: block;
+      inline-size: 100%;
+    }
+  }
+
+  // "5 / 7" sub-point counter trailing the title — quiet mono so it reads as
+  // metadata rather than content.
+  .task-progress {
+    color: var(--fb-clr-text-muted);
     font-family: var(--fb-font-mono);
     font-size: var(--fb-size-s);
-    padding: 0.1rem 0.5rem;
-    border-radius: var(--fb-radius-s);
-    color: var(--fb-clr-on-accent);
+  }
+
+  // Expanded sub-point list under the title row: indented, smaller type,
+  // each point with its own checkbox toggle.
+  .substeps {
+    margin: 0;
+    padding: var(--fb-space-sm) var(--fb-space-md) var(--fb-space-sm) var(--fb-space-xl);
+
+    .substep-title {
+      color: var(--fb-clr-text-muted);
+      font-size: var(--fb-size-s);
+
+      &.done {
+        color: var(--fb-clr-text-dim);
+        text-decoration: line-through;
+      }
+    }
   }
 
   // One-step move chevrons on Aufgabe rows — borderless like the check and

@@ -1,7 +1,8 @@
 Feature: Item lifecycle
-  Items are created through the new-item dialog, completed and deleted from
-  the board (substep editing is out of scope). The type invariant holds in
-  the form: a Termin requires a due date, an Aufgabe never has one.
+  Items are created through the new-item dialog — Aufgaben can be drafted
+  with sub-points — and completed and deleted from the board. The type
+  invariant holds in the form: a Termin requires a due date, an Aufgabe
+  never has one.
 
   Scenario: Create a todo assigned to a member
     Given members:
@@ -41,6 +42,17 @@ Feature: Item lifecycle
     And I save the item
     Then the item "Zahnarzt" exists
     And the item "Zahnarzt" is due at "2026-12-16T14:30"
+
+  Scenario: Create an Aufgabe with drafted sub-points
+    Given an empty board
+    When I open the new-item dialog
+    And I enter the title "Umzug planen"
+    And I draft the sub-point "Kartons"
+    And the dialog shows the drafted sub-point "Kartons"
+    And I draft the sub-point "Autos"
+    And I save the item
+    Then the item "Umzug planen" exists
+    And the Aufgabe "Umzug planen" shows counter "0 / 2"
 
   Scenario: Complete an item from the board
     Given a board with:

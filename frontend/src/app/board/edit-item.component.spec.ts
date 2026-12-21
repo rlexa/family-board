@@ -1,27 +1,23 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
 import type { MemberDto } from 'generated-sources/family-board/models/member-dto';
+import type { SubstepDto } from 'generated-sources/family-board/models/substep-dto';
 import { MockBuilder, ngMocks } from 'ng-mocks';
-import { translations } from '../../loca/index.js';
 import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';
-import { WindowService } from '../shared/service/window/window.service.js';
 import { MockedComponentFixtureWithSignalInputs, mockRenderWithSignalInputs } from '../unit-test-util/index.js';
 import { EditItemComponent } from './edit-item.component.js';
 
 describe('EditItemComponent', () => {
   let fixture: MockedComponentFixtureWithSignalInputs<EditItemComponent>;
 
-  const prompt = vi.fn();
-
   beforeEach(async () => {
     await MockBuilder(EditItemComponent)
       .mock(Store, {
         members: signal([] satisfies Partial<MemberDto>[] as MemberDto[]),
-        tags: signal([]),
       })
-      .mock(SyncService)
-      .mock(WindowService, { prompt });
+      .mock(SyncService);
 
     fixture = mockRenderWithSignalInputs(EditItemComponent, { item: null });
     fixture.detectChanges();
@@ -30,35 +26,6 @@ describe('EditItemComponent', () => {
   it(`creates instance`, () => expect(fixture.componentInstance).toBeTruthy());
 
   it(`renders`, () => expect(fixture).toMatchSnapshot());
-
-  describe(`add tag `, () => {
-    const clickAdd = () =>
-      fixture.debugElement.query(By.css('button[data-testId="tag-button-add"]')).triggerEventHandler('click', {});
-
-    it(`prompts for the tag name`, () => {
-      clickAdd();
-      expect(prompt).toHaveBeenCalledWith(translations.edit.promptTagName);
-    });
-
-    it(`upserts and enqueues when a name is given`, () => {
-      prompt.mockReturnValue('new-tag');
-      clickAdd();
-      expect(ngMocks.findInstance(Store).upsertTagLocal).toHaveBeenCalledWith(
-        expect.objectContaining({ name: 'new-tag' }),
-      );
-      expect(ngMocks.findInstance(SyncService).enqueue).toHaveBeenCalledWith(
-        'tag.upsert',
-        expect.objectContaining({ name: 'new-tag' }),
-      );
-    });
-
-    it(`does nothing when the prompt is cancelled`, () => {
-      prompt.mockReturnValue(null);
-      clickAdd();
-      expect(ngMocks.findInstance(Store).upsertTagLocal).not.toHaveBeenCalled();
-      expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalled();
-    });
-  });
 
   describe(`type invariant `, () => {
     /** The type select is the first select in the form. */
@@ -98,6 +65,124 @@ describe('EditItemComponent', () => {
         'item.upsert',
         expect.objectContaining({ due_at: null, recurrence: null }),
       );
+    });
+  });
+
+  describe(`sub-points in the create dialog `, () => {
+    /** The substep draft input (the only placeholder-bearing input). */
+    const draftInput = () => fixture.debugElement.query(By.css('input[placeholder]'));
+
+    const draftAdd = (title: string) => {
+      draftInput().triggerEventHandler('input', { target: { value: title } });
+      draftInput().triggerEventHandler('keydown.enter', { key: 'Enter', preventDefault: () => {} });
+      fixture.detectChanges();
+    };
+
+    it(`todo shows the substep section, event hides it`, async () => {
+      expect(fixture.debugElement.query(By.css('.substeps'))).toBeTruthy();
+      fixture.debugElement.queryAll(By.css('select'))[0].triggerEventHandler('change', { target: { value: 'event' } });
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('.substeps'))).toBeNull();
+    });
+
+    it(`drafting a sub-point renders it without enqueueing`, () => {
+      draftAdd('Kartons');
+      expect(fixture.debugElement.query(By.css('.substeps .substep span')).nativeElement.textContent).toBe('Kartons');
+      expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalled();
+    });
+
+    it(`toggling a drafted sub-point stays local`, () => {
+      draftAdd('Kartons');
+      const check = fixture.debugElement.query(By.css('.substeps input[type="checkbox"]'));
+      check.triggerEventHandler('change', {});
+      fixture.detectChanges();
+      expect((check.nativeElement as HTMLInputElement).checked).toBe(true);
+      expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalled();
+    });
+
+    it(`deleting a drafted sub-point removes it without enqueueing`, () => {
+      draftAdd('Kartons');
+      fixture.debugElement.query(By.css('.substeps .fb-btn-icon')).triggerEventHandler('click', {});
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('.substeps .substep'))).toBeNull();
+      expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalled();
+    });
+
+    it(`save enqueues the item row before its drafted sub-points`, () => {
+      fixture.debugElement.query(By.css('input')).triggerEventHandler('input', { target: { value: 'Umzug planen' } });
+      draftAdd('Kartons');
+      fixture.debugElement.query(By.css('form')).triggerEventHandler('ngSubmit', {});
+      const enqueue = ngMocks.findInstance(SyncService).enqueue;
+      expect(enqueue).toHaveBeenNthCalledWith(1, 'item.upsert', expect.objectContaining({ title: 'Umzug planen' }));
+      expect(enqueue).toHaveBeenNthCalledWith(2, 'substep.upsert', {
+        done: 0,
+        id: expect.any(String),
+        itemId: expect.any(String),
+        position: 0,
+        title: 'Kartons',
+      });
+    });
+  });
+
+  describe(`sub-points in edit mode `, () => {
+    const existing = {
+      completed_at: null,
+      created_at: '2000-01-01T00:00:00.000Z',
+      deleted: 0,
+      due_at: null,
+      id: 'i1',
+      notes: '',
+      person_id: null,
+      priority: 0,
+      recurrence: null,
+      title: 'Umzug planen',
+      type: 'todo',
+      updated_at: '2000-01-01T00:00:00.000Z',
+    } satisfies ItemDto;
+    const attached: SubstepDto[] = [
+      { done: 0, id: 's1', item_id: 'i1', position: 0, title: 'Kartons', updated_at: '2000-01-01T00:00:00.000Z' },
+    ];
+
+    beforeEach(async () => {
+      await MockBuilder(EditItemComponent)
+        .mock(Store, {
+          members: signal([] satisfies Partial<MemberDto>[] as MemberDto[]),
+          substepsForItem: computed(() => new Map([[existing.id, attached]])),
+        })
+        .mock(SyncService);
+      fixture = mockRenderWithSignalInputs(EditItemComponent, { item: existing });
+      fixture.detectChanges();
+    });
+
+    it(`renders the attached sub-points`, () => {
+      expect(fixture.debugElement.queryAll(By.css('.substeps .substep'))).toHaveLength(1);
+    });
+
+    it(`adding a sub-point enqueues with the item id and the next position`, () => {
+      const draft = fixture.debugElement.query(By.css('input[placeholder]'));
+      draft.triggerEventHandler('input', { target: { value: 'Autos' } });
+      draft.triggerEventHandler('keydown.enter', { key: 'Enter', preventDefault: () => {} });
+      expect(ngMocks.findInstance(SyncService).enqueue).toHaveBeenCalledWith('substep.upsert', {
+        done: 0,
+        id: expect.any(String),
+        itemId: 'i1',
+        position: 1,
+        title: 'Autos',
+      });
+    });
+
+    it(`toggling a sub-point updates the store row and enqueues`, () => {
+      fixture.debugElement.query(By.css('.substeps input[type="checkbox"]')).triggerEventHandler('change', {});
+      expect(ngMocks.findInstance(Store).upsertSubstepLocal).toHaveBeenCalledWith(
+        expect.objectContaining({ done: 1, id: 's1', updated_at: expect.any(String) }),
+      );
+      expect(ngMocks.findInstance(SyncService).enqueue).toHaveBeenCalledWith('substep.upsert', {
+        done: 1,
+        id: 's1',
+        itemId: 'i1',
+        position: 0,
+        title: 'Kartons',
+      });
     });
   });
 });

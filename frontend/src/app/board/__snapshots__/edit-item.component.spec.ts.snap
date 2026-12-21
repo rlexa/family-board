@@ -79,21 +79,16 @@ exports[`EditItemComponent > renders 1`] = `
           />
         </label>
         <div
-          class="tags fb-bar-h fb-wrap fb-gap-s"
+          class="substeps fb-list-v fb-gap-s"
         >
           <span
             fbtypewriter=""
           >
-            Tags:
+            Teilschritte:
           </span>
-          <button
-            class="fb-chip"
-            data-testid="tag-button-add"
-            fbtypewriter=""
-            type="button"
-          >
-             + Neuer Tag 
-          </button>
+          <input
+            placeholder="Teilschritt hinzufügen…"
+          />
         </div>
         <div
           class="actions fb-bar-h fb-gap-sm fb-marg-t-s"

@@ -1,11 +1,9 @@
 import { computed, Service, signal } from '@angular/core';
 import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
-import type { ItemTagDto } from 'generated-sources/family-board/models/item-tag-dto';
 import type { MemberDto } from 'generated-sources/family-board/models/member-dto';
 import type { SnapshotDto } from 'generated-sources/family-board/models/snapshot-dto';
 import type { SubstepDto } from 'generated-sources/family-board/models/substep-dto';
-import type { TagDto } from 'generated-sources/family-board/models/tag-dto';
-import { arrayFind, arrayIncludes } from '../shared/array/index.js';
+import { arrayFind } from '../shared/array/index.js';
 import { dateToIso } from '../shared/date/index.js';
 import { uuid } from '../shared/uuid.js';
 
@@ -15,29 +13,15 @@ export class Store {
   private readonly toastMessages = new Map<string, string>();
 
   readonly members = signal<MemberDto[]>([]);
-  readonly tags = signal<TagDto[]>([]);
   readonly items = signal<ItemDto[]>([]);
   readonly substeps = signal<SubstepDto[]>([]);
-  readonly itemTags = signal<ItemTagDto[]>([]);
 
   /** Selected person filter on the board (null = everyone). */
   readonly filterMember = signal<string | null>(null);
-  /** Selected tag filter (null = no tag filter). */
-  readonly filterTag = signal<string | null>(null);
 
   readonly toasts = signal<string[]>([]);
 
   readonly activeItems = computed(() => this.items().filter((item) => !item.deleted));
-
-  readonly tagsForItem = computed(() => {
-    const map = new Map<string, string[]>();
-    for (const link of this.itemTags()) {
-      const list = map.get(link.item_id) ?? [];
-      list.push(link.tag_id);
-      map.set(link.item_id, list);
-    }
-    return map;
-  });
 
   readonly substepsForItem = computed(() => {
     const map = new Map<string, SubstepDto[]>();
@@ -51,10 +35,8 @@ export class Store {
 
   hydrate(snapshot: SnapshotDto) {
     this.members.set(snapshot.members);
-    this.tags.set(snapshot.tags);
     this.items.set(snapshot.items);
     this.substeps.set(snapshot.substeps);
-    this.itemTags.set(snapshot.itemTags);
   }
 
   toast(message: string) {
@@ -72,15 +54,8 @@ export class Store {
   memberById = (id: string | null) =>
     id ? arrayFind((member: MemberDto) => member.id === id)(this.members()) : undefined;
 
-  tagById = (id: string) => arrayFind((tag: TagDto) => tag.id === id)(this.tags());
-
   passesFilters(item: ItemDto) {
     if (this.filterMember() && item.person_id !== this.filterMember()) return false;
-    const tag = this.filterTag();
-    if (tag) {
-      const ids = this.tagsForItem().get(item.id) ?? [];
-      if (!arrayIncludes(tag)(ids)) return false;
-    }
     return true;
   }
 
@@ -140,13 +115,6 @@ export class Store {
     this.substeps.update((list) => list.filter((substep) => substep.id !== id));
   }
 
-  setItemTagsLocal(itemId: string, tagIds: string[]) {
-    this.itemTags.update((list) => [
-      ...list.filter((link) => link.item_id !== itemId),
-      ...tagIds.map((tag_id) => ({ item_id: itemId, tag_id })),
-    ]);
-  }
-
   upsertMemberLocal(member: MemberDto) {
     this.members.update((list) => {
       const idx = list.findIndex((candidate) => candidate.id === member.id);
@@ -159,7 +127,7 @@ export class Store {
 
   removeMemberLocal(id: string) {
     // Mirror the server cascade: hard-delete the member and every item they
-    // own (with their substeps and tag links). Unassigned items are untouched.
+    // own (with their substeps). Unassigned items are untouched.
     const ownedIds = new Set(
       this.items()
         .filter((item) => item.person_id === id)
@@ -169,17 +137,6 @@ export class Store {
     this.items.update((list) => list.filter((item) => item.person_id !== id));
     if (ownedIds.size > 0) {
       this.substeps.update((list) => list.filter((substep) => !ownedIds.has(substep.item_id)));
-      this.itemTags.update((list) => list.filter((link) => !ownedIds.has(link.item_id)));
     }
-  }
-
-  upsertTagLocal(tag: TagDto) {
-    this.tags.update((list) => {
-      const idx = list.findIndex((candidate) => candidate.id === tag.id);
-      if (idx === -1) return [...list, tag];
-      const copy = [...list];
-      copy[idx] = tag;
-      return copy;
-    });
   }
 }

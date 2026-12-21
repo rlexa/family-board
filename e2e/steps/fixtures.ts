@@ -25,8 +25,6 @@ type Fixtures = {
    * Returns the seed response (`{ok, stateVersion}`).
    */
   seed: (doc?: SeedRequestDto) => Promise<SeedResponseDto>;
-  /** Accepts the next `window.prompt` with the given answer (tag creation). */
-  armPrompt: (answer: string) => void;
 };
 
 export const test = base.extend<Fixtures>({
@@ -54,14 +52,6 @@ export const test = base.extend<Fixtures>({
       await page.goto('/');
       await page.getByTestId('clock').waitFor();
       return (await res.json()) as SeedResponseDto;
-    });
-  },
-
-  armPrompt: async ({ page }, use) => {
-    await use((answer: string) => {
-      void page.once('dialog', (dialog) => {
-        void dialog.accept(answer);
-      });
     });
   },
 
@@ -112,6 +102,7 @@ export const { Given, When, Then, Step } = createBdd(test, { bddExpr: true });
 const QUOTED = /[^"]+/;
 for (const name of [
   'column',
+  'count',
   'datetime',
   'label',
   'name',

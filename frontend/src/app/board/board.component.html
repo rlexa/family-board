@@ -10,11 +10,6 @@
         <span class="fb-dot" [style.background]="member.color"></span><span fbTypewriter>{{ member.name }}</span>
       </button>
     }
-    @for (tag of tags(); track tag.id) {
-      <button class="fb-chip" [class.active]="filterTag() === tag.id" (click)="toggleTag(tag.id)">
-        <span class="fb-dot" [style.background]="tag.color"></span><span fbTypewriter>{{ tag.name }}</span>
-      </button>
-    }
     <div class="fb-grow"></div>
     <button class="fb-chip add" fbTypewriter (click)="openEdit(null)">{{ labels.add }}</button>
   </div>
@@ -44,9 +39,6 @@
                 <span class="fb-dot" [style.background]="row.memberColor"></span>
               }
               <span class="title fb-grow" fbTypewriter>{{ row.occurrence.item.title }}</span>
-              @for (tag of row.tags; track tag.id) {
-                <span class="tag" fbTypewriter [style.background]="tag.color">{{ tag.name }}</span>
-              }
               <button
                 class="occ-trash"
                 data-testId="occ-button-delete"
@@ -75,9 +67,6 @@
                 <span class="fb-dot" [style.background]="row.memberColor"></span>
               }
               <span class="title fb-grow" fbTypewriter>{{ row.occurrence.item.title }}</span>
-              @for (tag of row.tags; track tag.id) {
-                <span class="tag" fbTypewriter [style.background]="tag.color">{{ tag.name }}</span>
-              }
               <button
                 class="occ-trash"
                 data-testId="occ-button-delete"
@@ -95,66 +84,96 @@
     <div class="fb-list-v col-tasks">
       <h2 fbTypewriter>{{ labels.schedule.aufgaben }}</h2>
       @for (row of aufgaben(); track row.key) {
-        <div
-          class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
-          [class.done]="!!row.item.completed_at"
-        >
-          @if (row.item.type === 'todo') {
+        <div class="occ fb-list-v fb-marg-b-s" [class.done]="!!row.item.completed_at">
+          <div class="occ-bar fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md">
+            @if (row.item.type === 'todo') {
+              <button
+                class="occ-check"
+                data-testId="occ-check"
+                aria-label="{{ labels.toggleComplete }}"
+                [attr.aria-pressed]="!!row.item.completed_at"
+                (click)="toggleComplete(row.item)"
+              >
+                @if (row.item.completed_at) {
+                  <svg lucideSquareCheck [size]="28"></svg>
+                } @else {
+                  <svg lucideSquare [size]="28"></svg>
+                }
+              </button>
+            }
+            @if (row.memberAvatar) {
+              <span
+                class="occ-avatar"
+                [style.background]="row.memberColor"
+                [style.--fb-avatar-mask]="row.memberAvatar | fbAvatarMask"
+              ></span>
+            } @else {
+              <span class="fb-dot" [style.background]="row.memberColor"></span>
+            }
+            @if (row.substeps.length) {
+              <button
+                class="title fb-grow task-title"
+                [attr.aria-expanded]="row.expanded"
+                aria-label="{{ labels.expandSubsteps }}"
+                (click)="toggleExpanded(row.key)"
+              >
+                <span fbTypewriter>{{ row.item.title }}</span>
+              </button>
+              <span class="task-progress" fbTypewriter>{{ row.doneCount }} / {{ row.substeps.length }}</span>
+            } @else {
+              <span class="title fb-grow" fbTypewriter>{{ row.item.title }}</span>
+            }
+            @if (sortable()) {
+              <button
+                class="occ-move"
+                data-testId="occ-button-up"
+                aria-label="{{ labels.moveUp }}"
+                [disabled]="!row.canUp"
+                (click)="moveTask(row, 'up')"
+              >
+                <svg lucideChevronUp [size]="20"></svg>
+              </button>
+              <button
+                class="occ-move"
+                data-testId="occ-button-down"
+                aria-label="{{ labels.moveDown }}"
+                [disabled]="!row.canDown"
+                (click)="moveTask(row, 'down')"
+              >
+                <svg lucideChevronDown [size]="20"></svg>
+              </button>
+            }
             <button
-              class="occ-check"
-              data-testId="occ-check"
-              aria-label="{{ labels.toggleComplete }}"
-              [attr.aria-pressed]="!!row.item.completed_at"
-              (click)="toggleComplete(row.item)"
+              class="occ-trash"
+              data-testId="occ-button-delete"
+              aria-label="{{ labels.deleteItem }}"
+              (click)="requestDelete(row.item)"
             >
-              @if (row.item.completed_at) {
-                <svg lucideSquareCheck [size]="28"></svg>
-              } @else {
-                <svg lucideSquare [size]="28"></svg>
+              <svg lucideTrash [size]="20"></svg>
+            </button>
+          </div>
+          @if (row.expanded) {
+            <ul class="substeps">
+              @for (substep of row.substeps; track substep.id) {
+                <li class="substep fb-bar-h fb-gap-sm fb-pad-t-xs fb-pad-b-xs">
+                  <button
+                    class="occ-check"
+                    data-testId="substep-check"
+                    aria-label="{{ labels.toggleSubstep }}"
+                    [attr.aria-pressed]="!!substep.done"
+                    (click)="toggleSubstep(substep)"
+                  >
+                    @if (substep.done) {
+                      <svg lucideSquareCheck [size]="20"></svg>
+                    } @else {
+                      <svg lucideSquare [size]="20"></svg>
+                    }
+                  </button>
+                  <span class="substep-title" [class.done]="!!substep.done" fbTypewriter>{{ substep.title }}</span>
+                </li>
               }
-            </button>
+            </ul>
           }
-          @if (row.memberAvatar) {
-            <span
-              class="occ-avatar"
-              [style.background]="row.memberColor"
-              [style.--fb-avatar-mask]="row.memberAvatar | fbAvatarMask"
-            ></span>
-          } @else {
-            <span class="fb-dot" [style.background]="row.memberColor"></span>
-          }
-          <span class="title fb-grow" fbTypewriter>{{ row.item.title }}</span>
-          @for (tag of row.tags; track tag.id) {
-            <span class="tag" fbTypewriter [style.background]="tag.color">{{ tag.name }}</span>
-          }
-          @if (sortable()) {
-            <button
-              class="occ-move"
-              data-testId="occ-button-up"
-              aria-label="{{ labels.moveUp }}"
-              [disabled]="!row.canUp"
-              (click)="moveTask(row, 'up')"
-            >
-              <svg lucideChevronUp [size]="20"></svg>
-            </button>
-            <button
-              class="occ-move"
-              data-testId="occ-button-down"
-              aria-label="{{ labels.moveDown }}"
-              [disabled]="!row.canDown"
-              (click)="moveTask(row, 'down')"
-            >
-              <svg lucideChevronDown [size]="20"></svg>
-            </button>
-          }
-          <button
-            class="occ-trash"
-            data-testId="occ-button-delete"
-            aria-label="{{ labels.deleteItem }}"
-            (click)="requestDelete(row.item)"
-          >
-            <svg lucideTrash [size]="20"></svg>
-          </button>
         </div>
       } @empty {
         <p class="empty" fbTypewriter>{{ labels.schedule.nothingOpen }}</p>
