@@ -104,6 +104,14 @@ then `.\deploy-nas.ps1` (it re-ships the certs). Phones need nothing — the CA
 Just re-run `.\deploy-nas.ps1`. It rebuilds, re-ships, re-imports, and recreates
 the containers; the SQLite DB and photos survive in the mounted volumes.
 
+Clients pick up the new UI on their next **normal** reload: the service worker
+is network-first for the app shell, so the freshly deployed `index.html`
+replaces the cached one (the cache fallback only kicks in when the NAS is
+unreachable). The worker script is re-checked on every navigation, so phones
+and the kiosk self-update without unregistering anything. A hard reload
+(Ctrl+F5) bypasses the service worker for that single load only — it is a
+testing tool, not the update path.
+
 ## Legacy GUI flow (fallback)
 
 If you'd rather avoid SSH, the old manual flow still works. `.\deploy.ps1`
