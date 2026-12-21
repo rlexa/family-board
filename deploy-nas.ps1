@@ -23,7 +23,7 @@ param(
   # Where the stack lives on the NAS (Container Manager convention).
   [string]$RemoteDir = '/volume1/docker/family-board',
   # Host folder mounted read-only at /photos inside the app container.
-  [string]$PhotoDir = '/volume1/photos/carousel'
+  [string]$PhotoDir = '/volume1/photo/carousel'
 )
 
 $ErrorActionPreference = 'Stop'

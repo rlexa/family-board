@@ -51,10 +51,11 @@ access.
 ```
 
 Defaults to `admin@192.168.1.144:22`, project dir `/volume1/docker/family-board`,
-photo mount `/volume1/photos/carousel`. Override with parameters, e.g.:
+photo mount `/volume1/photo/carousel` (DSM photo share). Override with
+parameters, e.g.:
 
 ```powershell
-.\deploy-nas.ps1 -NasHost 10.0.0.5 -NasPort 2222 -PhotoDir /volume1/photos/family
+.\deploy-nas.ps1 -NasHost 10.0.0.5 -NasPort 2222 -PhotoDir /volume1/photo/family
 ```
 
 The script:
