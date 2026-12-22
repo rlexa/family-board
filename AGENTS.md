@@ -92,7 +92,12 @@
   (http://localhost:8080) can be tested immediately. The single `family-board`
   container serves the API and the built frontend (`frontend/dist` → `/static`),
   so a frontend change needs the same redeploy — backend stages stay cached and
-  only the frontend build re-runs.
+  only the frontend build re-runs. After redeploying, prove the fresh bundle is
+  what is served before trusting the UI: the hashed asset names in the
+  container's `/app/static/index.html` must match those in `frontend/dist/browser`
+  (and for a style/logic change, confirm the rule actually appears in the served
+  bundle). Docker layer caching can silently keep a stale `/static`, so a matching
+  hash — not a "Running" status — is the evidence the new code is live.
 
 ## Things to be careful about
 
