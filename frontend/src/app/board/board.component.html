@@ -111,17 +111,15 @@
               <span class="fb-dot" [style.background]="row.memberColor"></span>
             }
             @if (row.substeps.length) {
-              <div class="task-head fb-bar-h fb-grow fb-gap-sm">
-                <button
-                  class="title task-title"
-                  [attr.aria-expanded]="row.expanded"
-                  aria-label="{{ labels.expandSubsteps }}"
-                  (click)="toggleExpanded(row.key)"
-                >
-                  <span fbTypewriter>{{ row.item.title }}</span>
-                </button>
+              <button
+                class="task-head fb-bar-h fb-grow fb-gap-sm"
+                [attr.aria-expanded]="row.expanded"
+                aria-label="{{ labels.expandSubsteps }}"
+                (click)="toggleExpanded(row.key)"
+              >
+                <span class="title task-title" fbTypewriter>{{ row.item.title }}</span>
                 <span class="task-progress" fbTypewriter>{{ row.doneCount }} / {{ row.substeps.length }}</span>
-              </div>
+              </button>
             } @else {
               <span class="title fb-grow" fbTypewriter>{{ row.item.title }}</span>
             }

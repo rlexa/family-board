@@ -263,24 +263,34 @@ describe('BoardComponent', () => {
       expect(counter.nativeElement.textContent).toBe('1 / 3');
     });
 
-    it(`expands on title click and collapses on a second click`, async () => {
+    it(`expands on head click and collapses on a second click`, async () => {
       await renderTodo(substeps);
-      const title = fixture.debugElement.query(By.css('.col-tasks .task-title'));
-      expect(title.nativeElement.getAttribute('aria-expanded')).toBe('false');
+      const head = fixture.debugElement.query(By.css('.col-tasks .task-head'));
+      expect(head.nativeElement.getAttribute('aria-expanded')).toBe('false');
       expect(fixture.debugElement.query(By.css('.col-tasks .substeps'))).toBeNull();
-      title.triggerEventHandler('click', {});
+      head.triggerEventHandler('click', {});
       fixture.detectChanges();
-      expect(title.nativeElement.getAttribute('aria-expanded')).toBe('true');
+      expect(head.nativeElement.getAttribute('aria-expanded')).toBe('true');
       expect(fixture.debugElement.queryAll(By.css('.col-tasks .substeps .substep'))).toHaveLength(3);
-      title.triggerEventHandler('click', {});
+      head.triggerEventHandler('click', {});
       fixture.detectChanges();
       expect(fixture.debugElement.query(By.css('.col-tasks .substeps'))).toBeNull();
+    });
+
+    it(`clicking the counter also toggles — the whole head is the hit area`, async () => {
+      await renderTodo(substeps);
+      // Native click, not triggerEventHandler: the handler is bound on the
+      // head, and the counter's click must bubble up to it — triggerEventHandler
+      // would only invoke listeners registered on the counter span itself.
+      fixture.debugElement.query(By.css('.col-tasks .task-progress'))!.nativeElement.click();
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('.col-tasks .substeps'))).toBeTruthy();
     });
 
     it(`renders sub-points sorted by position`, async () => {
       // Shuffled on purpose — position order must win.
       await renderTodo([substeps[2], substeps[0], substeps[1]]);
-      fixture.debugElement.query(By.css('.col-tasks .task-title')).triggerEventHandler('click', {});
+      fixture.debugElement.query(By.css('.col-tasks .task-head')).triggerEventHandler('click', {});
       fixture.detectChanges();
       const titles = fixture.debugElement.queryAll(By.css('.col-tasks .substep .substep-title'));
       expect(titles.map((row) => row.nativeElement.textContent)).toEqual(['punkt 1', 'punkt 2', 'punkt 3']);
@@ -288,7 +298,7 @@ describe('BoardComponent', () => {
 
     it(`toggling a sub-point updates locally and enqueues substep.upsert`, async () => {
       await renderTodo(substeps);
-      fixture.debugElement.query(By.css('.col-tasks .task-title')).triggerEventHandler('click', {});
+      fixture.debugElement.query(By.css('.col-tasks .task-head')).triggerEventHandler('click', {});
       fixture.detectChanges();
       // Second sub-point (s2, position 1) — flipping done 0 → 1.
       fixture.debugElement
@@ -308,7 +318,7 @@ describe('BoardComponent', () => {
 
     it(`sub-point toggling leaves the entry itself untouched`, async () => {
       await renderTodo(substeps);
-      fixture.debugElement.query(By.css('.col-tasks .task-title')).triggerEventHandler('click', {});
+      fixture.debugElement.query(By.css('.col-tasks .task-head')).triggerEventHandler('click', {});
       fixture.detectChanges();
       fixture.debugElement
         .queryAll(By.css('.col-tasks .substeps button[data-testId="substep-check"]'))[0]

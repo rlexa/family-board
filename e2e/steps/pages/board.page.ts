@@ -68,9 +68,9 @@ export class BoardPage {
     return this.row(name, title).getByRole('button', { name: 'Nach unten' });
   }
 
-  /** Title button of a row with sub-points ("Teilschritte aufklappen/zuklappen"). */
+  /** Head segment of a sub-point row (title + counter) — the expand/collapse toggle ("Teilschritte aufklappen/zuklappen"). */
   expandButton(name: ColumnName, title: string) {
-    return this.row(name, title).locator('.task-title');
+    return this.row(name, title).locator('.task-head');
   }
 
   /** Done counter after the title of a sub-point row ("1 / 3"). */

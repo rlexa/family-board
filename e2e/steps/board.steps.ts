@@ -97,9 +97,14 @@ Then('the "{column}" column shows no empty hint', async ({ boardPage }, column) 
   await expect(boardPage.emptyHint(asColumn(column))).toHaveCount(0);
 });
 
-/** Toggle-click on an Aufgabe title: expands its sub-point list, collapses on a second click. */
+/** Toggle-click on the Aufgabe head segment (title + counter): expands the sub-point list, collapses on a second click. */
 When('I click the title of the Aufgabe "{title}"', async ({ boardPage }, title) => {
   await boardPage.expandButton('aufgaben', title).click();
+});
+
+/** Toggle-click on the counter inside the head — proves the whole segment is the hit area. */
+When('I click the counter of the Aufgabe "{title}"', async ({ boardPage }, title) => {
+  await boardPage.progress('aufgaben', title).click();
 });
 
 /**

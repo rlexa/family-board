@@ -60,60 +60,44 @@
   }
 
   // The title+counter segment grows to fill the row (right-aligning the move
-  // and trash actions). Its automatic minimum size would otherwise be its
-  // min-content — and the typewriter ghost reserves the full title width
-  // in-flow — so a long title balloons the segment past the row, overflowing
-  // it and squeezing the avatar/actions to zero. Clamp min-width so the
-  // segment shrinks to its flex allocation and the title's own ellipsis (via
-  // `.title` overflow) handles the overflow instead.
+  // and trash actions) and doubles as the expand/collapse toggle when
+  // sub-points exist — the whole segment is the clickable hit area, so the
+  // counter is clickable too. Button reset so it reads as text. Its automatic
+  // minimum size would otherwise be its min-content — and the typewriter
+  // ghost reserves the full title width in-flow — so a long title balloons
+  // the segment past the row, overflowing it and squeezing the avatar/actions
+  // to zero. Clamp min-width so the segment shrinks to its flex allocation
+  // and the title's own ellipsis handles the overflow instead.
+  //
+  // The title span inside the head is the typewriter host itself (the
+  // directive adds `.fb-tw-host` to the element carrying `fbTypewriter`);
+  // the flex container blockifies it, so its own `.title` overflow treatment
+  // clips the ghost's single run and the live layer at the true allocated
+  // width — no separate host rule is needed.
   .task-head {
     min-width: 0;
-  }
-
-  // Aufgabe title doubles as the expand/collapse toggle when sub-points exist:
-  // button reset so it reads as text, but still takes the `.title` ellipsis
-  // treatment and the row's done styling. It stays content-sized inside the
-  // growing `.task-head` segment, so the counter hugs it; the ellipsis only
-  // kicks in once the title's own text exceeds the segment's available width.
-  .task-title {
     text-align: start;
     background: transparent;
     border: none;
     color: inherit;
-    font-family: inherit;
     padding: 0;
 
     &:hover,
     &:focus {
       color: var(--fb-clr-text);
     }
-
-    // Typewriter host inside the button is inline, so its box shrinks to the
-    // ghost's text width — decoupling the absolutely-positioned live layer
-    // from the button's available width, and a long title hard-clips at the
-    // button edge with no ellipsis. Blockify the host to the button's content
-    // box so the live layer clips at the true row width. After typing the
-    // ghost's single run is the visible text and lives in the host's line
-    // boxes — the button's own `.title` ellipsis can't reach text inside a
-    // block-level child — so the host carries the treatment itself (nowrap is
-    // inherited from the button).
-    .fb-tw-host {
-      display: block;
-      inline-size: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
   }
 
   // "5 / 7" sub-point counter sitting directly after the title inside the
-  // ".task-head" grow segment — quiet mono so it reads as metadata rather
-  // than content. Never shrinks: when space is tight the title's ellipsis
-  // yields the room instead of squeezing the counter into unreadability.
+  // ".task-head" grow segment — same typeface and size as the title so the
+  // two read as one unit, only muted so it stays metadata. Never shrinks:
+  // when space is tight the title's ellipsis yields the room instead of
+  // squeezing the counter into unreadability.
   .task-progress {
     flex-shrink: 0;
     color: var(--fb-clr-text-muted);
-    font-family: var(--fb-font-mono);
-    font-size: var(--fb-size-s);
+    font-size: var(--fb-size-l);
+    font-weight: 600;
   }
 
   // Expanded sub-point list under the title row: indented, smaller type,

@@ -118,6 +118,14 @@ Feature: Board layout
     When I click the title of the Aufgabe "Umzug planen"
     Then the Aufgabe "Umzug planen" shows no sub-points
 
+  Scenario: Clicking the counter also toggles — the whole head is the hit area
+    Given a board with:
+      | title        | substeps             |
+      | Umzug planen | ["Kartons", "Autos"] |
+    When I open the board
+    And I click the counter of the Aufgabe "Umzug planen"
+    Then the Aufgabe "Umzug planen" shows the sub-point "Kartons"
+
   Scenario: Toggling a sub-point persists across a reload
     Given a board with:
       | title        | substeps    |
