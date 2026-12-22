@@ -86,10 +86,13 @@
   coverage: add or update scenarios in `e2e/features/*.feature` with matching
   steps and page objects. Presentation-only changes that don't alter behavior
   or selectors don't need E2E edits.
-- Local verification after backend changes: after every backend-related
-  change, re-deploy Docker (`docker compose up -d --build` from the repo root)
-  so the locally-built UI served behind the backend proxy
-  (http://localhost:8080) can be tested immediately.
+- Local verification after backend or frontend changes: after every backend- or
+  frontend-related change, re-deploy Docker (`docker compose up -d --build` from
+  the repo root) so the locally-built UI served behind the backend proxy
+  (http://localhost:8080) can be tested immediately. The single `family-board`
+  container serves the API and the built frontend (`frontend/dist` → `/static`),
+  so a frontend change needs the same redeploy — backend stages stay cached and
+  only the frontend build re-runs.
 
 ## Things to be careful about
 

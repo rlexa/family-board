@@ -59,9 +59,22 @@
     font-weight: 600;
   }
 
+  // The title+counter segment grows to fill the row (right-aligning the move
+  // and trash actions). Its automatic minimum size would otherwise be its
+  // min-content — and the typewriter ghost reserves the full title width
+  // in-flow — so a long title balloons the segment past the row, overflowing
+  // it and squeezing the avatar/actions to zero. Clamp min-width so the
+  // segment shrinks to its flex allocation and the title's own ellipsis (via
+  // `.title` overflow) handles the overflow instead.
+  .task-head {
+    min-width: 0;
+  }
+
   // Aufgabe title doubles as the expand/collapse toggle when sub-points exist:
   // button reset so it reads as text, but still takes the `.title` ellipsis
-  // treatment and the row's done styling.
+  // treatment and the row's done styling. It stays content-sized inside the
+  // growing `.task-head` segment, so the counter hugs it; the ellipsis only
+  // kicks in once the title's own text exceeds the segment's available width.
   .task-title {
     text-align: start;
     background: transparent;
@@ -86,9 +99,12 @@
     }
   }
 
-  // "5 / 7" sub-point counter trailing the title — quiet mono so it reads as
-  // metadata rather than content.
+  // "5 / 7" sub-point counter sitting directly after the title inside the
+  // ".task-head" grow segment — quiet mono so it reads as metadata rather
+  // than content. Never shrinks: when space is tight the title's ellipsis
+  // yields the room instead of squeezing the counter into unreadability.
   .task-progress {
+    flex-shrink: 0;
     color: var(--fb-clr-text-muted);
     font-family: var(--fb-font-mono);
     font-size: var(--fb-size-s);
