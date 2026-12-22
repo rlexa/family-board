@@ -327,11 +327,47 @@ describe('BoardComponent', () => {
       expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalledWith('item.complete', expect.anything());
     });
 
-    it(`rows without sub-points keep the plain title span`, async () => {
+    it(`rows without sub-points still get the head toggle, but no counter`, async () => {
       await renderTodo([]);
-      expect(fixture.debugElement.query(By.css('.col-tasks .task-title'))).toBeNull();
       expect(fixture.debugElement.query(By.css('.col-tasks .task-progress'))).toBeNull();
-      expect(fixture.debugElement.query(By.css('.col-tasks .occ .title'))).toBeTruthy();
+      const head = fixture.debugElement.query(By.css('.col-tasks .task-head'));
+      expect(head.nativeElement.getAttribute('aria-expanded')).toBe('false');
+      head.triggerEventHandler('click', {});
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('.col-tasks .occ.expanded'))).toBeTruthy();
+      expect(fixture.debugElement.query(By.css('.col-tasks .substeps'))).toBeNull();
+    });
+  });
+
+  describe(`tile expansion `, () => {
+    /** Click the today row's head segment. */
+    const clickHead = () =>
+      fixture.debugElement.query(By.css('.col-today .task-head')).triggerEventHandler('click', {});
+
+    it(`today row expands on head click and collapses on a second click`, async () => {
+      expect(fixture.debugElement.query(By.css('.col-today .occ.expanded'))).toBeNull();
+      clickHead();
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('.col-today .occ.expanded'))).toBeTruthy();
+      clickHead();
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('.col-today .occ.expanded'))).toBeNull();
+    });
+
+    it(`aria-expanded mirrors the tile state on the head`, async () => {
+      const head = fixture.debugElement.query(By.css('.col-today .task-head'));
+      expect(head.nativeElement.getAttribute('aria-expanded')).toBe('false');
+      clickHead();
+      fixture.detectChanges();
+      expect(head.nativeElement.getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it(`trash click never expands the tile — actions stay siblings of the head`, async () => {
+      // Native click on the trash button: it sits outside the head, so the
+      // click must not reach the head's toggle listener.
+      fixture.debugElement.query(By.css('.col-today .occ-trash')).nativeElement.click();
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('.col-today .occ.expanded'))).toBeNull();
     });
   });
 

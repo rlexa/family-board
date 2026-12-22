@@ -2,7 +2,7 @@ export const board = {
   add: '+ Hinzufügen',
   deleteItem: 'Eintrag löschen',
   deleteItemConfirm: 'Der Eintrag und alle seine Termine werden gelöscht.',
-  expandSubsteps: 'Teilschritte aufklappen/zuklappen',
+  expandTile: 'Eintrag aufklappen/zuklappen',
   filterEveryone: 'Alle',
   moveDown: 'Nach unten',
   moveUp: 'Nach oben',

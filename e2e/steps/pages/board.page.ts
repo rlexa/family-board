@@ -68,9 +68,16 @@ export class BoardPage {
     return this.row(name, title).getByRole('button', { name: 'Nach unten' });
   }
 
-  /** Head segment of a sub-point row (title + counter) — the expand/collapse toggle ("Teilschritte aufklappen/zuklappen"). */
+  /** Head segment of a row (title + optional counter) — the expand/collapse
+   * toggle ("Eintrag aufklappen/zuklappen"). Every row type has one; for
+   * Aufgabe rows it additionally reveals the sub-point list. */
   expandButton(name: ColumnName, title: string) {
     return this.row(name, title).locator('.task-head');
+  }
+
+  /** Expanded row tile (`.occ.expanded` floor + wrapped title). */
+  expandedRow(name: ColumnName, title: string) {
+    return this.column(name).locator('.occ.expanded', { hasText: title });
   }
 
   /** Done counter after the title of a sub-point row ("1 / 3"). */

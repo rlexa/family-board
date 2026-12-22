@@ -23,6 +23,7 @@
 // context, so the rule stays flat (STYLING §6); row-specific typography is
 // nested under .occ below. In the rows, overflow: hidden also zeroes the
 // flex item's automatic minimum size so it shrinks below its content width.
+// The expanded tile overrides the nowrap under .occ.expanded so titles wrap.
 .title {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -32,6 +33,13 @@
 .occ {
   border: var(--fb-border-w) dashed var(--fb-clr-border);
   border-radius: var(--fb-radius-s);
+
+  // Collapsed tile floor: every row type renders at ~3rem at rest (2px
+  // borders + 0.5rem pads + the 28px glyph row). Expansion floors the tile
+  // at 1.5× this baseline, so the grow is visible for any entry regardless
+  // of its content.
+  --occ-min-h: 3rem;
+  min-height: var(--occ-min-h);
 
   .time {
     color: var(--fb-clr-text-muted);
@@ -59,10 +67,22 @@
     font-weight: 600;
   }
 
-  // The title+counter segment grows to fill the row (right-aligning the move
-  // and trash actions) and doubles as the expand/collapse toggle when
-  // sub-points exist — the whole segment is the clickable hit area, so the
-  // counter is clickable too. Button reset so it reads as text. Its automatic
+  // Expanded tile: floors at 1.5× the collapsed min-height and switches the
+  // title off its ellipsis — the title wraps to multiple lines instead of
+  // clipping, so a long title grows the tile over several lines. Aufgaben
+  // additionally reveal their sub-point list (template-gated).
+  &.expanded {
+    min-height: calc(var(--occ-min-h) * 1.5);
+
+    .title {
+      white-space: normal;
+    }
+  }
+
+  // The title(+counter) segment grows to fill the row (right-aligning the
+  // move and trash actions) and is the expand/collapse toggle for every row
+  // tile — the whole segment is the clickable hit area, so the counter is
+  // clickable too. Button reset so it reads as text. Its automatic
   // minimum size would otherwise be its min-content — and the typewriter
   // ghost reserves the full title width in-flow — so a long title balloons
   // the segment past the row, overflowing it and squeezing the avatar/actions

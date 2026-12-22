@@ -102,6 +102,21 @@ When('I click the title of the Aufgabe "{title}"', async ({ boardPage }, title) 
   await boardPage.expandButton('aufgaben', title).click();
 });
 
+/** Toggle-click on any row's head segment (every row type carries one). */
+When('I click the title of the "{column}" row "{title}"', async ({ boardPage }, column, title) => {
+  await boardPage.expandButton(asColumn(column), title).click();
+});
+
+/** Row tile carries the expanded class (1.5× floor, wrapped title). */
+Then('the "{column}" row "{title}" is expanded', async ({ boardPage }, column, title) => {
+  await expect(boardPage.expandedRow(asColumn(column), title)).toHaveCount(1);
+});
+
+/** Row tile carries no expanded class. */
+Then('the "{column}" row "{title}" is not expanded', async ({ boardPage }, column, title) => {
+  await expect(boardPage.expandedRow(asColumn(column), title)).toHaveCount(0);
+});
+
 /** Toggle-click on the counter inside the head — proves the whole segment is the hit area. */
 When('I click the counter of the Aufgabe "{title}"', async ({ boardPage }, title) => {
   await boardPage.progress('aufgaben', title).click();

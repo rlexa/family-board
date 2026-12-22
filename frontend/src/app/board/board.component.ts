@@ -26,8 +26,10 @@ import { EditItemComponent } from './edit-item.component.js';
 const tomorrowMorning = compose(addLocalDays(1), dateMoveToStartOfLocalDay);
 const nextWeekEvening = compose(addLocalWeeks(1), dateMoveToEndOfLocalDay);
 
-/** A board row: one occurrence plus its precomputed display data. */
+/** A board row: one occurrence plus its precomputed display data.
+ * `expanded` the tile's open state (1.5× min-height floor, wrapped title). */
 interface BoardRow {
+  expanded: boolean;
   key: string;
   memberAvatar: string | null;
   memberColor: string;
@@ -93,8 +95,10 @@ export class BoardComponent {
   );
   /** Both Termine stacks empty — the column then shows one hint instead of two. */
   protected readonly nothingScheduled = computed(() => this.today().length === 0 && this.upcoming().length === 0);
-  /** Item ids whose Aufgabe tile is expanded (sub-point list visible). */
-  protected readonly expandedTasks = signal<ReadonlySet<string>>(new Set());
+  /** Row keys whose tile is expanded — Aufgabe item ids and occurrence keys
+   * (`itemId + ISO date`). Aufgaben show their sub-point list; every tile
+   * floors at 1.5× its collapsed min-height with the title wrapped. */
+  protected readonly expandedRows = signal<ReadonlySet<string>>(new Set());
   /** Aufgaben bucket in the server's canonical order: priority, created_at,
    * id. Unfiltered — this is the adjacency `moveTask` operates on. */
   protected readonly taskBucket = computed(() =>
@@ -109,7 +113,7 @@ export class BoardComponent {
    * move eligibility against the canonical bucket. */
   protected readonly aufgaben = computed(() => {
     const bucket = this.taskBucket();
-    const expanded = this.expandedTasks();
+    const expanded = this.expandedRows();
     return bucket
       .map((item, index) => {
         const substeps = arraySort((left: SubstepDto, right: SubstepDto) => left.position - right.position)(
@@ -154,18 +158,23 @@ export class BoardComponent {
    * stack (time only, empty for all-day items).
    */
   private rows(start: Date, end: Date, dated: boolean): BoardRow[] {
+    const expanded = this.expandedRows();
     return arraySort((left: BoardRow, right: BoardRow) => dateCompare(left.occurrence.at)(right.occurrence.at))(
       this.store
         .activeItems()
         .filter((item) => item.type === 'event' && this.store.passesFilters(item))
         .flatMap((item) =>
-          occurrencesInRange(item, start, end).map((occurrence) => ({
-            key: occurrence.item.id + dateToIso(occurrence.at),
-            memberAvatar: this.avatarFor(occurrence.item.person_id),
-            memberColor: this.colorFor(occurrence.item.person_id),
-            occurrence,
-            time: this.timeLabel(occurrence, dated),
-          })),
+          occurrencesInRange(item, start, end).map((occurrence) => {
+            const key = occurrence.item.id + dateToIso(occurrence.at);
+            return {
+              expanded: expanded.has(key),
+              key,
+              memberAvatar: this.avatarFor(occurrence.item.person_id),
+              memberColor: this.colorFor(occurrence.item.person_id),
+              occurrence,
+              time: this.timeLabel(occurrence, dated),
+            };
+          }),
         ),
     );
   }
@@ -217,11 +226,13 @@ export class BoardComponent {
     this.syncService.enqueue('item.complete', { completedAt, id: item.id });
   }
 
-  /** Opens/closes the sub-point list of an Aufgabe tile. Independent of the
-   * item's own completion state — expansion stays available either way. */
+  /** Toggles a row tile's expanded state: Aufgaben show/hide their sub-point
+   * list, every tile floors at 1.5× the collapsed min-height with the title
+   * wrapped. Independent of the item's own completion state — expansion stays
+   * available either way. */
   protected toggleExpanded(key: string) {
-    this.expandedTasks.update((ids) => {
-      const next = new Set(ids);
+    this.expandedRows.update((keys) => {
+      const next = new Set(keys);
       if (next.has(key)) {
         next.delete(key);
       } else {

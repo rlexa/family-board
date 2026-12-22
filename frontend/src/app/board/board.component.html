@@ -25,6 +25,7 @@
             <div
               class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
               [class.done]="!!row.occurrence.item.completed_at"
+              [class.expanded]="row.expanded"
             >
               @if (row.time) {
                 <span class="time" fbTypewriter>{{ row.time }}</span>
@@ -38,7 +39,14 @@
               } @else {
                 <span class="fb-dot" [style.background]="row.memberColor"></span>
               }
-              <span class="title fb-grow" fbTypewriter>{{ row.occurrence.item.title }}</span>
+              <button
+                class="task-head fb-bar-h fb-grow fb-gap-sm"
+                [attr.aria-expanded]="row.expanded"
+                aria-label="{{ labels.expandTile }}"
+                (click)="toggleExpanded(row.key)"
+              >
+                <span class="title" fbTypewriter>{{ row.occurrence.item.title }}</span>
+              </button>
               <button
                 class="occ-trash"
                 data-testId="occ-button-delete"
@@ -55,6 +63,7 @@
             <div
               class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
               [class.done]="!!row.occurrence.item.completed_at"
+              [class.expanded]="row.expanded"
             >
               <span class="time" fbTypewriter>{{ row.time }}</span>
               @if (row.memberAvatar) {
@@ -66,7 +75,14 @@
               } @else {
                 <span class="fb-dot" [style.background]="row.memberColor"></span>
               }
-              <span class="title fb-grow" fbTypewriter>{{ row.occurrence.item.title }}</span>
+              <button
+                class="task-head fb-bar-h fb-grow fb-gap-sm"
+                [attr.aria-expanded]="row.expanded"
+                aria-label="{{ labels.expandTile }}"
+                (click)="toggleExpanded(row.key)"
+              >
+                <span class="title" fbTypewriter>{{ row.occurrence.item.title }}</span>
+              </button>
               <button
                 class="occ-trash"
                 data-testId="occ-button-delete"
@@ -84,7 +100,7 @@
     <div class="fb-list-v col-tasks">
       <h2 fbTypewriter>{{ labels.schedule.aufgaben }}</h2>
       @for (row of aufgaben(); track row.key) {
-        <div class="occ fb-list-v fb-marg-b-s" [class.done]="!!row.item.completed_at">
+        <div class="occ fb-list-v fb-marg-b-s" [class.done]="!!row.item.completed_at" [class.expanded]="row.expanded">
           <div class="occ-bar fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md">
             @if (row.item.type === 'todo') {
               <button
@@ -110,19 +126,17 @@
             } @else {
               <span class="fb-dot" [style.background]="row.memberColor"></span>
             }
-            @if (row.substeps.length) {
-              <button
-                class="task-head fb-bar-h fb-grow fb-gap-sm"
-                [attr.aria-expanded]="row.expanded"
-                aria-label="{{ labels.expandSubsteps }}"
-                (click)="toggleExpanded(row.key)"
-              >
-                <span class="title task-title" fbTypewriter>{{ row.item.title }}</span>
+            <button
+              class="task-head fb-bar-h fb-grow fb-gap-sm"
+              [attr.aria-expanded]="row.expanded"
+              aria-label="{{ labels.expandTile }}"
+              (click)="toggleExpanded(row.key)"
+            >
+              <span class="title" fbTypewriter>{{ row.item.title }}</span>
+              @if (row.substeps.length) {
                 <span class="task-progress" fbTypewriter>{{ row.doneCount }} / {{ row.substeps.length }}</span>
-              </button>
-            } @else {
-              <span class="title fb-grow" fbTypewriter>{{ row.item.title }}</span>
-            }
+              }
+            </button>
             @if (sortable()) {
               <button
                 class="occ-move"
@@ -152,7 +166,7 @@
               <svg lucideTrash [size]="20"></svg>
             </button>
           </div>
-          @if (row.expanded) {
+          @if (row.expanded && row.substeps.length) {
             <ul class="substeps">
               @for (substep of row.substeps; track substep.id) {
                 <li class="substep fb-bar-h fb-gap-sm fb-pad-t-xs fb-pad-b-xs">

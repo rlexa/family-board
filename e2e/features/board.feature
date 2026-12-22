@@ -99,6 +99,26 @@ Feature: Board layout
     And I filter the board by the member "Anna"
     Then the "aufgaben" row "Milch kaufen" has no move buttons
 
+  Scenario: Clicking the title of a plain event expands the tile, a second click collapses it
+    Given a board with:
+      | title     | due_at                  | type  |
+      | Zahnarzt  | 2026-12-16T13:00:00.000Z | event |
+    When I open the board
+    Then the "today" row "Zahnarzt" is not expanded
+    When I click the title of the "today" row "Zahnarzt"
+    Then the "today" row "Zahnarzt" is expanded
+    When I click the title of the "today" row "Zahnarzt"
+    Then the "today" row "Zahnarzt" is not expanded
+
+  Scenario: Aufgabe rows without sub-points expand too — tile floor, no sub-list
+    Given a board with:
+      | title        |
+      | Milch kaufen |
+    When I open the board
+    When I click the title of the Aufgabe "Milch kaufen"
+    Then the "aufgaben" row "Milch kaufen" is expanded
+    And the Aufgabe "Milch kaufen" shows no sub-points
+
   Scenario: Aufgaben with sub-points show a done counter
     Given a board with:
       | title        | type | substeps             |

@@ -52,12 +52,18 @@ exports[`BoardComponent > renders 1`] = `
                 class="fb-dot"
                 style="background: rgb(75, 85, 99);"
               />
-              <span
-                class="title fb-grow"
-                fbtypewriter=""
+              <button
+                aria-expanded="false"
+                aria-label="Eintrag aufklappen/zuklappen"
+                class="task-head fb-bar-h fb-grow fb-gap-sm"
               >
-                nam1
-              </span>
+                <span
+                  class="title"
+                  fbtypewriter=""
+                >
+                  nam1
+                </span>
+              </button>
               <button
                 aria-label="Eintrag löschen"
                 class="occ-trash"
