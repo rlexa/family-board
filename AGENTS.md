@@ -86,6 +86,10 @@
   coverage: add or update scenarios in `e2e/features/*.feature` with matching
   steps and page objects. Presentation-only changes that don't alter behavior
   or selectors don't need E2E edits.
+- Local verification after backend changes: after every backend-related
+  change, re-deploy Docker (`docker compose up -d --build` from the repo root)
+  so the locally-built UI served behind the backend proxy
+  (http://localhost:8080) can be tested immediately.
 
 ## Things to be careful about
 
