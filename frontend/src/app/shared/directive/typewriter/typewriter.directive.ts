@@ -18,7 +18,10 @@ const FRAG_PAD = 2;
  * reservation follows every rewrite. An absolutely positioned **live** layer
  * overlays the ghost and types the text character by character; every
  * arriving character flashes with a phosphor glow (`.fb-tw-char` animation in
- * styles.scss). Whitespace-only text nodes stay untouched.
+ * styles.scss). At typing completion the live layer is retired and the
+ * ghost's single run becomes the visible text — the fragmented per-char spans
+ * (whose subpixel width drift can trip the host's ellipsis on a near-fit
+ * title) die with the layer. Whitespace-only text nodes stay untouched.
  *
  * Hosts with mixed content (form controls, child elements) and `<option>`
  * elements keep the in-place fallback: the first meaningful text node is
@@ -110,7 +113,7 @@ export class FbTypewriterDirective implements OnInit, OnDestroy {
   private type(node: Text, full: string) {
     if (this.frame !== undefined) cancelAnimationFrame(this.frame);
     this.lastWritten = '';
-    if (this.live) {
+    if (this.ghost) {
       this.typeReserved(full);
     } else {
       this.typeInPlace(node, full);
@@ -118,9 +121,21 @@ export class FbTypewriterDirective implements OnInit, OnDestroy {
   }
 
   /** Appends one character span per rAF tick to the live layer; each span
-   * flashes its glow animation when it arrives. */
+   * flashes its glow animation when it arrives. At completion the live layer
+   * is retired and the ghost's single run becomes the visible text. */
   private typeReserved(full: string) {
-    const live = this.live!;
+    const ghost = this.ghost!;
+    let live = this.live;
+    if (!live) {
+      // The rest state retired the live layer; a foreign rewrite restores it
+      // and re-hides the ghost so the new text types over the reservation.
+      live = document.createElement('span');
+      live.className = 'fb-tw-live';
+      live.style.padding = getComputedStyle(this.element).padding;
+      this.element.appendChild(live);
+      this.live = live;
+      ghost.style.visibility = 'hidden';
+    }
     live.textContent = '';
     this.reserveFragmentedHeight(full);
     const started = performance.now();
@@ -135,9 +150,31 @@ export class FbTypewriterDirective implements OnInit, OnDestroy {
       this.lastWritten = full.slice(0, shown);
       if (shown < full.length) {
         this.frame = requestAnimationFrame(step);
+      } else {
+        this.settle();
       }
     };
     this.frame = requestAnimationFrame(step);
+  }
+
+  /**
+   * Rest-state swap at typing completion: the fragmented live layer is
+   * detached and the ghost's single run becomes the visible text. The
+   * per-char spans' subpixel width drift dies with the layer — it is what
+   * tripped the host's ellipsis on a near-fit title — and the DOM sheds the
+   * overlay plus every span. The swap happens on the completion frame, before
+   * paint: waiting for the glow to settle would paint the spurious ellipsis
+   * for the whole 400ms glow window, so the final character's flash is the
+   * traded cost. The ghost keeps the bound node, so Angular rewrites stay
+   * reflected and the reservation follows them.
+   */
+  private settle() {
+    this.live?.remove();
+    this.live = null;
+    this.ghost!.style.visibility = 'visible';
+    // The fragmented-height reservation no longer applies once the single run
+    // paints — let the host fall back to its natural (ghost) height.
+    this.element.style.minHeight = '';
   }
 
   /**

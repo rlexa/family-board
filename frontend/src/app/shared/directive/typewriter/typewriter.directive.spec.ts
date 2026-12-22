@@ -29,7 +29,7 @@ describe('FbTypewriterDirective', () => {
   let frames: ((now: number) => void)[] = [];
 
   const paragraph = () => fixture.nativeElement.querySelector('p') as HTMLParagraphElement;
-  const ghost = () => paragraph().querySelector('.fb-tw-ghost');
+  const ghost = () => paragraph().querySelector('.fb-tw-ghost') as HTMLElement | null;
   const live = () => paragraph().querySelector('.fb-tw-live');
 
   const flush = (now: number) => {
@@ -81,34 +81,48 @@ describe('FbTypewriterDirective', () => {
     flush(0);
     expect(live()!.textContent).toBe('h');
     expect(paragraph().querySelectorAll('.fb-tw-char')).toHaveLength(1);
+  });
 
+  test(`retires the live layer and un-hides the ghost at completion`, async () => {
+    stubAnimation();
+    fixture = MockRender(TwHostComponent);
+    await Promise.resolve();
+    flush(0);
     flush(Number.MAX_SAFE_INTEGER);
-    expect(live()!.textContent).toBe('hello');
-    expect(paragraph().querySelectorAll('.fb-tw-char')).toHaveLength(5);
+    // Completion swaps to the rest state: the fragmented live layer (and its
+    // per-char spans) is gone, the ghost's single run becomes the visible
+    // text — no fragmented width drift, no spurious ellipsis.
+    expect(live()).toBeNull();
+    expect(paragraph().querySelectorAll('.fb-tw-char')).toHaveLength(0);
     expect(ghost()!.textContent).toBe('hello');
+    expect(ghost()!.style.visibility).toBe('visible');
   });
 
   test(`restarts on foreign rewrites`, async () => {
     stubAnimation();
     render();
     // Angular fills the interpolation after the directive initialises; the
-    // observer restructures into ghost + live layers, then typing completes.
+    // observer restructures into ghost + live layers, then typing completes
+    // and the live layer is retired.
     await Promise.resolve();
     flush(Number.MAX_SAFE_INTEGER);
-    expect(live()!.textContent).toBe('hello');
+    expect(live()).toBeNull();
 
     const host = fixture.componentInstance as unknown as { text: WritableSignal<string> };
     host.text.set('world');
     fixture.detectChanges();
     // MutationObserver delivers its records as a microtask.
     await Promise.resolve();
-    // The ghost reservation follows the rewrite; the live layer restarts.
+    // The rewrite restores the live layer and re-hides the ghost; the ghost
+    // reservation follows the rewrite.
     expect(ghost()!.textContent).toBe('world');
+    expect(ghost()!.style.visibility).toBe('hidden');
     expect(live()!.textContent).toBe('');
     flush(0);
     expect(live()!.textContent).toBe('w');
     flush(Number.MAX_SAFE_INTEGER);
-    expect(live()!.textContent).toBe('world');
+    expect(live()).toBeNull();
+    expect(ghost()!.style.visibility).toBe('visible');
   });
 
   test(`mixed-content hosts keep the in-place fallback`, async () => {

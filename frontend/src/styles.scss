@@ -140,16 +140,19 @@
 }
 
 // Typewriter reveal (fbTypewriter directive). Pure-text hosts are split into
-// a hidden ghost that reserves the final text size in-flow and an absolutely
+// a ghost that reserves the final text size in-flow and an absolutely
 // positioned live layer typing per-character spans over it. The host becomes
 // position: relative so the live layer can overlay its content box; the
 // directive copies the host's padding onto the live layer inline so both text
-// boxes align and wrap identically.
+// boxes align and wrap identically. At completion the directive retires the
+// live layer and un-hides the ghost inline, so the single run becomes the
+// visible text — the fragmented spans' width drift dies with the layer.
 .fb-tw-host {
   position: relative;
 }
 
-// Reserves layout (in-flow) but stays invisible — and out of innerText.
+// Reserves layout (in-flow) but stays invisible while typing — and out of
+// innerText — until the directive un-hides it at completion.
 .fb-tw-ghost {
   visibility: hidden;
 }

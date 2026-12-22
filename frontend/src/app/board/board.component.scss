@@ -92,10 +92,16 @@
     // ghost's text width — decoupling the absolutely-positioned live layer
     // from the button's available width, and a long title hard-clips at the
     // button edge with no ellipsis. Blockify the host to the button's content
-    // box so the live layer clips at the true row width.
+    // box so the live layer clips at the true row width. After typing the
+    // ghost's single run is the visible text and lives in the host's line
+    // boxes — the button's own `.title` ellipsis can't reach text inside a
+    // block-level child — so the host carries the treatment itself (nowrap is
+    // inherited from the button).
     .fb-tw-host {
       display: block;
       inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   }
 
