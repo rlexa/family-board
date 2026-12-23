@@ -367,18 +367,26 @@ describe('BoardComponent', () => {
       expect(head.nativeElement.getAttribute('aria-expanded')).toBe('true');
     });
 
-    it(`trash click never expands the tile — actions stay siblings of the head`, async () => {
-      // Native click on the trash button: it sits outside the head, so the
-      // click must not reach the head's toggle listener.
+    it(`trash click leaves the tile open — the action pair stays outside the head`, async () => {
+      // The edit/trash pair is expansion-only, so open the row first, then
+      // native-click the trash button: it sits outside the head, so the click
+      // must not reach the head's toggle listener and leaves the tile open.
+      clickHead();
+      fixture.detectChanges();
       fixture.debugElement.query(By.css('.col-today .occ-trash')).nativeElement.click();
       fixture.detectChanges();
-      expect(fixture.debugElement.query(By.css('.col-today .occ.expanded'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('.col-today .occ.expanded'))).toBeTruthy();
     });
   });
 
   describe(`delete item `, () => {
-    const clickTrash = () =>
+    // The edit/trash pair is expansion-only — open the today row first so the
+    // trash button exists, then click it.
+    const clickTrash = () => {
+      fixture.debugElement.query(By.css('.col-today .task-head')).triggerEventHandler('click', {});
+      fixture.detectChanges();
       fixture.debugElement.query(By.css('button[data-testId="occ-button-delete"]')).triggerEventHandler('click', {});
+    };
 
     it(`opens the confirmation modal on trash click`, () => {
       clickTrash();
@@ -424,11 +432,13 @@ describe('BoardComponent', () => {
         .queryAll(By.css(`${selector} button`))
         .map((button) => button.nativeElement.getAttribute('data-testId'));
 
-    it(`today rows carry the edit button left of the trash`, () => {
+    it(`today rows carry the edit button left of the trash once expanded`, () => {
+      fixture.debugElement.query(By.css('.col-today .task-head')).triggerEventHandler('click', {});
+      fixture.detectChanges();
       expect(buttonIds('.col-today .occ')).toEqual([null, 'occ-button-edit', 'occ-button-delete']);
     });
 
-    it(`Aufgabe rows carry the edit button left of the trash, right of the chevrons`, async () => {
+    it(`Aufgabe rows carry the edit button left of the trash, right of the chevrons, once expanded`, async () => {
       await MockBuilder(BoardComponent)
         .mock(Store, {
           activeItems: computed(() => [todo]),
@@ -443,6 +453,8 @@ describe('BoardComponent', () => {
         })
         .mock(SyncService);
       fixture = mockRenderWithSignalInputs(BoardComponent, {});
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('.col-tasks .task-head')).triggerEventHandler('click', {});
       fixture.detectChanges();
       expect(buttonIds('.col-tasks .occ')).toEqual([
         'occ-check',
@@ -469,6 +481,9 @@ describe('BoardComponent', () => {
         })
         .mock(SyncService);
       fixture = mockRenderWithSignalInputs(BoardComponent, {});
+      fixture.detectChanges();
+      // Open the today row first — the edit button is expansion-only.
+      fixture.debugElement.query(By.css('.col-today .task-head')).triggerEventHandler('click', {});
       fixture.detectChanges();
       fixture.debugElement.query(By.css('button[data-testId="occ-button-edit"]')).triggerEventHandler('click', {});
       fixture.detectChanges();

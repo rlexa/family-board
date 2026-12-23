@@ -35,48 +35,38 @@ exports[`BoardComponent > renders 1`] = `
             class="fb-list-v col-today fb-marg-b-md"
           >
             <div
-              class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
+              class="occ fb-list-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
             >
-              <span
-                class="time"
-                fbtypewriter=""
+              <div
+                class="occ-content fb-list-v fb-grow"
               >
-                01:00 PM
-              </span>
-              <span
-                class="fb-dot"
-                style="background: rgb(75, 85, 99);"
-              />
-              <button
-                aria-expanded="false"
-                aria-label="Eintrag aufklappen/zuklappen"
-                class="task-head fb-bar-h fb-grow fb-gap-sm"
-              >
-                <span
-                  class="title"
-                  fbtypewriter=""
+                <div
+                  class="occ-bar fb-bar-h fb-gap-md"
                 >
-                  nam1
-                </span>
-              </button>
-              <button
-                aria-label="Eintrag bearbeiten"
-                class="occ-edit"
-                data-testid="occ-button-edit"
-              >
-                <svg
-                  lucidePen=""
-                />
-              </button>
-              <button
-                aria-label="Eintrag löschen"
-                class="occ-trash"
-                data-testid="occ-button-delete"
-              >
-                <svg
-                  lucideTrash=""
-                />
-              </button>
+                  <span
+                    class="time"
+                    fbtypewriter=""
+                  >
+                    01:00 PM
+                  </span>
+                  <span
+                    class="fb-dot"
+                    style="background: rgb(75, 85, 99);"
+                  />
+                  <button
+                    aria-expanded="false"
+                    aria-label="Eintrag aufklappen/zuklappen"
+                    class="task-head fb-bar-h fb-grow fb-gap-sm"
+                  >
+                    <span
+                      class="title"
+                      fbtypewriter=""
+                    >
+                      nam1
+                    </span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
           <div

@@ -45,6 +45,23 @@ Then('the "{column}" row "{title}" has no move buttons', async ({ boardPage }, c
   await expect(boardPage.moveDownButton(asColumn(column), title)).toHaveCount(0);
 });
 
+/** Edit/delete affordances are expansion-only — absent while the row is closed. */
+Then('the "{column}" row "{title}" has no edit button', async ({ boardPage }, column, title) => {
+  await expect(boardPage.editButton(asColumn(column), title)).toHaveCount(0);
+});
+
+Then('the "{column}" row "{title}" shows the edit button', async ({ boardPage }, column, title) => {
+  await expect(boardPage.editButton(asColumn(column), title)).toHaveCount(1);
+});
+
+Then('the "{column}" row "{title}" has no delete button', async ({ boardPage }, column, title) => {
+  await expect(boardPage.deleteButton(asColumn(column), title)).toHaveCount(0);
+});
+
+Then('the "{column}" row "{title}" shows the delete button', async ({ boardPage }, column, title) => {
+  await expect(boardPage.deleteButton(asColumn(column), title)).toHaveCount(1);
+});
+
 /** Rows within a column, ordered by their rendered titles. */
 Then('the "{column}" column lists the items in the order: {titles}', async ({ boardPage }, column, titles) => {
   const ordered = titles

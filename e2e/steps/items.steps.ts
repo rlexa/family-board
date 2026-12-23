@@ -22,8 +22,10 @@ When('I open the new-item dialog', async ({ boardPage, editItemPage }) => {
   await expect(editItemPage.heading).toBeVisible();
 });
 
-/** Opens the edit dialog for a row item; the form arrives pre-filled. */
+/** Opens the edit dialog for a row item; the form arrives pre-filled.
+ * The edit button is expansion-only, so the row is opened first. */
 When('I edit the "{title}" item in the "{column}" column', async ({ boardPage, editItemPage }, title, column) => {
+  await boardPage.expandButton(asColumn(column), title).click();
   await boardPage.editButton(asColumn(column), title).click();
   await expect(editItemPage.heading).toBeVisible();
 });
@@ -135,6 +137,8 @@ Then('the item "{title}" is not marked completed', async ({ page }, title) => {
 });
 
 When('I delete "{title}" from the "{column}" column', async ({ boardPage }, title, column) => {
+  // The delete button is expansion-only — open the row first.
+  await boardPage.expandButton(asColumn(column), title).click();
   await boardPage.deleteButton(asColumn(column), title).click();
 });
 

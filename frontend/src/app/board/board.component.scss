@@ -15,8 +15,9 @@
 }
 
 // Stacked mode below the shared narrow breakpoint: the two columns become one
-// track. The row chrome (check, avatar, chevrons, edit, trash) needs ~380px
-// per column, so side-by-side only stays legible well above the old 700px.
+// track. The row chrome (check, avatar, chevrons — edit/trash are expansion-only
+// and join the actions grid when the tile is open) needs ~380px per column, so
+// side-by-side only stays legible well above the old 700px.
 @media (max-width: breakpoints.$fb-bp-narrow) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
@@ -40,12 +41,18 @@
   border-radius: var(--fb-radius-s);
 
   // Tile height floor and expansion baseline. Every row type renders at
-  // ~3.7rem at rest (2px borders + 0.5rem pads + the 45px glance-size action
+  // ~3.7rem at rest (2px borders + 0.5rem pads + the 45px glance-size button
   // row); expansion floors the tile at 1.5× the 3rem baseline — above the
   // collapsed render — so the grow is visible for any entry regardless of
   // its content.
   --occ-min-h: 3rem;
   min-height: var(--occ-min-h);
+
+  // The tile is a horizontal split: content column left, actions grid right.
+  // Both anchor at the top so the title bar and the first action row share
+  // the tile's top edge even when sub-steps or stacked action rows grow the
+  // tile downwards.
+  align-items: flex-start;
 
   .time {
     color: var(--fb-clr-text-muted);
@@ -76,7 +83,9 @@
   // Expanded tile: floors at 1.5× the collapsed min-height and switches the
   // title off its ellipsis — the title wraps to multiple lines instead of
   // clipping, so a long title grows the tile over several lines. Aufgaben
-  // additionally reveal their sub-point list (template-gated).
+  // additionally reveal their sub-point list (template-gated). The base
+  // align-items: flex-start on .occ keeps content and actions top-anchored
+  // against each other as the tile grows downwards.
   &.expanded {
     min-height: calc(var(--occ-min-h) * 1.5);
 
@@ -146,11 +155,14 @@
     }
   }
 
-  // One-step move chevrons on Aufgabe rows — matching the check and trash
-  // buttons. Touch hit area: quadratic at the glance step, glyph centred
-  // inside. Visible rest border in the neutral border colour, strengthened on
-  // hover/focus — same border language as the tiles and member chips. The
-  // bucket edge (no neighbour that way) stays dimmed.
+  // One-step move chevrons on Aufgabe rows — always in the right-hand
+  // actions grid: the chevron pair sits there when the tile is collapsed,
+  // and edit + trash join below it when expanded.
+  // Matching the check and trash buttons. Touch hit area: quadratic at the
+  // glance step, glyph centred inside. Visible rest border in the neutral
+  // border colour, strengthened on hover/focus — same border language as the
+  // tiles and member chips. The bucket edge (no neighbour that way) stays
+  // dimmed.
   .occ-move {
     display: inline-flex;
     align-items: center;
@@ -224,7 +236,20 @@
   }
 }
 
-// Edit affordance at the right end of each row — opens the edit dialog for
+// Right-hand actions area of each tile: a repeating 2-column grid so every
+// icon button aligns across tiles. Buttons flow two per row — collapsed
+// Aufgabe tiles show just the chevron pair, expansion adds the edit + trash
+// pair below it; expanded Termin tiles show the edit + trash pair alone.
+// Tracks are pinned to the glance button size so the columns line up even
+// where a tile renders a single pair; the row gap comes from the `fb-gap-sm`
+// utility in the template (gap applies to grid too).
+.occ-actions {
+  display: grid;
+  grid-template-columns: repeat(2, var(--fb-size-glance));
+  flex-shrink: 0;
+}
+
+// Edit affordance inside the expansion-only pair — opens the edit dialog for
 // the whole entry (recurring series included). Same touch language as trash
 // and move: quadratic hit area at the glance step, glyph centred inside,
 // visible rest border strengthened on hover/focus.

@@ -99,6 +99,17 @@ Feature: Board layout
     And I filter the board by the member "Anna"
     Then the "aufgaben" row "Milch kaufen" has no move buttons
 
+  Scenario: Row edit/delete actions appear only when the row is expanded
+    Given a board with:
+      | title        |
+      | Milch kaufen |
+    When I open the board
+    Then the "aufgaben" row "Milch kaufen" has no edit button
+    And the "aufgaben" row "Milch kaufen" has no delete button
+    When I click the title of the Aufgabe "Milch kaufen"
+    Then the "aufgaben" row "Milch kaufen" shows the edit button
+    And the "aufgaben" row "Milch kaufen" shows the delete button
+
   Scenario: Clicking the title of a plain event expands the tile, a second click collapses it
     Given a board with:
       | title     | due_at                  | type  |
