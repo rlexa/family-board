@@ -138,15 +138,16 @@
     font-weight: 600;
   }
 
-  // Expanded sub-point list under the title row: indented, smaller type,
-  // each point with its own checkbox toggle.
+  // Expanded sub-point list under the title row: indented, each point with
+  // its own checkbox toggle; the type stays at body size but muted so the
+  // points read as metadata under the title.
   .substeps {
     margin: 0;
     padding: var(--fb-space-sm) var(--fb-space-md) var(--fb-space-sm) var(--fb-space-xl);
 
     .substep-title {
       color: var(--fb-clr-text-muted);
-      font-size: var(--fb-size-s);
+      font-size: var(--fb-size-m);
 
       &.done {
         color: var(--fb-clr-text-dim);
@@ -158,7 +159,7 @@
   // One-step move chevrons on Aufgabe rows — always in the right-hand
   // actions grid: the chevron pair sits there when the tile is collapsed,
   // and edit + trash join below it when expanded.
-  // Matching the check and trash buttons. Touch hit area: quadratic at the
+  // Matching the edit and trash buttons. Touch hit area: quadratic at the
   // glance step, glyph centred inside. Visible rest border in the neutral
   // border colour, strengthened on hover/focus — same border language as the
   // tiles and member chips. The bucket edge (no neighbour that way) stays
@@ -221,19 +222,12 @@
 
 // Aufgabe-tile variant of the toggle: the sub-point list keeps its compact
 // borderless glyph toggles, so the finger-sized quadratic hit area (glance
-// step, glyph centred inside) and the visible rest border (strengthened on
-// hover/focus, like the move and trash buttons) apply only to the check
-// sitting in the tile bar.
+// step, glyph centred inside) applies only to the check sitting in the tile
+// bar — borderless like the base toggle, the glyph alone marks the target.
 .occ-bar .occ-check {
   justify-content: center;
   inline-size: var(--fb-size-glance);
   block-size: var(--fb-size-glance);
-  border: var(--fb-border-w) solid var(--fb-clr-border);
-
-  &:hover,
-  &:focus {
-    border-color: var(--fb-clr-border-strong);
-  }
 }
 
 // Right-hand actions area of each tile: a repeating 2-column grid so every

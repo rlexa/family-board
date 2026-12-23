@@ -187,9 +187,9 @@
                       (click)="toggleSubstep(substep)"
                     >
                       @if (substep.done) {
-                        <svg lucideSquareCheck [size]="20"></svg>
+                        <svg lucideSquareCheck [size]="24"></svg>
                       } @else {
-                        <svg lucideSquare [size]="20"></svg>
+                        <svg lucideSquare [size]="24"></svg>
                       }
                     </button>
                     <span class="substep-title" [class.done]="!!substep.done" fbTypewriter>{{ substep.title }}</span>
