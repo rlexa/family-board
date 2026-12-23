@@ -53,7 +53,7 @@
                   aria-label="{{ labels.deleteItem }}"
                   (click)="requestDelete(row.occurrence.item)"
                 >
-                  <svg lucideTrash [size]="20"></svg>
+                  <svg lucideTrash [size]="24"></svg>
                 </button>
               </div>
             }
@@ -90,7 +90,7 @@
                 aria-label="{{ labels.deleteItem }}"
                 (click)="requestDelete(row.occurrence.item)"
               >
-                <svg lucideTrash [size]="20"></svg>
+                <svg lucideTrash [size]="24"></svg>
               </button>
             </div>
           }
@@ -111,9 +111,9 @@
                 (click)="toggleComplete(row.item)"
               >
                 @if (row.item.completed_at) {
-                  <svg lucideSquareCheck [size]="28"></svg>
+                  <svg lucideSquareCheck [size]="30"></svg>
                 } @else {
-                  <svg lucideSquare [size]="28"></svg>
+                  <svg lucideSquare [size]="30"></svg>
                 }
               </button>
             }
@@ -145,7 +145,7 @@
                 [disabled]="!row.canUp"
                 (click)="moveTask(row, 'up')"
               >
-                <svg lucideChevronUp [size]="20"></svg>
+                <svg lucideChevronUp [size]="24"></svg>
               </button>
               <button
                 class="occ-move"
@@ -154,7 +154,7 @@
                 [disabled]="!row.canDown"
                 (click)="moveTask(row, 'down')"
               >
-                <svg lucideChevronDown [size]="20"></svg>
+                <svg lucideChevronDown [size]="24"></svg>
               </button>
             }
             <button
@@ -163,7 +163,7 @@
               aria-label="{{ labels.deleteItem }}"
               (click)="requestDelete(row.item)"
             >
-              <svg lucideTrash [size]="20"></svg>
+              <svg lucideTrash [size]="24"></svg>
             </button>
           </div>
           @if (row.expanded && row.substeps.length) {

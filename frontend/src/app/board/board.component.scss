@@ -34,10 +34,11 @@
   border: var(--fb-border-w) dashed var(--fb-clr-border);
   border-radius: var(--fb-radius-s);
 
-  // Collapsed tile floor: every row type renders at ~3rem at rest (2px
-  // borders + 0.5rem pads + the 28px glyph row). Expansion floors the tile
-  // at 1.5× this baseline, so the grow is visible for any entry regardless
-  // of its content.
+  // Tile height floor and expansion baseline. Every row type renders at
+  // ~3.7rem at rest (2px borders + 0.5rem pads + the 45px glance-size action
+  // row); expansion floors the tile at 1.5× the 3rem baseline — above the
+  // collapsed render — so the grow is visible for any entry regardless of
+  // its content.
   --occ-min-h: 3rem;
   min-height: var(--occ-min-h);
 
@@ -82,7 +83,9 @@
   // The title(+counter) segment grows to fill the row (right-aligning the
   // move and trash actions) and is the expand/collapse toggle for every row
   // tile — the whole segment is the clickable hit area, so the counter is
-  // clickable too. Button reset so it reads as text. Its automatic
+  // clickable too. Its block size is floored at the glance step, so the band
+  // around the title is finger-tappable rather than just the text line.
+  // Button reset so it reads as text. Its automatic
   // minimum size would otherwise be its min-content — and the typewriter
   // ghost reserves the full title width in-flow — so a long title balloons
   // the segment past the row, overflowing it and squeezing the avatar/actions
@@ -96,6 +99,7 @@
   // width — no separate host rule is needed.
   .task-head {
     min-width: 0;
+    min-block-size: var(--fb-size-glance);
     text-align: start;
     background: transparent;
     border: none;
@@ -137,19 +141,25 @@
     }
   }
 
-  // One-step move chevrons on Aufgabe rows — borderless like the check and
-  // trash buttons, quiet at rest, brightening to full text on hover/focus.
-  // The bucket edge (no neighbour that way) stays dimmed.
+  // One-step move chevrons on Aufgabe rows — matching the check and trash
+  // buttons. Touch hit area: quadratic at the glance step, glyph centred
+  // inside. Visible rest border in the neutral border colour, strengthened on
+  // hover/focus — same border language as the tiles and member chips. The
+  // bucket edge (no neighbour that way) stays dimmed.
   .occ-move {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    inline-size: var(--fb-size-glance);
+    block-size: var(--fb-size-glance);
     padding: 0;
     background: transparent;
-    border: none;
+    border: var(--fb-border-w) solid var(--fb-clr-border);
     color: var(--fb-clr-text-muted);
 
     &:hover,
     &:focus {
+      border-color: var(--fb-clr-border-strong);
       color: var(--fb-clr-text);
     }
 
@@ -192,18 +202,41 @@
   }
 }
 
-// Trash affordance at the right end of each row — quiet at rest, brightens
-// to full text on hover; opens the delete confirmation.
-.occ-trash {
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  background: transparent;
-  border: none;
-  color: var(--fb-clr-text-dim);
+// Aufgabe-tile variant of the toggle: the sub-point list keeps its compact
+// borderless glyph toggles, so the finger-sized quadratic hit area (glance
+// step, glyph centred inside) and the visible rest border (strengthened on
+// hover/focus, like the move and trash buttons) apply only to the check
+// sitting in the tile bar.
+.occ-bar .occ-check {
+  justify-content: center;
+  inline-size: var(--fb-size-glance);
+  block-size: var(--fb-size-glance);
+  border: var(--fb-border-w) solid var(--fb-clr-border);
 
   &:hover,
   &:focus {
+    border-color: var(--fb-clr-border-strong);
+  }
+}
+
+// Trash affordance at the right end of each row — opens the delete
+// confirmation. Touch hit area: quadratic at the glance step, glyph centred
+// inside. Visible rest border in the neutral border colour, strengthened on
+// hover/focus; the glyph brightens to full text alongside.
+.occ-trash {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--fb-size-glance);
+  block-size: var(--fb-size-glance);
+  padding: 0;
+  background: transparent;
+  border: var(--fb-border-w) solid var(--fb-clr-border);
+  color: var(--fb-clr-text-muted);
+
+  &:hover,
+  &:focus {
+    border-color: var(--fb-clr-border-strong);
     color: var(--fb-clr-text);
   }
 }
