@@ -1,4 +1,5 @@
 // Global styles entry. Partials live in src/styles/.
+@use 'styles/breakpoints';
 @use 'styles/tokens';
 @use 'styles/base';
 @use 'styles/layout';
@@ -15,9 +16,11 @@
   font-family: var(--fb-font-mono);
 }
 
-// Left nav rail — same surface treatment as the topbar, vertical instead of
+// Nav rail — same surface treatment as the topbar, vertical instead of
 // horizontal. Icon buttons switch the main view (dashboard / members). The
 // rail scrolls when it outgrows the viewport, with the scrollbar hidden.
+// Below the narrow breakpoint it flips into a horizontal second header bar
+// under the topbar (see app.component.scss, where the content row stacks).
 .fb-sidenav {
   @extend %bar-v;
   gap: var(--fb-space-s);
@@ -30,6 +33,15 @@
 
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+@media (max-width: breakpoints.$fb-bp-narrow) {
+  .fb-sidenav {
+    flex-direction: row;
+    flex-shrink: 0;
+    border-right: none;
+    border-bottom: var(--fb-border-w) solid var(--fb-clr-border);
   }
 }
 

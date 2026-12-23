@@ -18,6 +18,7 @@ frontend/src/
     _tokens.scss           # CSS custom properties (colors, spacing, radii)
     _base.scss             # element defaults (reset, body, button, main)
     _layout.scss           # declarative layout utility classes
+    _breakpoints.scss      # shared responsive breakpoints (SCSS variables)
   app/…/*.component.scss   # per-component styles via styleUrl
 ```
 

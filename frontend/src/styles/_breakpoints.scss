@@ -1,0 +1,9 @@
+// Shared responsive breakpoints as SCSS variables. Pure variables, no CSS
+// output, so styles.scss and component styles can @use them without pulling
+// theme/utility CSS into their own bundles.
+//
+// $fb-bp-narrow: below this width the layout switches to stacked mode — the
+// board's entry columns stack vertically and the sidenav rail becomes a
+// horizontal second header bar under the topbar. One variable feeds both the
+// board grid and the app shell so the switch stays coherent.
+$fb-bp-narrow: 900px;

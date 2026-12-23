@@ -1,6 +1,8 @@
 // App shell: the host is a fixed full-viewport column — topbar and content row
 // fill it exactly, so the page itself never scrolls. Scrolling happens inside
 // the row: main scrolls, the sidenav scrolls too (scrollbar hidden).
+@use '../styles/breakpoints';
+
 :host {
   display: flex;
   flex-direction: column;
@@ -12,6 +14,15 @@
 // whole page into scroll.
 .content-row {
   min-height: 0;
+}
+
+// Below the narrow breakpoint the row stacks: the sidenav turns into a
+// horizontal second header bar above main (styles.scss flips its direction and
+// border to match), and the board columns stack underneath it.
+@media (max-width: breakpoints.$fb-bp-narrow) {
+  .content-row {
+    flex-direction: column;
+  }
 }
 
 // Night idle view: the wall clock. Like the slideshow sibling it fills the

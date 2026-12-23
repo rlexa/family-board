@@ -1,3 +1,5 @@
+@use '../../styles/breakpoints';
+
 .columns {
   display: grid;
   // minmax(0, 1fr): plain 1fr tracks take their auto min (min-content), so a
@@ -12,7 +14,10 @@
   gap: 1.5rem;
 }
 
-@media (max-width: 700px) {
+// Stacked mode below the shared narrow breakpoint: the two columns become one
+// track. The row chrome (check, avatar, chevrons, edit, trash) needs ~380px
+// per column, so side-by-side only stays legible well above the old 700px.
+@media (max-width: breakpoints.$fb-bp-narrow) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
   }
