@@ -159,7 +159,18 @@
 
 .fb-tw-live {
   position: absolute;
-  inset: 0;
+  // Span the host's width (so inline wrapping matches the dry-run measure)
+  // but centre the typed box on the host's vertical midpoint instead of
+  // stretching it with `inset: 0`. The fragmented-height reservation can make
+  // the host taller than the typed text while the settled ghost — centred by
+  // the row's cross-axis alignment — sits at the midpoint; top-anchored live
+  // text would ride above that and jump down at completion. Centring the box
+  // (not the line via flex) keeps the per-char spans as inline content, so
+  // wrapping and the dry-run `scrollHeight` stay identical to the real layout.
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
   // Mirrors the host's own overflow treatment (e.g. the ellipsed .title);
   // the ghost's reserved box means nothing legitimately overflows.
   overflow: hidden;

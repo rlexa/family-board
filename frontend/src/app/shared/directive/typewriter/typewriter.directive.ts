@@ -3,11 +3,6 @@ import { Directive, ElementRef, OnDestroy, OnInit, inject } from '@angular/core'
 /** Typing pace in milliseconds per character — stays under E2E retry budgets. */
 const CHAR_MS = 25;
 
-/** Extra slack (px) on the fragmented-height reservation. The measured
- * `scrollHeight` already includes the fragmentation drift, so this only
- * guards against sub-pixel rounding at the reservation edge. */
-const FRAG_PAD = 2;
-
 /**
  * Alien-console typewriter reveal.
  *
@@ -182,10 +177,18 @@ export class FbTypewriterDirective implements OnInit, OnDestroy {
    * per-character spans accumulate subpixel width at every inline-box boundary,
    * making the fragmented text marginally wider than the single run. Near a wrap
    * boundary that extra width can push the fragmented text onto one more line
-   * than the ghost reserved, and the live layer's `overflow: hidden` then clips
-   * the tail. Dry-run the full text fragmentarily to read its true wrapped
-   * height and grow the host's `min-height` to cover it, so the reservation
-   * always matches the live layer's real layout.
+   * than the ghost reserved, and a clipping host would then cut the tail.
+   * Dry-run the full text fragmentarily to read its true wrapped height and grow
+   * the host's `min-height` to cover it, so the reservation always matches the
+   * live layer's real layout.
+   *
+   * The reservation is sized to exactly the measured height — no extra slack.
+   * Surrounding rows floor their content at their own min-height, so a reserved
+   * height that overshoots that floor (e.g. measured + a pad) grows the row past
+   * its settled size; the centred typed text then rides lower than the settled
+   * text and jumps at completion. Sizing to the measurement keeps the reservation
+   * within the row's natural floor whenever the measurement already fits it, so
+   * the row never grows mid-typing and the text stays put.
    */
   private reserveFragmentedHeight(full: string) {
     const host = this.element;
@@ -199,10 +202,9 @@ export class FbTypewriterDirective implements OnInit, OnDestroy {
     live.textContent = '';
     // scrollHeight and clientHeight both include padding, so the comparison is
     // consistent. Reserve only when the fragmented layout genuinely needs more
-    // height than the ghost reserves — single-line hosts keep their size. The
-    // pad guards sub-pixel rounding at the reservation edge.
+    // height than the ghost reserves — single-line hosts keep their size.
     if (measured > host.clientHeight) {
-      host.style.minHeight = `${measured + FRAG_PAD}px`;
+      host.style.minHeight = `${measured}px`;
     }
   }
 
