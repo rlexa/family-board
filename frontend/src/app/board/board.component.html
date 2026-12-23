@@ -16,48 +16,49 @@
 
   <div class="columns">
     <div class="fb-list-v col-terms">
-      <h2 fbTypewriter>{{ labels.schedule.termine }}</h2>
       @if (nothingScheduled()) {
         <p class="empty" fbTypewriter>{{ labels.schedule.nothingScheduled }}</p>
       } @else {
-        <div class="fb-list-v col-today fb-marg-b-md">
-          @for (row of today(); track row.key) {
-            <div
-              class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
-              [class.done]="!!row.occurrence.item.completed_at"
-              [class.expanded]="row.expanded"
-            >
-              @if (row.time) {
-                <span class="time" fbTypewriter>{{ row.time }}</span>
-              }
-              @if (row.memberAvatar) {
-                <span
-                  class="occ-avatar"
-                  [style.background]="row.memberColor"
-                  [style.--fb-avatar-mask]="row.memberAvatar | fbAvatarMask"
-                ></span>
-              } @else {
-                <span class="fb-dot" [style.background]="row.memberColor"></span>
-              }
-              <button
-                class="task-head fb-bar-h fb-grow fb-gap-sm"
-                [attr.aria-expanded]="row.expanded"
-                aria-label="{{ labels.expandTile }}"
-                (click)="toggleExpanded(row.key)"
+        @if (today().length) {
+          <div class="fb-list-v col-today fb-marg-b-md">
+            @for (row of today(); track row.key) {
+              <div
+                class="occ fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md fb-marg-b-s"
+                [class.done]="!!row.occurrence.item.completed_at"
+                [class.expanded]="row.expanded"
               >
-                <span class="title" fbTypewriter>{{ row.occurrence.item.title }}</span>
-              </button>
-              <button
-                class="occ-trash"
-                data-testId="occ-button-delete"
-                aria-label="{{ labels.deleteItem }}"
-                (click)="requestDelete(row.occurrence.item)"
-              >
-                <svg lucideTrash [size]="20"></svg>
-              </button>
-            </div>
-          }
-        </div>
+                @if (row.time) {
+                  <span class="time" fbTypewriter>{{ row.time }}</span>
+                }
+                @if (row.memberAvatar) {
+                  <span
+                    class="occ-avatar"
+                    [style.background]="row.memberColor"
+                    [style.--fb-avatar-mask]="row.memberAvatar | fbAvatarMask"
+                  ></span>
+                } @else {
+                  <span class="fb-dot" [style.background]="row.memberColor"></span>
+                }
+                <button
+                  class="task-head fb-bar-h fb-grow fb-gap-sm"
+                  [attr.aria-expanded]="row.expanded"
+                  aria-label="{{ labels.expandTile }}"
+                  (click)="toggleExpanded(row.key)"
+                >
+                  <span class="title" fbTypewriter>{{ row.occurrence.item.title }}</span>
+                </button>
+                <button
+                  class="occ-trash"
+                  data-testId="occ-button-delete"
+                  aria-label="{{ labels.deleteItem }}"
+                  (click)="requestDelete(row.occurrence.item)"
+                >
+                  <svg lucideTrash [size]="20"></svg>
+                </button>
+              </div>
+            }
+          </div>
+        }
         <div class="fb-list-v col-upcoming">
           @for (row of upcoming(); track row.key) {
             <div
@@ -98,7 +99,6 @@
     </div>
 
     <div class="fb-list-v col-tasks">
-      <h2 fbTypewriter>{{ labels.schedule.aufgaben }}</h2>
       @for (row of aufgaben(); track row.key) {
         <div class="occ fb-list-v fb-marg-b-s" [class.done]="!!row.item.completed_at" [class.expanded]="row.expanded">
           <div class="occ-bar fb-bar-h fb-gap-md fb-pad-t-sm fb-pad-b-sm fb-pad-l-md fb-pad-r-md">

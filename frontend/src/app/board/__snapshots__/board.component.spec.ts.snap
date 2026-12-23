@@ -31,11 +31,6 @@ exports[`BoardComponent > renders 1`] = `
         <div
           class="fb-list-v col-terms"
         >
-          <h2
-            fbtypewriter=""
-          >
-            Termine
-          </h2>
           <div
             class="fb-list-v col-today fb-marg-b-md"
           >
@@ -83,11 +78,6 @@ exports[`BoardComponent > renders 1`] = `
         <div
           class="fb-list-v col-tasks"
         >
-          <h2
-            fbtypewriter=""
-          >
-            Aufgaben
-          </h2>
           <p
             class="empty"
             fbtypewriter=""

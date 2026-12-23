@@ -7,10 +7,8 @@ export const board = {
   moveDown: 'Nach unten',
   moveUp: 'Nach oben',
   schedule: {
-    aufgaben: 'Aufgaben',
     nothingOpen: 'Nichts Offenes.',
     nothingScheduled: 'Nichts geplant.',
-    termine: 'Termine',
   },
   toggleComplete: 'Erledigt umschalten',
   toggleSubstep: 'Teilschritt umschalten',
