@@ -27,6 +27,26 @@ describe('EditItemComponent', () => {
 
   it(`renders`, () => expect(fixture).toMatchSnapshot());
 
+  it(`create dialog focuses the title input`, () => {
+    expect(document.activeElement).toBe(fixture.debugElement.query(By.css('input')).nativeElement);
+  });
+
+  /** A stored todo — the edit-mode fixture. */
+  const existing = {
+    completed_at: null,
+    created_at: '2000-01-01T00:00:00.000Z',
+    deleted: 0,
+    due_at: null,
+    id: 'i1',
+    notes: '',
+    person_id: null,
+    priority: 0,
+    recurrence: null,
+    title: 'Umzug planen',
+    type: 'todo',
+    updated_at: '2000-01-01T00:00:00.000Z',
+  } satisfies ItemDto;
+
   describe(`type invariant `, () => {
     /** The type select is the first select in the form. */
     const setType = async (value: 'event' | 'todo') => {
@@ -65,6 +85,79 @@ describe('EditItemComponent', () => {
         'item.upsert',
         expect.objectContaining({ due_at: null, recurrence: null }),
       );
+    });
+  });
+
+  describe(`type lock `, () => {
+    /** The type select is the first select in the form. */
+    const typeSelect = () => fixture.debugElement.query(By.css('select'));
+
+    it(`create mode leaves the type select changeable`, () => {
+      expect(typeSelect().nativeElement.disabled).toBe(false);
+    });
+
+    it(`edit mode disables the type select — the stored classification must not change`, async () => {
+      await MockBuilder(EditItemComponent)
+        .mock(Store, {
+          members: signal([] satisfies Partial<MemberDto>[] as MemberDto[]),
+          substepsForItem: computed(() => new Map<string, SubstepDto[]>()),
+        })
+        .mock(SyncService);
+      fixture = mockRenderWithSignalInputs(EditItemComponent, { item: existing });
+      fixture.detectChanges();
+      expect(typeSelect().nativeElement.disabled).toBe(true);
+    });
+  });
+
+  describe(`dialog actions `, () => {
+    beforeEach(async () => {
+      await MockBuilder(EditItemComponent)
+        .mock(Store, {
+          members: signal([] satisfies Partial<MemberDto>[] as MemberDto[]),
+          substepsForItem: computed(() => new Map<string, SubstepDto[]>()),
+        })
+        .mock(SyncService);
+      fixture = mockRenderWithSignalInputs(EditItemComponent, { item: existing });
+      fixture.detectChanges();
+    });
+
+    it(`edit dialog offers only save and cancel — deletion stays a board action`, () => {
+      const texts = fixture.debugElement
+        .queryAll(By.css('.actions button'))
+        .map((button) => button.nativeElement.textContent.trim());
+      expect(texts).toEqual(['Speichern', 'Abbrechen']);
+    });
+  });
+
+  describe(`prefill in edit mode `, () => {
+    /** Event fixture — todo defaults would mask a missing prefill. */
+    const event = {
+      ...existing,
+      due_at: '2026-12-16T09:00:00.000Z',
+      type: 'event',
+    } satisfies ItemDto;
+
+    beforeEach(async () => {
+      await MockBuilder(EditItemComponent)
+        .mock(Store, {
+          members: signal([] satisfies Partial<MemberDto>[] as MemberDto[]),
+          substepsForItem: computed(() => new Map<string, SubstepDto[]>()),
+        })
+        .mock(SyncService);
+      fixture = mockRenderWithSignalInputs(EditItemComponent, { item: event });
+      fixture.detectChanges();
+    });
+
+    it(`prefills the stored title`, () => {
+      expect(fixture.debugElement.query(By.css('input')).nativeElement.value).toBe('Umzug planen');
+    });
+
+    it(`prefills the stored type`, () => {
+      expect(fixture.debugElement.query(By.css('select')).nativeElement.value).toBe('event');
+    });
+
+    it(`prefills the stored due date`, () => {
+      expect(fixture.debugElement.query(By.css('input[type="datetime-local"]')).nativeElement.value).not.toBe('');
     });
   });
 
@@ -125,20 +218,6 @@ describe('EditItemComponent', () => {
   });
 
   describe(`sub-points in edit mode `, () => {
-    const existing = {
-      completed_at: null,
-      created_at: '2000-01-01T00:00:00.000Z',
-      deleted: 0,
-      due_at: null,
-      id: 'i1',
-      notes: '',
-      person_id: null,
-      priority: 0,
-      recurrence: null,
-      title: 'Umzug planen',
-      type: 'todo',
-      updated_at: '2000-01-01T00:00:00.000Z',
-    } satisfies ItemDto;
     const attached: SubstepDto[] = [
       { done: 0, id: 's1', item_id: 'i1', position: 0, title: 'Kartons', updated_at: '2000-01-01T00:00:00.000Z' },
     ];

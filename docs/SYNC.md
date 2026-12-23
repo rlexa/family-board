@@ -120,9 +120,12 @@ The `RecurrenceDto` contract schema is stored as a JSON string on the item:
 ```
 
 Occurrences are expanded **client-side** (`core/recurrence.ts`) for the board
-views. Edits apply to a **single occurrence** only; series-wide editing is not
-implemented. Completing a recurring item sets `completed_at` on the base item
-(a v1 simplification — per-occurrence completion is a future upgrade).
+views. Occurrence rows render the **base item**, and the board's edit action
+enqueues `item.upsert` against it — so editing a recurring entry is
+**series-wide**: every occurrence of the series changes together. Per-occurrence
+editing is not implemented. Completing a recurring item sets `completed_at` on
+the base item (a v1 simplification — per-occurrence completion is a future
+upgrade).
 
 ## Identity
 

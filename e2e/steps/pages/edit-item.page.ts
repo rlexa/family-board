@@ -1,14 +1,17 @@
 import type { Page } from '@playwright/test';
 
 /**
- * The new-item dialog (the edit dialog is unreachable from the UI — `openEdit(null)`
- * only — so this covers creation exclusively).
+ * The item dialog — shared by creation ("Neuer Eintrag") and editing
+ * ("Eintrag bearbeiten", heading equal to the row edit button's label). In
+ * edit mode the type select is locked to the item's existing type and the
+ * dialog offers no delete action — deletion happens on the board row with
+ * confirmation.
  */
 export class EditItemPage {
   constructor(readonly page: Page) {}
 
   get heading() {
-    return this.page.getByRole('heading', { name: 'Neuer Eintrag' });
+    return this.page.getByRole('heading', { name: /Neuer Eintrag|Eintrag bearbeiten/ });
   }
 
   /** Labels wrap their controls, so accessible-label lookup reaches the inputs. */
@@ -46,6 +49,11 @@ export class EditItemPage {
   /** Drafted sub-point row inside the dialog's substep list. */
   substepRow(text: string) {
     return this.page.locator('.backdrop .substeps .substep', { hasText: text });
+  }
+
+  /** Delete button inside the dialog — must not exist anymore. */
+  deleteButton() {
+    return this.page.locator('.backdrop').getByRole('button', { name: 'Löschen' });
   }
 
   get saveButton() {

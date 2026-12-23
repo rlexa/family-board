@@ -16,10 +16,32 @@ Given('an empty board', async ({ seed }) => {
   await seed({});
 });
 
-/** Opens the new-item dialog (creation only — the edit dialog is unreachable). */
+/** Opens the item dialog — new-item (add button) or edit (row edit button). */
 When('I open the new-item dialog', async ({ boardPage, editItemPage }) => {
   await boardPage.addButton.click();
   await expect(editItemPage.heading).toBeVisible();
+});
+
+/** Opens the edit dialog for a row item; the form arrives pre-filled. */
+When('I edit the "{title}" item in the "{column}" column', async ({ boardPage, editItemPage }, title, column) => {
+  await boardPage.editButton(asColumn(column), title).click();
+  await expect(editItemPage.heading).toBeVisible();
+});
+
+/** Create-mode affordance: the title input is focused once the dialog opens. */
+Then('the title input is focused', async ({ editItemPage }) => {
+  await expect(editItemPage.titleInput()).toBeFocused();
+});
+
+/** Edit-mode invariant: the type select is locked to the item's type. */
+Then('the type select is disabled', async ({ editItemPage }) => {
+  await expect(editItemPage.typeSelect()).toBeDisabled();
+});
+
+/** Edit-mode invariant: deletion is a board action with confirmation, never
+ * offered inside the dialog. */
+Then('the dialog offers no delete button', async ({ editItemPage }) => {
+  await expect(editItemPage.deleteButton()).toHaveCount(0);
 });
 
 When('I enter the title "{title}"', async ({ editItemPage }, title) => {

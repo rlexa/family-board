@@ -60,6 +60,15 @@ exports[`BoardComponent > renders 1`] = `
                 </span>
               </button>
               <button
+                aria-label="Eintrag bearbeiten"
+                class="occ-edit"
+                data-testid="occ-button-edit"
+              >
+                <svg
+                  lucidePen=""
+                />
+              </button>
+              <button
                 aria-label="Eintrag löschen"
                 class="occ-trash"
                 data-testid="occ-button-delete"

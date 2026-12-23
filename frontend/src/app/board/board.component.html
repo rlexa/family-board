@@ -48,6 +48,14 @@
                   <span class="title" fbTypewriter>{{ row.occurrence.item.title }}</span>
                 </button>
                 <button
+                  class="occ-edit"
+                  data-testId="occ-button-edit"
+                  aria-label="{{ labels.editItem }}"
+                  (click)="openEdit(row.occurrence.item)"
+                >
+                  <svg lucidePen [size]="24"></svg>
+                </button>
+                <button
                   class="occ-trash"
                   data-testId="occ-button-delete"
                   aria-label="{{ labels.deleteItem }}"
@@ -83,6 +91,14 @@
                 (click)="toggleExpanded(row.key)"
               >
                 <span class="title" fbTypewriter>{{ row.occurrence.item.title }}</span>
+              </button>
+              <button
+                class="occ-edit"
+                data-testId="occ-button-edit"
+                aria-label="{{ labels.editItem }}"
+                (click)="openEdit(row.occurrence.item)"
+              >
+                <svg lucidePen [size]="24"></svg>
               </button>
               <button
                 class="occ-trash"
@@ -157,6 +173,14 @@
                 <svg lucideChevronDown [size]="24"></svg>
               </button>
             }
+            <button
+              class="occ-edit"
+              data-testId="occ-button-edit"
+              aria-label="{{ labels.editItem }}"
+              (click)="openEdit(row.item)"
+            >
+              <svg lucidePen [size]="24"></svg>
+            </button>
             <button
               class="occ-trash"
               data-testId="occ-button-delete"

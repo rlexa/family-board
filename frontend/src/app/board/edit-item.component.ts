@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
 import type { RecurrenceDto } from 'generated-sources/family-board/models/recurrence-dto';
@@ -42,6 +42,8 @@ export class EditItemComponent {
   readonly saved = output<void>();
   readonly cancelled = output<void>();
 
+  private readonly titleInput = viewChild<ElementRef<HTMLInputElement>>('titleInput');
+
   protected readonly labels = translations.edit;
   protected readonly title = signal('');
   protected readonly type = signal<'todo' | 'event'>('todo');
@@ -67,8 +69,12 @@ export class EditItemComponent {
   protected readonly isEvent = computed(() => this.type() === 'event');
 
   constructor() {
-    const it = this.item();
-    if (it) {
+    // Signal inputs are assigned after the constructor runs, so pre-fill must
+    // react to `item()` instead of reading it once here — otherwise edit mode
+    // would silently keep the create-mode defaults (type 'todo', empty due).
+    effect(() => {
+      const it = this.item();
+      if (!it) return;
       this.title.set(it.title);
       this.type.set(it.type);
       this.personId.set(it.person_id);
@@ -76,7 +82,13 @@ export class EditItemComponent {
       this.dueLocal.set(it.due_at ? toLocalInput(it.due_at) : '');
       const recurrence = parseRecurrence(it.recurrence);
       this.freq.set(recurrence?.freq ?? '');
-    }
+    });
+    // The dialog mounts when it opens, so focusing the title input once in
+    // create mode happens on the first render — edit mode keeps its defaults.
+    effect(() => {
+      if (this.item()) return;
+      this.titleInput()?.nativeElement.focus();
+    });
   }
 
   protected personChanged = (value: string) => this.personId.set(value || null);
@@ -137,14 +149,6 @@ export class EditItemComponent {
       return;
     }
     this.draftSubsteps.update((list) => list.filter((draft) => draft.id !== substep.id));
-  }
-
-  protected delete() {
-    const it = this.item();
-    if (!it) return;
-    this.store.markDeletedLocal(it.id);
-    this.syncService.enqueue('item.delete', { id: it.id });
-    this.saved.emit();
   }
 
   protected save() {

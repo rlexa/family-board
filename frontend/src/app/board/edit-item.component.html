@@ -4,12 +4,12 @@
 
     <label class="fb-list-v fb-gap-xs">
       <span fbTypewriter>{{ labels.fieldTitle }}</span>
-      <input required [value]="title()" (input)="title.set($any($event.target).value)" />
+      <input #titleInput required [value]="title()" (input)="title.set($any($event.target).value)" />
     </label>
 
     <label class="fb-list-v fb-gap-xs">
       <span fbTypewriter>{{ labels.fieldType }}</span>
-      <select [value]="type()" (change)="type.set($any($event.target).value)">
+      <select [value]="type()" (change)="type.set($any($event.target).value)" [disabled]="item() !== null">
         <option value="todo" fbTypewriter>{{ labels.typeTodo }}</option>
         <option value="event" fbTypewriter>{{ labels.typeEvent }}</option>
       </select>
@@ -69,9 +69,6 @@
 
     <div class="actions fb-bar-h fb-gap-sm fb-marg-t-s">
       <button type="submit" class="fb-chip active" fbTypewriter>{{ labels.action.save }}</button>
-      @if (item()) {
-        <button type="button" class="fb-chip" fbTypewriter (click)="delete()">{{ labels.action.delete }}</button>
-      }
       <button type="button" class="fb-chip" fbTypewriter (click)="cancelled.emit()">{{ labels.action.cancel }}</button>
     </div>
   </form>

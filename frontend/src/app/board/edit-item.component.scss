@@ -33,6 +33,12 @@
     font: inherit;
   }
 
+  // The type select is locked while editing an existing entry — the todo/event
+  // classification of a stored row must not change through the dialog.
+  select:disabled {
+    color: var(--fb-clr-text-dim);
+  }
+
   .substeps {
     font-size: var(--fb-size-s);
     color: var(--fb-clr-text-muted);

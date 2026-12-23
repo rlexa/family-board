@@ -56,6 +56,11 @@ export class BoardPage {
     return this.row(name, title).getByRole('button', { name: 'Eintrag löschen' });
   }
 
+  /** Edit button inside a row ("Eintrag bearbeiten"). */
+  editButton(name: ColumnName, title: string) {
+    return this.row(name, title).getByRole('button', { name: 'Eintrag bearbeiten' });
+  }
+
   /** One-step move-up chevron inside a row ("Nach oben"). */
   moveUpButton(name: ColumnName, title: string) {
     return this.row(name, title).getByRole('button', { name: 'Nach oben' });

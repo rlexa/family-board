@@ -1,5 +1,12 @@
 import { Component, ElementRef, LOCALE_ID, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { LucideChevronDown, LucideChevronUp, LucideSquare, LucideSquareCheck, LucideTrash } from '@lucide/angular';
+import {
+  LucideChevronDown,
+  LucideChevronUp,
+  LucidePen,
+  LucideSquare,
+  LucideSquareCheck,
+  LucideTrash,
+} from '@lucide/angular';
 import type { ItemDto } from 'generated-sources/family-board/models/item-dto';
 import type { SubstepDto } from 'generated-sources/family-board/models/substep-dto';
 import { translations } from '../../loca/index.js';
@@ -63,6 +70,7 @@ interface TaskRow {
     FbTypewriterDirective,
     LucideChevronDown,
     LucideChevronUp,
+    LucidePen,
     LucideSquare,
     LucideSquareCheck,
     LucideTrash,

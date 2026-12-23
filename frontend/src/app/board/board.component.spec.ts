@@ -6,8 +6,13 @@ import type { SubstepDto } from 'generated-sources/family-board/models/substep-d
 import { MockBuilder, ngMocks } from 'ng-mocks';
 import { Store } from '../core/store.js';
 import { SyncService } from '../core/sync.service.js';
-import { MockedComponentFixtureWithSignalInputs, mockRenderWithSignalInputs } from '../unit-test-util/index.js';
+import {
+  expectInstanceInputsToStrictEqual,
+  MockedComponentFixtureWithSignalInputs,
+  mockRenderWithSignalInputs,
+} from '../unit-test-util/index.js';
 import { BoardComponent } from './board.component.js';
+import { EditItemComponent } from './edit-item.component.js';
 
 describe('BoardComponent', () => {
   let fixture: MockedComponentFixtureWithSignalInputs<BoardComponent>;
@@ -406,6 +411,70 @@ describe('BoardComponent', () => {
       expect(fixture.debugElement.query(By.css('[data-testId="occ-delete-confirm"]'))).toBeNull();
       expect(ngMocks.findInstance(Store).markDeletedLocal).not.toHaveBeenCalled();
       expect(ngMocks.findInstance(SyncService).enqueue).not.toHaveBeenCalled();
+    });
+  });
+
+  describe(`edit action `, () => {
+    /** Undated todo fixture — Aufgaben row. */
+    const todo = { ...item, due_at: null, type: 'todo' } satisfies ItemDto;
+
+    /** data-testId sequence of the row's buttons, in DOM order. */
+    const buttonIds = (selector: string) =>
+      fixture.debugElement
+        .queryAll(By.css(`${selector} button`))
+        .map((button) => button.nativeElement.getAttribute('data-testId'));
+
+    it(`today rows carry the edit button left of the trash`, () => {
+      expect(buttonIds('.col-today .occ')).toEqual([null, 'occ-button-edit', 'occ-button-delete']);
+    });
+
+    it(`Aufgabe rows carry the edit button left of the trash, right of the chevrons`, async () => {
+      await MockBuilder(BoardComponent)
+        .mock(Store, {
+          activeItems: computed(() => [todo]),
+          filterMember: signal<string | null>(null),
+          isAufgabe,
+          items: signal([todo]),
+          memberById: () => undefined,
+          members: signal([]),
+          nextPriority: () => 1,
+          passesFilters: () => true,
+          substepsForItem: computed(() => new Map<string, SubstepDto[]>()),
+        })
+        .mock(SyncService);
+      fixture = mockRenderWithSignalInputs(BoardComponent, {});
+      fixture.detectChanges();
+      expect(buttonIds('.col-tasks .occ')).toEqual([
+        'occ-check',
+        null,
+        'occ-button-up',
+        'occ-button-down',
+        'occ-button-edit',
+        'occ-button-delete',
+      ]);
+    });
+
+    it(`edit click opens the dialog with the row item`, async () => {
+      await MockBuilder(BoardComponent)
+        .mock(Store, {
+          activeItems: computed(() => [item]),
+          filterMember: signal<string | null>(null),
+          isAufgabe,
+          items: signal([item]),
+          memberById: () => undefined,
+          members: signal([]),
+          nextPriority: () => 1,
+          passesFilters: () => true,
+          substepsForItem: computed(() => new Map<string, SubstepDto[]>()),
+        })
+        .mock(SyncService);
+      fixture = mockRenderWithSignalInputs(BoardComponent, {});
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('button[data-testId="occ-button-edit"]')).triggerEventHandler('click', {});
+      fixture.detectChanges();
+      // Pre-fill itself is covered by the edit-item spec; this asserts the
+      // wiring — the dialog's `item` signal receives the row's base item.
+      expectInstanceInputsToStrictEqual(EditItemComponent, { item });
     });
   });
 });

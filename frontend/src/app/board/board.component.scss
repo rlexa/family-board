@@ -219,6 +219,28 @@
   }
 }
 
+// Edit affordance at the right end of each row — opens the edit dialog for
+// the whole entry (recurring series included). Same touch language as trash
+// and move: quadratic hit area at the glance step, glyph centred inside,
+// visible rest border strengthened on hover/focus.
+.occ-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--fb-size-glance);
+  block-size: var(--fb-size-glance);
+  padding: 0;
+  background: transparent;
+  border: var(--fb-border-w) solid var(--fb-clr-border);
+  color: var(--fb-clr-text-muted);
+
+  &:hover,
+  &:focus {
+    border-color: var(--fb-clr-border-strong);
+    color: var(--fb-clr-text);
+  }
+}
+
 // Trash affordance at the right end of each row — opens the delete
 // confirmation. Touch hit area: quadratic at the glance step, glyph centred
 // inside. Visible rest border in the neutral border colour, strengthened on
