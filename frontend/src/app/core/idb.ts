@@ -75,7 +75,13 @@ export function enqueueOp$(op: SyncOpDto): Observable<void> {
   );
 }
 
-/** All queued ops, in primary-key (opId) order. */
+/**
+ * All queued ops in clientTs (enqueue) order — not primary-key order. The
+ * drain must preserve enqueue order so dependent ops (a substep after its
+ * item) reach the server after their prerequisite. clientTs is optional in
+ * the DTO; missing timestamps sort first (defensive — every enqueue site
+ * sets one, and SyncService keeps it strictly increasing).
+ */
 export function allOps$(): Observable<SyncOpDto[]> {
   return db$.pipe(
     switchMap((db) =>
@@ -83,6 +89,7 @@ export function allOps$(): Observable<SyncOpDto[]> {
         request$(db.transaction(storeName, 'readonly').objectStore(storeName).getAll() as IDBRequest<SyncOpDto[]>),
       ),
     ),
+    map((ops) => [...ops].sort((a, b) => (a.clientTs ?? '').localeCompare(b.clientTs ?? ''))),
   );
 }
 

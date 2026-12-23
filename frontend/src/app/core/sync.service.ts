@@ -76,6 +76,10 @@ export class SyncService {
   @AutoDestroy() private drainSub?: Subscription;
   @AutoDestroy() private pendingSub?: Subscription;
 
+  /** Millisecond source for op clientTs; bumped on same-ms ties to keep
+   *  enqueue order recoverable from the queue (see idb.ts allOps$). */
+  private clientTsMs = 0;
+
   constructor() {
     this.init();
   }
@@ -150,6 +154,16 @@ export class SyncService {
   }
 
   /**
+   * Strictly increasing client-side ISO timestamp: ops enqueued within the
+   * same millisecond (a dialog save burst) bump past the previous one, so
+   * the IDB clientTs sort reproduces the enqueue order exactly.
+   */
+  private nextClientTs(): string {
+    this.clientTsMs = Math.max(Date.now(), this.clientTsMs + 1);
+    return dateToIso(new Date(this.clientTsMs));
+  }
+
+  /**
    * Consumes enqueue requests: writes the op to IDB, then pings the badge
    * and drain streams. catchError per item so one failed write can't
    * terminate the stream and silently drop later enqueues.
@@ -158,7 +172,7 @@ export class SyncService {
     this.enqueue$
       .pipe(
         switchMap(({ kind, payload }) =>
-          enqueueOp$({ clientTs: dateToIso(new Date()), kind, opId: uuid(), payload }).pipe(
+          enqueueOp$({ clientTs: this.nextClientTs(), kind, opId: uuid(), payload }).pipe(
             tap(() => {
               this.queueMutated$.next();
               this.drainRequest$.next();

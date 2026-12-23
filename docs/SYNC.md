@@ -26,7 +26,12 @@ POST /api/sync
 
 - Ops are **idempotent**: `applied_ops` dedupes by `opId`, so retried batches
   never double-apply.
-- Ops are applied in receipt order inside one transaction.
+- Ops are applied in receipt order inside one transaction. The client drains
+  its queue **sorted by `clientTs`** — a strictly increasing per-enqueue
+  timestamp (same-millisecond enqueues bump past the previous one) — so the
+  wire order reproduces the enqueue order. This is what keeps dependent ops
+  valid: a `substep.upsert` must not overtake its `item.upsert`, whose FK the
+  server would reject. The server itself never reorders a batch.
 - The response reports `applied` / `rejected` lists; applied and rejected ops
   are both deleted from the queue. Rejected ops surface a toast ("your change
   could not be saved") — see *Validation rejections* below for why they are

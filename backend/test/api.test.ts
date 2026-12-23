@@ -70,6 +70,35 @@ test("create member, item with substeps and tags via sync", async () => {
   assert.equal(state.items[0].person_id, memberId);
 });
 
+test("substep before its item is rejected — ops apply in receipt order", async () => {
+  // Pins the contract the client relies on: a batch is applied in wire order,
+  // so a substep op that overtakes its item.upsert hits the FK constraint.
+  // The frontend therefore drains its queue sorted by clientTs (enqueue order).
+  const itemId = "i-order";
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/sync",
+    payload: {
+      deviceId: "test-device",
+      ops: [
+        { opId: "op-order-sub", kind: "substep.upsert", payload: { itemId, title: "Too early", position: 0 } },
+        { opId: "op-order-item", kind: "item.upsert", payload: { id: itemId, type: "todo", title: "Late item" } },
+      ],
+    },
+  });
+  assert.equal(res.statusCode, 200);
+  const body = await res.json();
+  assert.equal(body.applied.length, 1);
+  assert.deepEqual(
+    body.rejected.map((entry: { opId: string }) => entry.opId),
+    ["op-order-sub"],
+  );
+
+  const state = await (await app.inject("/api/state")).json();
+  assert.ok(state.items.some((item: { id: string }) => item.id === itemId), "item applied");
+  assert.ok(!state.substeps.some((substep: { item_id: string }) => substep.item_id === itemId), "substep rejected");
+});
+
 test("sync ops are idempotent", async () => {
   const opId = "op-dup-1";
   const payload = {

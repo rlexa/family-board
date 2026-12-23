@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { Given, Then, When } from './fixtures.js';
-import { findItem, findItemOrNull } from './api.js';
+import { findItem, findItemOrNull, findSubstepOrNull } from './api.js';
 import type { ColumnName } from './pages/board.page.js';
 
 const COLUMNS: ColumnName[] = ['today', 'upcoming', 'aufgaben'];
@@ -76,6 +76,12 @@ When('I draft the sub-point "{text}"', async ({ editItemPage }, text) => {
 /** Drafted sub-point row inside the still-open dialog. */
 Then('the dialog shows the drafted sub-point "{text}"', async ({ editItemPage }, text) => {
   await expect(editItemPage.substepRow(text)).toHaveCount(1);
+});
+
+/** Server-side persistence — the optimistic row counter can mask a rejected
+ *  op, so poll /api/state for the substep row itself. */
+Then('the Aufgabe "{title}" has the saved sub-point "{text}"', async ({ page }, title, text) => {
+  await expect.poll(() => findSubstepOrNull(page, title, text), { timeout: 10_000 }).not.toBeNull();
 });
 
 Then('the item "{title}" exists', async ({ page }, title) => {

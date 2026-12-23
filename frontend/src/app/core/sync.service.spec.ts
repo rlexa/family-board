@@ -65,4 +65,25 @@ describe('SyncService', () => {
 
     expect(store.toast).toHaveBeenCalledWith(translations.sync.saveFailed);
   });
+
+  it('same-millisecond enqueues keep their order and strictly increase clientTs', async () => {
+    // fake-indexeddb persists across tests in this file — start from empty.
+    const existing = await firstValueFrom(allOps$());
+    await firstValueFrom(deleteOps$(existing.map((op) => op.opId)));
+
+    // Mirrors a dialog save burst: item op then its two drafted sub-points,
+    // enqueued synchronously. No start() — nothing drains, so all three stay
+    // queued for inspection.
+    service.enqueue('item.upsert', { id: 'item-1', title: 'Umzug' });
+    service.enqueue('substep.upsert', { itemId: 'item-1', title: 'Kartons' });
+    service.enqueue('substep.upsert', { itemId: 'item-1', title: 'Autos' });
+
+    await vi.waitFor(async () => expect(await firstValueFrom(allOps$())).toHaveLength(3), { timeout: 2000 });
+    const ops = await firstValueFrom(allOps$());
+    expect(ops.map((op) => op.kind)).toEqual(['item.upsert', 'substep.upsert', 'substep.upsert']);
+    const ts = ops.map((op) => op.clientTs ?? '');
+    expect(ts[0] < ts[1]).toBe(true);
+    expect(ts[1] < ts[2]).toBe(true);
+    await firstValueFrom(deleteOps$(ops.map((op) => op.opId)));
+  });
 });

@@ -814,7 +814,10 @@ components:
           additionalProperties: true
         clientTs:
           type: string
-          description: Client-side ISO timestamp, informational only.
+          description: |-
+            Client-side ISO timestamp, strictly increasing per enqueue. The client
+            drains its queue in this order, so dependent ops (e.g. substep.upsert
+            after its item.upsert) reach the server after their prerequisite.
     SyncRequestDto:
       type: object
       properties:

@@ -47,4 +47,22 @@ describe('idb', () => {
     deleteOps$([]).subscribe({ complete: () => (completed = true) });
     expect(completed).toBe(true);
   });
+
+  it('allOps$ sorts by clientTs, not by opId primary key', async () => {
+    // Enqueue order deliberately contradicts opId order: 'op-alpha' < 'op-zulu'
+    // as primary keys, but op-zulu was enqueued first.
+    const mk = (opId: string, clientTs: string): SyncOpDto => ({
+      clientTs,
+      kind: 'tag.upsert',
+      opId,
+      payload: { name: 'x' },
+    });
+    const first = mk('op-zulu', '2026-01-01T00:00:00.000Z');
+    const second = mk('op-alpha', '2026-01-01T00:00:01.000Z');
+    await firstValueFrom(enqueueOp$(first));
+    await firstValueFrom(enqueueOp$(second));
+    const ids = (await firstValueFrom(allOps$())).map((op) => op.opId);
+    expect(ids.indexOf('op-zulu')).toBeLessThan(ids.indexOf('op-alpha'));
+    await firstValueFrom(deleteOps$([first.opId, second.opId]));
+  });
 });

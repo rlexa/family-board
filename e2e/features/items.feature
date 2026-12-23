@@ -59,6 +59,8 @@ Feature: Item lifecycle
     And I save the item
     Then the item "Umzug planen" exists
     And the Aufgabe "Umzug planen" shows counter "0 / 2"
+    And the Aufgabe "Umzug planen" has the saved sub-point "Kartons"
+    And the Aufgabe "Umzug planen" has the saved sub-point "Autos"
 
   Scenario: Complete an item from the board
     Given a board with:
