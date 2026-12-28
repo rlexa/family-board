@@ -74,6 +74,21 @@
   components use the v22 default `OnPush` — never annotate `changeDetection`
   (never `Eager`). See `frontend/ANGULAR.md` section 11.
 
+## Library documentation
+
+- **Context7 first**: the `context7` MCP is enabled for this project. Before
+  writing code that uses a library, framework, SDK, API, CLI tool, or cloud
+  service — and before stating any fact about one (its API, options, defaults,
+  limits, versions, supported features) — look it up in Context7 first.
+  Prefer it over web search for library docs; training data may be out of date.
+  This applies even to short or simple questions and well-known libraries,
+  unless the lookup has already been done in this conversation.
+- **Skip it** when the task needs only APIs already present in the code, docs
+  the user pasted or that were already fetched here, general concepts and
+  design patterns, or plain shell/git commands.
+- If Context7 is unavailable, has no match, or errors, answer without it and
+  say what wasn't checked.
+
 ## Testing
 
 - Backend: `npm test` in `backend/` (node:test + supertest-style fetch against

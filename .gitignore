@@ -27,6 +27,9 @@ photos/
 # env
 .env
 
+# opencode project config
+.opencode/
+
 # misc
 .DS_Store
 *.log
