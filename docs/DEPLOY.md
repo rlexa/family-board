@@ -94,7 +94,10 @@ restarts and redeploys.
 2. Open `https://192.168.1.144:8443` in Chrome → the **Install app** prompt
    appears (manifest, icons, and service worker are already in the build).
 3. The installed app runs standalone and keeps its offline shell cache via
-   the existing service worker.
+   the existing service worker. Every network attempt the worker makes is
+   time-boxed (~3 s), so when the NAS is unreachable the cached shell and
+   last `/api/state` snapshot serve the app within seconds instead of the
+   launch hanging on the dead network behind the splash screen.
 
 Cert renewal (before the leaf lapses, ~every 2 years): re-run `.\deploy-cert.ps1`,
 then `.\deploy-nas.ps1` (it re-ships the certs). Phones need nothing — the CA
@@ -108,7 +111,9 @@ the containers; the SQLite DB and photos survive in the mounted volumes.
 Clients pick up the new UI on their next **normal** reload: the service worker
 is network-first for the app shell, so the freshly deployed `index.html`
 replaces the cached one (the cache fallback only kicks in when the NAS is
-unreachable). The worker script is re-checked on every navigation, so phones
+unreachable or a fetch exceeds the worker's ~3 s deadline). Only `2xx`
+responses are cached, so the offline fallback always holds a usable shell
+and state snapshot. The worker script is re-checked on every navigation, so phones
 and the kiosk self-update without unregistering anything. A hard reload
 (Ctrl+F5) bypasses the service worker for that single load only — it is a
 testing tool, not the update path.
